@@ -6,8 +6,10 @@ import { Button } from '@/components/Button';
 import { LevelBar } from '@/components/LevelBar';
 import { Plant } from '@/components/Plant';
 import { StatsRow } from '@/components/StatsRow';
+import { TodayCard } from '@/components/TodayCard';
 import { defaultCourse } from '@/content';
-import { dayKey } from '@/lib/clock';
+import { dayKey, now } from '@/lib/clock';
+import { greeting } from '@/progress/engage';
 import { practiceIdFor } from '@/progress/mastery';
 import { buildPath, grownTo, nextUp, STAGE_INFO, stagesOf, type LessonNode, type StageNode, type UnitNode } from '@/progress/path';
 import { dataOf, useHydrated, useProgress } from '@/progress/store';
@@ -52,6 +54,11 @@ export default function LearnScreen() {
         />
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.path} showsVerticalScrollIndicator={false}>
+          <TodayCard
+            data={data}
+            today={today}
+            line={greeting(data, today, new Date(now()).getHours(), next ? { title: next.lesson.title, practice: next.state === 'practice' } : null)}
+          />
           <Growth stages={stages} />
           {path.map((node) => (
             <UnitBlock key={node.unit.id} node={node} nextId={next?.lesson.id ?? null} onLesson={openLesson} onTest={open} />

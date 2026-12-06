@@ -144,6 +144,18 @@ Changed from his message, and why:
 - **"Shift + A" is not a spreadsheet shortcut.** It types a capital A. The bonus asks for Shift + Space (select the row) or Ctrl + Space (select the column) instead: real shortcuts, the same on Windows and Mac, already taught in "Whole rows and columns".
 - **No swiping to steer.** The point is the keys; on a phone they are on screen, and Shift stays held once tapped.
 
+### Keeping learners coming back (18 Nov 2026)
+
+You asked for the app to keep users engaged. Built inside the product rules: nothing is taken away for a missed day, nobody is scolded, no league tables.
+
+- **Today card**, at the top of the Learn screen. Cell says one line that fits the moment: greets by name and time of day, points at what comes next, and mentions the streak only as something to gain ("One lesson today makes it 5 days in a row"). Under it, this week from Monday to Sunday with a tick for each day with some learning, and the day's quests.
+- **Daily quests**: three a day, always "finish a lesson or a practice round", plus two of: 5 answers right first time, 3 right in a row, finish a game level, earn 30 XP. They change each day. All three earn a +10 XP bonus. Games count towards them.
+- **Nine more badges**: First steps, Flawless, Ten lessons, Level 5, Quest complete, Quest week, Game on, Shortcut sprinter, Grid Master. Ones already deserved are given the next time something is finished.
+- **Celebrations** on the results screens of lessons and both games: a level up, the day's quests done, new badges.
+- **Saved data version 4**: older saves carry over unchanged; quests start from the day the update arrives.
+
+Not built: reminders or notifications (push notifications are out of this build, and a reminder easily becomes a guilt trip); leaderboards (rule 10).
+
 Not built yet: Worlds 2 to 5. Formatting (fill colour, font colour, borders), Find, redo and dates need adding to the sheet first. His later games (a falling-blocks puzzle and others) would also need their own look rather than copying Tetris.
 
 ## Product rules (what makes it not trash)

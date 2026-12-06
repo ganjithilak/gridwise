@@ -112,6 +112,8 @@ function Play({ found, computer }: { found: Resolved; computer: Computer }) {
         toPractise: result.toPractise,
         passedTest: result.passedTest,
         newBadges: result.newBadges,
+        questsDone: result.questsDone,
+        levelUp: result.levelUp,
         recap: found.kind === 'lesson' ? (found.lesson?.recap ?? []) : [],
         review: summary.missed.flatMap((id) => {
           const exercise = playable.exercises.find((e) => e.id === id);

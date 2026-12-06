@@ -10,17 +10,14 @@ import { GRID_LEVELS } from '@/game/gridMaster';
 import { clockTime, GAME_LEVELS } from '@/game/speedTrial';
 import { dayKey, shiftClock } from '@/lib/clock';
 import { levelFor } from '@/progress/level';
-import { STREAK_BADGES, streakBadge, unitBadge } from '@/progress/path';
+import { allBadges } from '@/progress/badges';
 import { NAME_LENGTH, PROFILE_COLOURS } from '@/progress/saved';
 import { dataOf, useHydrated, useProgress } from '@/progress/store';
 import { streakToday } from '@/progress/streak';
 import { radius, space, type as typography, useTheme } from '@/theme';
 
 /** Every badge there is, in the order they are usually earned. */
-const BADGES: { id: string; name: string; how: string }[] = [
-  ...defaultCourse.units.map((unit) => ({ id: unitBadge(unit.id), name: unit.title, how: `Finish every lesson in "${unit.title}"` })),
-  ...STREAK_BADGES.map((days) => ({ id: streakBadge(days), name: `${days} days in a row`, how: `Learn something ${days} days running` })),
-];
+const BADGES = allBadges(defaultCourse);
 
 /** Profile: how it is going, the two settings there are, and a way to start over. */
 export default function ProfileScreen() {

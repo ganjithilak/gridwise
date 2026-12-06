@@ -33,7 +33,7 @@ npm run lint
 - A split layout when the screen is wider than it is tall: sheet on one half, lesson on the other.
 - A formula engine with 24 functions, checked against real Excel.
 - A mini spreadsheet: select, fill, AutoSum, formats, sort, undo, copy and paste, shortcuts.
-- Progress kept on the device: XP, streak, review schedule, badges. No account, no server.
+- Progress kept on the device: XP and levels, streak, review schedule, badges, and three daily quests with a bonus. No account, no server.
 
 ## Library rule: Expo Go only
 

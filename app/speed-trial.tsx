@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
+import { Rewards } from '@/components/Rewards';
 import { GameKeyboard } from '@/game/GameKeyboard';
 import {
   answerLabel,
@@ -24,7 +25,7 @@ import {
 } from '@/game/speedTrial';
 import { dayKey, now } from '@/lib/clock';
 import { buzz } from '@/lib/feedback';
-import { useHydrated, useProgress } from '@/progress/store';
+import { useHydrated, useProgress, type Engagement } from '@/progress/store';
 import type { Computer, PressKey } from '@/spreadsheet/shortcuts';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
 
@@ -64,7 +65,7 @@ export default function SpeedTrialScreen() {
   const finishGame = useProgress((s) => s.finishGame);
 
   const [round, setRound] = useState<Round | null>(null);
-  const [done, setDone] = useState<(RoundOutcome & { xp: number; ms: number; misses: number; level: number }) | null>(null);
+  const [done, setDone] = useState<(RoundOutcome & Engagement & { xp: number; ms: number; misses: number; level: number }) | null>(null);
   const [held, setHeld] = useState<readonly RealKey[]>([]);
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -267,6 +268,7 @@ export default function SpeedTrialScreen() {
         ) : done.stars < 3 ? (
           <Text style={[typography.small, styles.centre, { color: c.inkSoft }]}>Three stars: no misses, and under {ROUND_LENGTH * 2.5} seconds.</Text>
         ) : null}
+        <Rewards levelUp={done.levelUp} questsDone={done.questsDone} newBadges={done.newBadges} />
         <View style={styles.wide}>
           {next ? <Button testID="trial-next" label={`Next level: ${next.title}`} onPress={() => start(done.level + 1)} /> : null}
           <Button testID="trial-again" kind={next ? 'secondary' : 'primary'} label="Play again" onPress={() => start(done.level)} />

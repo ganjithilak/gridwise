@@ -21,6 +21,10 @@ export interface LastResult {
   newBadges: string[];
   /** For a lesson: what it taught, in two or three sentences. */
   recap: string[];
+  /** This finished the day's quests. */
+  questsDone: boolean;
+  /** The level just reached, if this crossed into a new one. */
+  levelUp: number | null;
   /** The exercises that were not right first time: what was asked, and the idea behind the answer. */
   review: { id: string; prompt: string; explain: string }[];
 }

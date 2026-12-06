@@ -9,6 +9,7 @@ import type { Computer } from '@/spreadsheet/shortcuts';
 import { gridXp, recordGrid, type GridOutcome } from '@/game/gridMaster';
 import { recordRound, xpFor, type RoundOutcome, type RoundResult } from '@/game/speedTrial';
 
+import { extraBadges, levelUp, track, type Activity } from './engage';
 import { applyFinish, type Finished, type FinishResult } from './finish';
 import {
   emptyProgress,
@@ -30,7 +31,7 @@ interface ProgressStore extends ProgressData {
   /** Forgets a lesson in progress, so it starts from the beginning next time. */
   clearRun: (lessonId: string) => void;
   /** A lesson, unit test or practice round was finished. Returns what that earned. */
-  finish: (course: Course, event: Finished) => FinishResult;
+  finish: (course: Course, event: Finished) => FinishResult & Engagement;
   setLevel: (level: Level) => void;
   setComputer: (computer: Computer) => void;
   setFeedback: (on: boolean) => void;
@@ -42,9 +43,9 @@ interface ProgressStore extends ProgressData {
   setTourSeen: () => void;
   setLook: (look: Look) => void;
   /** A go at the Speed Trial game was finished. Returns how it went against earlier goes. */
-  finishGame: (levelIndex: number, result: RoundResult, today: string) => RoundOutcome & { xp: number };
+  finishGame: (levelIndex: number, result: RoundResult, today: string) => RoundOutcome & { xp: number } & Engagement;
   /** A level of Grid Master was finished. Returns how it went against earlier goes. */
-  finishGrid: (levelIndex: number, result: { ms: number; stars: number }, today: string) => GridOutcome & { xp: number };
+  finishGrid: (levelIndex: number, result: { ms: number; stars: number }, today: string) => GridOutcome & { xp: number } & Engagement;
   /** Wipes everything and starts the app as new. */
   reset: () => void;
 }
@@ -61,6 +62,8 @@ const DATA_KEYS: (keyof ProgressData)[] = [
   'badges',
   'profile',
   'game',
+  'today',
+  'questDays',
 ];
 
 /** Just the saved part of the store, without its functions. */
@@ -69,6 +72,40 @@ export function dataOf(store: ProgressData): ProgressData {
   for (const key of DATA_KEYS) out[key] = store[key];
   return out as unknown as ProgressData;
 }
+
+/** What finishing something did besides its own XP: to be celebrated on the results screen. */
+export interface Engagement {
+  /** This finished the day's quests, and the bonus was added. */
+  questsDone: boolean;
+  /** The level just reached, if this crossed into a new one. */
+  levelUp: number | null;
+  /** Badges earned by this. */
+  newBadges: string[];
+}
+
+/**
+ * Notes a finished lesson or game against the day's quests, then works out the badges and
+ * whether a new level was reached. `before` is how things stood before it was finished.
+ */
+function settle(before: ProgressData, after: ProgressData, today: string, activity: Activity): { data: ProgressData } & Engagement {
+  const tracked = track(after, today, activity);
+  const badges = [...new Set([...tracked.data.badges, ...extraBadges(tracked.data)])];
+  return {
+    data: { ...tracked.data, badges },
+    questsDone: tracked.questsDone,
+    levelUp: levelUp(before.xp, tracked.data.xp),
+    newBadges: badges.filter((badge) => !before.badges.includes(badge)),
+  };
+}
+
+/** A finished game level: its results, its XP, and a day of learning for the streak, like a practice round. */
+const playedGame = (data: ProgressData, game: ProgressData['game'], xp: number, today: string): ProgressData => ({
+  ...data,
+  game,
+  xp: data.xp + xp,
+  days: { ...data.days, [today]: (data.days[today] ?? 0) + xp },
+  streak: learnedToday(data.streak, today),
+});
 
 const without = <T,>(all: Record<string, T>, key: string): Record<string, T> => {
   const rest = { ...all };
@@ -87,9 +124,11 @@ export const useProgress = create<ProgressStore>()(
       saveRun: (run) => set((s) => ({ runs: { ...s.runs, [run.lessonId]: run } })),
       clearRun: (lessonId) => set((s) => (lessonId in s.runs ? { runs: without(s.runs, lessonId) } : s)),
       finish: (course, event) => {
-        const result = applyFinish(dataOf(get()), course, event);
-        set(result.data);
-        return result;
+        const before = dataOf(get());
+        const result = applyFinish(before, course, event);
+        const { data, ...engagement } = settle(before, result.data, event.today, { kind: 'lesson', summary: event.summary });
+        set(data);
+        return { ...result, data, ...engagement };
       },
       setLevel: (level) => set((s) => ({ profile: { ...s.profile, level } })),
       setComputer: (computer) => set((s) => ({ profile: { ...s.profile, computer } })),
@@ -100,29 +139,20 @@ export const useProgress = create<ProgressStore>()(
       setTourSeen: () => set((s) => (s.profile.tourSeen ? s : { profile: { ...s.profile, tourSeen: true } })),
       setLook: (look) => set((s) => ({ profile: { ...s.profile, look } })),
       finishGame: (levelIndex, result, today) => {
-        const s = get();
-        const outcome = recordRound(s.game, levelIndex, result);
+        const before = dataOf(get());
+        const outcome = recordRound(before.game, levelIndex, result);
         const xp = xpFor(outcome.stars);
-        // A game counts as learning today, like a practice round does.
-        set({
-          game: outcome.game,
-          xp: s.xp + xp,
-          days: { ...s.days, [today]: (s.days[today] ?? 0) + xp },
-          streak: learnedToday(s.streak, today),
-        });
-        return { ...outcome, xp };
+        const { data, ...engagement } = settle(before, playedGame(before, outcome.game, xp, today), today, { kind: 'game' });
+        set(data);
+        return { ...outcome, game: data.game, xp, ...engagement };
       },
       finishGrid: (levelIndex, result, today) => {
-        const s = get();
-        const outcome = recordGrid(s.game, levelIndex, result);
+        const before = dataOf(get());
+        const outcome = recordGrid(before.game, levelIndex, result);
         const xp = gridXp(result.stars);
-        set({
-          game: outcome.game,
-          xp: s.xp + xp,
-          days: { ...s.days, [today]: (s.days[today] ?? 0) + xp },
-          streak: learnedToday(s.streak, today),
-        });
-        return { ...outcome, xp };
+        const { data, ...engagement } = settle(before, playedGame(before, outcome.game, xp, today), today, { kind: 'game' });
+        set(data);
+        return { ...outcome, game: data.game, xp, ...engagement };
       },
       reset: () => set(emptyProgress()),
     }),
