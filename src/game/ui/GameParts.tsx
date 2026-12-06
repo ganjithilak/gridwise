@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
+import { Rewards } from '@/components/Rewards';
 import type { GameLevelRecord } from '@/progress/saved';
+import type { Engagement } from '@/progress/store';
 import type { Computer } from '@/spreadsheet/shortcuts';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
 import { usePrefs } from '@/world/prefs';
@@ -187,6 +189,9 @@ export function GameResults({
   onLeave,
   extra,
   leaveLabel = 'Back to Games',
+  levelUp = null,
+  questsDone = false,
+  newBadges = [],
 }: {
   stars: 1 | 2 | 3;
   accuracy: number;
@@ -203,7 +208,7 @@ export function GameResults({
   onLeave: () => void;
   extra?: ReactNode;
   leaveLabel?: string;
-}) {
+} & Partial<Engagement>) {
   const c = useTheme();
   const heading =
     newBest === 'accuracy' ? 'Your most accurate go yet' : newBest === 'time' ? 'A new best time' : earned === 3 ? 'Every one right first time' : earned === 2 ? 'Most right first time' : 'Round finished';
@@ -242,6 +247,8 @@ export function GameResults({
         {!first && earned < 3 ? (
           <Text style={[typography.small, styles.centre, { color: c.inkSoft }]}>Three stars: every answer right first time. Speed never costs a star.</Text>
         ) : null}
+        {/* What the go earned besides its XP: a new level, the day's quests, new badges. */}
+        <Rewards levelUp={levelUp} questsDone={questsDone} newBadges={newBadges} />
         {extra}
       </View>
       <View style={styles.buttons}>

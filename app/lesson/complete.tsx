@@ -6,24 +6,18 @@ import { Button } from '@/components/Button';
 import { Confetti } from '@/components/Confetti';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
+import { Rewards } from '@/components/Rewards';
 import { defaultCourse, skillName } from '@/content';
 import { LIMITS } from '@/lessons/types';
 import { useLastResult } from '@/progress/lastResult';
 import { lessonIdOf, practiceIdFor } from '@/progress/mastery';
-import { buildPath, nextUp, STREAK_BADGES, streakBadge, unitBadge } from '@/progress/path';
+import { buildPath, nextUp } from '@/progress/path';
 import { dataOf, useProgress } from '@/progress/store';
 import { radius, space, type as typography, useTheme } from '@/theme';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 import { useLessonNav } from '@/world/transition/nav';
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-
-function badgeName(id: string): string {
-  const unit = defaultCourse.units.find((u) => unitBadge(u.id) === id);
-  if (unit) return `Unit finished: ${unit.title}`;
-  const days = STREAK_BADGES.find((d) => streakBadge(d) === id);
-  return days ? `${days} days in a row` : id;
-}
 
 /**
  * How it went, what the lesson taught, anything worth another look, and the one thing to
@@ -122,12 +116,7 @@ export default function LessonCompleteScreen() {
             </View>
           ) : null}
 
-          {result.newBadges.length > 0 ? (
-            <View style={[styles.note, { backgroundColor: c.sparkSoft }]} testID="new-badges">
-              <Text style={[typography.small, { color: c.hint, fontWeight: '700' }]}>New badge</Text>
-              <Text style={[typography.small, { color: c.ink }]}>{result.newBadges.map(badgeName).join(', ')}</Text>
-            </View>
-          ) : null}
+          <Rewards levelUp={result.levelUp} questsDone={result.questsDone} newBadges={result.newBadges} />
 
           {result.recap.length > 0 ? (
             <Panel style={styles.card} testID="recap">

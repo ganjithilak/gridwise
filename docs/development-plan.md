@@ -19,6 +19,7 @@ behind it, and where each stage stands. Visual direction lives in
 | 7 | Games, Profile, Lessons, supporting screens to the Farm's standard | **Done** (27 Nov): the farm's gold kit on every screen through shared Panel, SectionLabel and Button; Classic Farm unchanged |
 | 8 | Editorial overhaul of the remaining units | **Done** (27 Nov): units 1–4 on the farm's records in the house voice; formulas typed as in Excel (select, then type); wording rules enforced by test |
 | 9 | Full testing and visual review | **Done** (27 Nov): production build, every screen at three sizes and in all three looks; seven defects fixed (below). Physical-phone test still to do |
+| — | Daily quests, badges and rewards merged in (7 Dec) | **Done**: quests and the week in Cell's sky, a quests chip on the farm's bar, nine more badges on Profile, rewards on every results screen (see `src/progress/engage.ts`) |
 
 **Dependencies.** Stage 4 (spreadsheet layout) should settle before Stage 3's transition is
 finalised, because the transition must land exactly on the new grid's headers. Stage 5's

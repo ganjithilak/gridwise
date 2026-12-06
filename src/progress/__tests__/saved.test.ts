@@ -14,7 +14,7 @@ import {
 } from '@/lessons/session';
 import type { ExerciseSnapshot } from '@/lessons/snapshot';
 
-import { DEFAULT_PROFILE, emptyProgress, fromSaved, migrate, NO_GAME, recordFinish, toSaved, type Run, type SavedRun } from '../saved';
+import { DEFAULT_PROFILE, emptyProgress, freshDay, fromSaved, migrate, NO_GAME, recordFinish, toSaved, type Run, type SavedRun } from '../saved';
 
 const pass = (s: Session, at: number) => advance(recordCheck(s, 'pass'), at);
 
@@ -155,6 +155,8 @@ describe('migrating saved data', () => {
       ...v2,
       profile: { ...v2.profile, name: '', colour: 'blue', sheetSide: 'right', tourSeen: true, look: 'dark' },
       game: NO_GAME,
+      today: freshDay(''),
+      questDays: [],
     });
   });
 
@@ -163,13 +165,30 @@ describe('migrating saved data', () => {
     expect(migrate(throughStorage(untouched), 2).profile.tourSeen).toBe(false);
   });
 
-  it('keeps a version 3 save exactly as it is', () => {
-    const v3 = {
-      ...v2,
-      profile: { ...v2.profile, name: 'Sam', colour: 'green', sheetSide: 'left', tourSeen: true, look: 'light' },
-      game: { levels: { 'trial.1': { bestMs: 14_200, bestStars: 3, plays: 4 } }, known: { copy: 6, paste: 2 } },
+  const v3 = {
+    ...v2,
+    profile: { ...v2.profile, name: 'Sam', colour: 'green', sheetSide: 'left', tourSeen: true, look: 'light' },
+    game: { levels: { 'trial.1': { bestMs: 14_200, bestStars: 3, plays: 4 } }, known: { copy: 6, paste: 2 } },
+  };
+
+  it('carries a version 3 save forward, with daily quests starting from today', () => {
+    expect(migrate(throughStorage(v3), 3)).toEqual({ ...v3, today: freshDay(''), questDays: [] });
+  });
+
+  it('keeps a version 4 save exactly as it is', () => {
+    const v4 = {
+      ...v3,
+      today: { day: '2026-11-18', lessons: 2, firstTry: 9, bestCombo: 4, games: 1, questsDone: true },
+      questDays: ['2026-11-17', '2026-11-18'],
     };
-    expect(migrate(throughStorage(v3), 3)).toEqual(v3);
+    expect(migrate(throughStorage(v4), 4)).toEqual(v4);
+  });
+
+  it('repairs damaged quest records', () => {
+    const damaged = { ...v3, today: { day: 7, lessons: -1, firstTry: 'lots', bestCombo: 2, games: null, questsDone: 'yes' }, questDays: ['2026-11-17', 3, '2026-11-17'] };
+    const fixed = migrate(damaged, 4);
+    expect(fixed.today).toEqual({ day: '', lessons: 0, firstTry: 0, bestCombo: 2, games: 0, questsDone: false });
+    expect(fixed.questDays).toEqual(['2026-11-17']);
   });
 
   it('repairs damaged game results and profile choices', () => {

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
+import { Rewards } from '@/components/Rewards';
 import { GridBoard, HEAD_H, ROW_W } from '@/game/GridBoard';
 import {
   finishBonus,
@@ -25,7 +26,7 @@ import {
 import { clockTime } from '@/game/records';
 import { dayKey, now } from '@/lib/clock';
 import { buzz } from '@/lib/feedback';
-import { useHydrated, useProgress } from '@/progress/store';
+import { useHydrated, useProgress, type Engagement } from '@/progress/store';
 import type { ShortcutId } from '@/spreadsheet/controller';
 import { KeyCaps } from '@/spreadsheet/KeyCaps';
 import { comboLabel } from '@/spreadsheet/shortcuts';
@@ -37,7 +38,7 @@ const STEER: Partial<Record<ShortcutId, Dir>> = { extendUp: 'up', extendDown: 'd
 const BONUS_MS = 3000;
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
 
-interface Result extends GridOutcome {
+interface Result extends GridOutcome, Engagement {
   xp: number;
   ms: number;
   stars: 1 | 2 | 3;
@@ -231,6 +232,7 @@ export default function GridMasterScreen() {
             New level open: {result.opened.title}
           </Text>
         ) : null}
+        <Rewards levelUp={result.levelUp} questsDone={result.questsDone} newBadges={result.newBadges} />
         <View style={styles.wide}>
           {next ? <Button testID="gm-next" label={`Next level: ${next.title}`} onPress={() => start(result.end.level + 1)} /> : null}
           <Button testID="gm-again" kind={next ? 'secondary' : 'primary'} label="Play again" onPress={() => start(result.end.level)} />

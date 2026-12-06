@@ -144,6 +144,19 @@ Changed from his message, and why:
 - **"Shift + A" is not a spreadsheet shortcut.** It types a capital A. The bonus asks for Shift + Space (select the row) or Ctrl + Space (select the column) instead: real shortcuts, the same on Windows and Mac, already taught in "Whole rows and columns".
 - **No swiping to steer.** The point is the keys; on a phone they are on screen, and Shift stays held once tapped.
 
+### Keeping learners coming back (18 Nov 2026)
+
+You asked for the app to keep users engaged. Built inside the product rules: nothing is taken away for a missed day, nobody is scolded, no league tables.
+
+- **Today, in Cell's sky.** The day's three quests with their bonus, and this week from Monday to Sunday with a tick for each day with some learning. Cell's line under the greeting mentions the quests, a practice round that is due, or the streak, only ever as something to gain ("One lesson today makes it 5 days in a row"); otherwise it gives the usual line about the next lesson. On a short screen the quests take the daily tip's place.
+- **Quests chip** on the farm's top bar ("☑ 1/3"): tapping it goes up to the sky.
+- **Daily quests**: three a day, always "finish a lesson or a practice round", plus two of: 5 answers right first time, 3 right in a row, finish a go at any game, earn 30 XP. They change each day. All three earn a +10 XP bonus. Every game counts towards them.
+- **Nine more badges**, listed on Profile: First steps, Right first time, Ten lessons, Level 5, Quest complete, Quest week, First game, Shortcut sprinter, Grid Master (shown only once earned while Grid Master is in the locked Advanced Arcade). Ones already deserved are given the next time something is finished.
+- **On every results screen** (lessons and all the games): a new level, the day's quests complete, new badges. Worded to the editorial standards: no exclamation marks, no praise.
+- **Saved data version 4**: older saves carry over unchanged; quests start from the day the update arrives.
+
+Not built: reminders or notifications (push notifications are out of this build, and a reminder easily becomes a guilt trip); leaderboards (rule 10).
+
 Not built yet: Worlds 2 to 5. Formatting (fill colour, font colour, borders), Find, redo and dates need adding to the sheet first. His later games (a falling-blocks puzzle and others) would also need their own look rather than copying Tetris.
 
 ## Product rules (what makes it not trash)

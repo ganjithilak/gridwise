@@ -6,7 +6,7 @@ import type { SkillState } from './srs';
 import { NO_STREAK, type Streak } from './streak';
 
 /** Goes up whenever the saved shape changes. `migrate` carries older saves forward. */
-export const STORE_VERSION = 3;
+export const STORE_VERSION = 4;
 
 /** An exercise in the lesson's queue, saved by its permanent ID. */
 export interface SavedItem {
@@ -110,6 +110,23 @@ export interface GameData {
 
 export const NO_GAME: GameData = { levels: {}, known: {} };
 
+/** What has been done on one day, for the day's quests. It starts afresh each day. */
+export interface DayActivity {
+  day: string;
+  /** Lessons, practice rounds, unit tests and review sessions finished. */
+  lessons: number;
+  /** Answers right first time, across all of them. */
+  firstTry: number;
+  /** The longest run of answers right first time in one go. */
+  bestCombo: number;
+  /** Levels of either game finished. */
+  games: number;
+  /** All of the day's quests are done, and the bonus has been given. */
+  questsDone: boolean;
+}
+
+export const freshDay = (day: string): DayActivity => ({ day, lessons: 0, firstTry: 0, bestCombo: 0, games: 0, questsDone: false });
+
 /** Everything the app keeps on the device. Keyed by permanent IDs, never by position. */
 export interface ProgressData {
   /** Lessons, unit tests and practice rounds in progress, by their ID. */
@@ -132,10 +149,16 @@ export interface ProgressData {
   badges: string[];
   profile: Profile;
   game: GameData;
+  /** Today's activity, for the daily quests. */
+  today: DayActivity;
+  /** Every day on which all the quests were done. */
+  questDays: string[];
 }
 
 export const emptyProgress = (): ProgressData => ({
   game: NO_GAME,
+  today: freshDay(''),
+  questDays: [],
   runs: {},
   finished: {},
   toPractise: {},
@@ -249,6 +272,7 @@ const record = <T,>(value: unknown): Record<string, T> => (isRecord(value) ? (va
  *   they are; XP, streak and the rest start empty.
  * - Version 2 had no name, colour or tour on the profile and no game results. Someone who
  *   already chose a level has been using the app, so they are not walked through the tour.
+ * - Version 3 had no daily quests. They start from today.
  * - Anything unreadable becomes an empty, usable store rather than an error.
  */
 export function migrate(persisted: unknown, _version: number): ProgressData {
@@ -267,8 +291,18 @@ export function migrate(persisted: unknown, _version: number): ProgressData {
   }
   const known: Record<string, number> = {};
   for (const [id, value] of Object.entries(record<unknown>(game.known))) known[id] = count(value);
+  const day = isRecord(data.today) ? data.today : {};
   return {
     game: { levels, known },
+    today: {
+      day: typeof day.day === 'string' ? day.day : '',
+      lessons: count(day.lessons),
+      firstTry: count(day.firstTry),
+      bestCombo: count(day.bestCombo),
+      games: count(day.games),
+      questsDone: day.questsDone === true,
+    },
+    questDays: Array.isArray(data.questDays) ? [...new Set(data.questDays.filter((d): d is string => typeof d === 'string'))] : [],
     runs: record(data.runs),
     finished: record(data.finished),
     toPractise: record(data.toPractise),

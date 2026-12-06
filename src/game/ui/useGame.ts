@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { defaultCourse, skillName } from '@/content';
 import { dayKey, now } from '@/lib/clock';
 import { buzz } from '@/lib/feedback';
-import { dataOf, useHydrated, useProgress } from '@/progress/store';
+import { dataOf, useHydrated, useProgress, type Engagement } from '@/progress/store';
 
 import { freshSeed } from '../random';
 import { tierFor, type PlayOutcome } from '../records';
@@ -48,7 +48,7 @@ export const coverNames = (skills: readonly string[], taught: ReadonlySet<string
  */
 export function useGo<T>() {
   const [go, setGo] = useState<{ items: T[]; at: number; firstTry: number; missed: boolean; startedAt: number; seed: number } | null>(null);
-  const [result, setResult] = useState<(PlayOutcome & { xp: number; ms: number; asked: number; firstTry: number }) | null>(null);
+  const [result, setResult] = useState<(PlayOutcome & Partial<Engagement> & { xp: number; ms: number; asked: number; firstTry: number }) | null>(null);
   return {
     go,
     result,
@@ -62,7 +62,7 @@ export function useGo<T>() {
      * The question in hand is done: on to the next, or, after the last, the go is saved.
      * `totals` is for a game that counts within a question (Match Pairs counts pairs).
      */
-    next: (finish: (r: { ms: number; asked: number; firstTry: number }) => PlayOutcome & { xp: number }, totals?: { asked: number; firstTry: number }) => {
+    next: (finish: (r: { ms: number; asked: number; firstTry: number }) => PlayOutcome & Partial<Engagement> & { xp: number }, totals?: { asked: number; firstTry: number }) => {
       if (!go) return;
       const firstTry = go.firstTry + (go.missed ? 0 : 1);
       if (go.at + 1 < go.items.length) {

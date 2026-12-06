@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { defaultCourse } from '@/content';
 import { BASICS, FORMULAS } from '@/content/excel/tips';
 import { dayKey } from '@/lib/clock';
+import { cellLine } from '@/progress/engage';
 import { levelFor } from '@/progress/level';
 import { practiceIdFor } from '@/progress/mastery';
 import { buildPath, nextUp, type LessonNode } from '@/progress/path';
@@ -33,6 +34,7 @@ import { useWorld } from './store';
 import { resample, type Pt } from './geometry';
 import { R } from './refined/paint';
 import { useLessonNav } from './transition/nav';
+import { QuestsPanel, questsDoneToday } from './QuestsPanel';
 import { registerWorldStage } from './transition/stage';
 
 /** Above ground takes this share of the farm view; the rest is the soil cross-section. */
@@ -208,6 +210,12 @@ export function World() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const name = data.profile.name.trim();
+  // What Cell says about today (quests, a practice round, the streak), or the usual line about the next lesson.
+  const said =
+    cellLine(data, today, next ? { title: next.lesson.title, practice: next.state === 'practice' } : null) ??
+    (next ? `Your next lesson is “${next.lesson.title}”. Each one builds on what you have already learned.` : 'You have completed every lesson. The games will help keep your skills sharp.');
+  // On a short screen the quests take the tip's place, and Cell shrinks, so everything fits without scrolling.
+  const roomy = h >= 760;
 
   return (
     <View ref={viewport} style={styles.viewport} onLayout={onLayout} {...cam.pan.panHandlers} {...wheelProps}>
@@ -232,21 +240,24 @@ export function World() {
               {/* Above: Cell's sky. */}
               <Animated.View style={[styles.abs, styles.sky, { top: 0, width: w, height: h, paddingTop: insets.top + 24, opacity: skyPanel }]} testID="world-sky">
                 <View style={styles.skyColumn}>
-                  <CloudMascot mood={skyMood} effect={skyEffect} size={Math.min(w * 0.5, 220)} alive={row === -1} />
+                  <CloudMascot mood={skyMood} effect={skyEffect} size={Math.min(w * 0.5, 220, h * (roomy ? 0.24 : 0.17))} alive={row === -1} />
                   <GlassPanel tone="light" glow style={styles.bubble}>
                     <Text style={styles.bubbleTitle}>
                       {hello}
                       {name ? `, ${name}` : ''}!
                     </Text>
-                    <Text style={styles.bubbleText}>
-                      {next ? `Your next lesson is “${next.lesson.title}”. Each one builds on what you have already learned.` : 'You have completed every lesson. The games will help keep your skills sharp.'}
+                    <Text style={styles.bubbleText} testID="greeting">
+                      {said}
                     </Text>
                     {next ? <GoldButton testID="sky-next" label="Show me my roots" onPress={() => go(0, 1)} /> : null}
                   </GlassPanel>
-                  <GlassPanel tone="light" style={styles.tip}>
-                    <Text style={[styles.tipTag, tagStyle]}>QUICK TIP</Text>
-                    <Text style={styles.tipText}>{tip}</Text>
-                  </GlassPanel>
+                  <QuestsPanel data={data} today={today} compact={!roomy} />
+                  {roomy ? (
+                    <GlassPanel tone="light" style={styles.tip}>
+                      <Text style={[styles.tipTag, tagStyle]}>QUICK TIP</Text>
+                      <Text style={styles.tipText}>{tip}</Text>
+                    </GlassPanel>
+                  ) : null}
                   {__DEV__ ? (
                     <View style={styles.devRow}>
                       <Pressable testID="mood-preview" onPress={() => setSkyMood(CLOUD_MOODS[(CLOUD_MOODS.indexOf(skyMood) + 1) % CLOUD_MOODS.length])} style={[styles.devChip, styles.devInline]}>
@@ -305,6 +316,8 @@ export function World() {
                   atRisk={streakAtRisk(data.streak, today)}
                   todayXp={data.days[today] ?? 0}
                   goal={data.profile.dailyGoal}
+                  quests={questsDoneToday(data, today)}
+                  onQuests={() => go(0, -1)}
                 />
 
                 {__DEV__ ? (
@@ -378,6 +391,10 @@ interface HudProps {
   atRisk: boolean;
   todayXp: number;
   goal: number;
+  /** How many of today's three quests are complete. */
+  quests: number;
+  /** Shows the quests, in Cell's sky. */
+  onQuests: () => void;
 }
 
 /**
@@ -385,35 +402,48 @@ interface HudProps {
  * the old Learn screen led with (LevelBar and StatsRow), slimmed to one row so the sky
  * stays the picture.
  */
-function WorldHud({ top, name, xp, streak, atRisk, todayXp, goal }: HudProps) {
+function WorldHud({ top, name, xp, streak, atRisk, todayXp, goal, quests, onQuests }: HudProps) {
   const { level, into, needed } = levelFor(xp);
   const share = Math.min(1, goal > 0 ? todayXp / goal : 0);
   return (
     <GlassPanel tone="light" style={[styles.hud, { marginTop: top }]} testID="level-bar">
-      <View style={styles.hudRow} accessible accessibilityLabel={`Level ${level}, ${into} of ${needed} XP to the next. ${streak} days in a row. ${todayXp} of ${goal} XP today.`}>
-      <View style={styles.ring}>
-        <Text style={styles.ringText}>{level}</Text>
-      </View>
-      <View style={styles.hudWords}>
-        <Text style={styles.hudName} numberOfLines={1}>
-          {name.trim() || 'Gridwise'}
-        </Text>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${Math.round((into / needed) * 100)}%` }]} />
+      <View style={styles.hudRow}>
+        {/* Read out as one line; the quests chip beside it is its own button. */}
+        <View style={[styles.hudRow, styles.hudMain]} accessible accessibilityLabel={`Level ${level}, ${into} of ${needed} XP to the next. ${streak} days in a row. ${todayXp} of ${goal} XP today.`}>
+          <View style={styles.ring}>
+            <Text style={styles.ringText}>{level}</Text>
+          </View>
+          <View style={styles.hudWords}>
+            <Text style={styles.hudName} numberOfLines={1}>
+              {name.trim() || 'Gridwise'}
+            </Text>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.round((into / needed) * 100)}%` }]} />
+            </View>
+          </View>
+          <View style={[styles.stat, atRisk && streak > 0 ? styles.statWarn : null]} testID="stats">
+            <Text style={styles.statIcon}>✦</Text>
+            <Text style={styles.statText}>{streak}</Text>
+          </View>
+          <View style={styles.stat}>
+            <View style={styles.goalTrack}>
+              <View style={[styles.goalFill, { width: `${Math.round(share * 100)}%` }]} />
+            </View>
+            <Text style={styles.statText}>
+              {todayXp}/{goal}
+            </Text>
+          </View>
         </View>
-      </View>
-      <View style={[styles.stat, atRisk && streak > 0 ? styles.statWarn : null]} testID="stats">
-        <Text style={styles.statIcon}>✦</Text>
-        <Text style={styles.statText}>{streak}</Text>
-      </View>
-      <View style={styles.stat}>
-        <View style={styles.goalTrack}>
-          <View style={[styles.goalFill, { width: `${Math.round(share * 100)}%` }]} />
-        </View>
-        <Text style={styles.statText}>
-          {todayXp}/{goal}
-        </Text>
-      </View>
+        <Pressable
+          onPress={onQuests}
+          style={[styles.stat, quests === 3 ? styles.statDone : null]}
+          testID="hud-quests"
+          accessibilityRole="button"
+          accessibilityLabel={`Today's quests: ${quests} of 3 complete. Show them.`}
+        >
+          <Text style={[styles.statIcon, quests === 3 ? styles.statIconDone : null]}>☑</Text>
+          <Text style={styles.statText}>{quests}/3</Text>
+        </Pressable>
       </View>
     </GlassPanel>
   );
@@ -445,6 +475,7 @@ const styles = StyleSheet.create({
   downHint: { bottom: 16, alignSelf: 'center' },
   hud: { alignSelf: 'center', width: '94%', maxWidth: 460, borderRadius: 999, paddingVertical: 6, paddingLeft: 6, paddingRight: 8 },
   hudRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hudMain: { flex: 1 },
   ring: { width: 34, height: 34, borderRadius: 17, borderWidth: 2.5, borderColor: GOLD.edge, backgroundColor: W.card, alignItems: 'center', justifyContent: 'center' },
   ringText: { color: W.cardInk, fontSize: 14, fontWeight: '900' },
   hudWords: { flex: 1, gap: 4 },
@@ -453,6 +484,8 @@ const styles = StyleSheet.create({
   fill: { height: '100%', borderRadius: 4, backgroundColor: W.gold },
   stat: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderColor: 'rgba(242,193,78,0.6)' },
   statWarn: { borderWidth: 1.5, borderColor: W.fruitShade },
+  statDone: { borderColor: '#3FAE5A' },
+  statIconDone: { color: '#3FAE5A' },
   statIcon: { color: W.fruitShade, fontSize: 13, fontWeight: '900' },
   statText: { color: W.cardInk, fontSize: 13, fontWeight: '800' },
   goalTrack: { width: 22, height: 6, borderRadius: 3, backgroundColor: W.cardLine, overflow: 'hidden' },

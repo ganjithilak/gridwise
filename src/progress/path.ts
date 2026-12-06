@@ -1,5 +1,6 @@
 import { STAGES, type Checkpoint, type Course, type Lesson, type Stage, type Unit } from '@/lessons/types';
 
+import { extraBadges } from './engage';
 import type { LessonRecord, ProgressData } from './saved';
 
 /**
@@ -137,5 +138,6 @@ export function badgesFor(course: Course, data: ProgressData): string[] {
     if (node.complete && !byLevelOnly) earned.add(unitBadge(node.unit.id));
   }
   for (const days of STREAK_BADGES) if (data.streak.best >= days) earned.add(streakBadge(days));
+  for (const badge of extraBadges(data)) earned.add(badge);
   return [...earned];
 }

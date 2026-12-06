@@ -112,6 +112,15 @@ describe('progress store', () => {
     });
   });
 
+  it('notes a finished lesson for the daily quests, and says what it earned', () => {
+    const result = useProgress.getState().finish(defaultCourse, { id: defaultCourse.units[0].lessons[0].id, summary: clean, now: 1_000, today: '2026-11-18' });
+    expect(result.newBadges).toContain('first:lesson');
+    expect(result.newBadges).toContain('flawless');
+    expect(result.levelUp).toBeNull();
+    const s = useProgress.getState();
+    expect(s.today).toMatchObject({ day: '2026-11-18', lessons: 1, firstTry: 4 });
+  });
+
   it('records a level of Grid Master next to Speed Trial, with XP for the day', () => {
     useProgress.getState().finishGame('trial.move', { ms: 30_000, asked: 8, firstTry: 8 }, '2026-11-17');
     const first = useProgress.getState().finishGrid(0, { ms: 45_000, stars: 2 }, '2026-11-17');

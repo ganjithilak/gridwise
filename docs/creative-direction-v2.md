@@ -153,7 +153,8 @@ Built (code in `src/world/`):
   the farm previews each stage; it is not in production builds.
 - **The cloud:** Cell as a cloud: same face, same little selection handle, in the learner's
   chosen colour; it floats and blinks. Moods: neutral, happy, thinking, cheering, sleepy.
-  The sky has a greeting, what's next, and a daily tip.
+  The sky has a greeting, what's next, today's quests and the week, and a daily tip (the tip
+  gives way to the quests on a short screen).
 
 Checked in a phone-sized and a desktop browser: every route, the gestures, the bar, the
 lesson card, opening a lesson and coming back. Not yet tried on a real phone in Expo Go.
