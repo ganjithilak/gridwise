@@ -67,7 +67,7 @@ export function Panel({ children, style, glow, onPress, disabled, testID, access
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [face, dashed && styles.dashed, { transform: [{ scale: pressed ? 0.98 : 1 }], opacity: disabled ? 0.6 : 1 }, styles.press, style]}
+      style={({ pressed }): StyleProp<ViewStyle> => [face, dashed && styles.dashed, { transform: [{ scale: pressed ? 0.98 : 1 }], opacity: disabled ? 0.6 : 1 }, styles.press as ViewStyle, style]}
     >
       {sheen}
       {children}

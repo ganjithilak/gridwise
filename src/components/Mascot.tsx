@@ -1,26 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import type { ProfileColour } from '@/progress/saved';
 import { useProgress } from '@/progress/store';
 import { MOTION_MS, useTheme } from '@/theme';
+import { CloudMascot, type CloudMood } from '@/world/CloudMascot';
+
+import { CELL_BLUE, CELL_COLOURS } from './cellColours';
 
 export type Expression = 'neutral' | 'happy' | 'thinking' | 'cheering' | 'oops';
 
-/**
- * The colours Cell can be. Blue is the app's own accent, which changes with light and
- * dark mode; the others are fixed, and dark enough for a white face in both.
- */
-export const CELL_COLOURS: Record<ProfileColour, { body: string; edge: string; name: string } | null> = {
-  blue: null,
-  green: { body: '#1F9D6B', edge: '#147A51', name: 'Green' },
-  orange: { body: '#E8590C', edge: '#B8440A', name: 'Orange' },
-  pink: { body: '#D6336C', edge: '#A61E4D', name: 'Pink' },
-  purple: { body: '#7C3AED', edge: '#5B21B6', name: 'Purple' },
-};
-
-/** Cell's original blue and rim (`assets/icon.png`). */
-export const CELL_BLUE = { body: '#2F5BEA', edge: '#1E3FB8', name: 'Blue' };
+export { CELL_BLUE, CELL_COLOURS } from './cellColours';
 
 interface Props {
   expression?: Expression;
@@ -31,8 +20,9 @@ interface Props {
  * "Cell": a single spreadsheet cell with a face, complete with the little selection
  * handle on its corner. Drawn entirely from Views, so it needs no image files and stays
  * sharp at any size. It reacts in place with one quick bounce and never moves around.
+ * The original drawing, kept for the app icon's look; screens use `Mascot`, the cloud.
  */
-export function Mascot({ expression = 'neutral', size = 40 }: Props) {
+export function SquareCell({ expression = 'neutral', size = 40 }: Props) {
   const theme = useTheme();
   // The learner chooses their Cell's colour on the Profile screen. Blue is the app's own.
   const colour = useProgress((s) => s.profile.colour);
@@ -200,3 +190,27 @@ const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
 });
+
+/** How each of the lesson screens' expressions reads on the cloud. */
+const CLOUD_FOR: Record<Expression, CloudMood> = {
+  neutral: 'neutral',
+  happy: 'happy',
+  thinking: 'thinking',
+  cheering: 'celebrating',
+  oops: 'encouraging',
+};
+
+/**
+ * Cell, as the learner meets it on every screen: the same cloud that lives in the farm's
+ * sky, so the guide in a lesson, on the welcome and on the results is the one on the farm.
+ * `size` is the width of the cloud; it floats and bounces when its expression changes.
+ */
+export function Mascot({ expression = 'neutral', size = 40 }: Props) {
+  // The cloud's drawing is a little wider than tall and lighter than the square was, so it
+  // gets a touch more width to keep the same presence.
+  return (
+    <View accessible accessibilityLabel="Cell" style={{ width: size * 1.25, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <CloudMascot mood={CLOUD_FOR[expression]} size={size * 1.25} alive={size >= 48} />
+    </View>
+  );
+}
