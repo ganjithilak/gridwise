@@ -41,9 +41,13 @@ new migration.
    - `gridwise://**` (installed builds)
    - `exp://**` (Expo Go while developing)
    - your web address, e.g. `https://gridwise.expo.app/**`, and `http://localhost:8081/**`
-4. **Email code.** Authentication > Emails > Magic Link template: include `{{ .Token }}` so the
-   email carries the 6-digit code, e.g. "Your Gridwise code is {{ .Token }}". Set up custom
-   SMTP before launch; Supabase's built-in sender is rate-limited and for testing only.
+4. **Email sign-in.** With Supabase's built-in sender the email holds only a sign-in link,
+   which opens the app at `/auth/callback` and signs in (open it on the same device). The
+   built-in sender only delivers to the Supabase organization's own members and a few emails an
+   hour, so before launch set up **custom SMTP** (Authentication > Emails > SMTP Settings; Resend,
+   Postmark or similar). Custom SMTP also unlocks the templates: add
+   `Your Gridwise code is {{ .Token }}` to "Magic link or OTP" and "Confirm sign up" so people
+   can type the code instead, which is handier when the email is read on another device.
 5. **Google** (Authentication > Providers > Google): create a *Web application* OAuth client
    in Google Cloud, add `https://<project>.supabase.co/auth/v1/callback` as its redirect URI,
    paste the client ID and secret into Supabase.
