@@ -13,7 +13,7 @@ import { GOLD, tagStyle } from '@/world/ui/Gold';
  * The card stays solid (the palette's own surface) rather than see-through: on working
  * screens text and spreadsheets must stay crisp. Classic Farm keeps its plain cards.
  */
-export const useRefinedUI = (): boolean => usePrefs((s) => s.theme) === 'refined';
+export const useRefinedUI = (): boolean => usePrefs((s) => s.theme) !== 'classic';
 
 /** The gold edge, quieter than the farm's so a screen of cards does not shout. */
 const EDGE = 'rgba(242, 193, 78, 0.42)';

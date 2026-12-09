@@ -20,6 +20,7 @@ import { streakToday } from '@/progress/streak';
 import { radius, space, type as typography, useTheme } from '@/theme';
 import { usePrefs } from '@/world/prefs';
 import { ScreenSky } from '@/world/ui/ScreenSky';
+import { ThemePicker } from '@/world/ui/ThemePicker';
 
 /**
  * Every badge there is, in the order they are usually earned. Grid Master's badge is listed
@@ -30,7 +31,7 @@ const ARCADE_BADGES = new Set(['grid:stars']);
 
 /** Profile: how it is going, the two settings there are, and a way to start over. */
 export default function ProfileScreen() {
-  const { theme, motion, setTheme, setMotion } = usePrefs();
+  const { motion, setMotion } = usePrefs();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const hydrated = useHydrated();
@@ -242,16 +243,10 @@ export default function ProfileScreen() {
 
         <Panel style={styles.setting}>
           <View style={styles.words}>
-            <Text style={[typography.bodyStrong, { color: c.ink }]}>World style</Text>
-            <Text style={[typography.small, { color: c.inkSoft }]}>Refined is the app&apos;s own. Classic Farm is the first, brighter cartoon style.</Text>
+            <Text style={[typography.bodyStrong, { color: c.ink }]}>Theme</Text>
+            <Text style={[typography.small, { color: c.inkSoft }]}>The farm, its sky and every screen of the app change together.</Text>
           </View>
-          <Choice
-            testID="setting-theme"
-            options={[
-              { label: 'Refined', on: theme === 'refined', onPress: () => setTheme('refined') },
-              { label: 'Classic', on: theme === 'classic', onPress: () => setTheme('classic') },
-            ]}
-          />
+          <ThemePicker />
         </Panel>
 
         <Panel style={styles.setting}>

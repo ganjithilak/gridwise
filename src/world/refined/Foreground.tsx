@@ -12,7 +12,7 @@ import { RefinedStall } from './Stall';
 function WateringCan({ x, y, s }: { x: number; y: number; s: number }) {
   return (
     <G transform={`translate(${x},${y}) scale(${s / 40})`}>
-      <Ellipse cx={2} cy={1} rx={22} ry={3} fill="#2C4A22" opacity={0.3} />
+      <Ellipse cx={2} cy={1} rx={22} ry={3} fill={R.shadow} opacity={0.3} />
       <Path d="M-8,-12 L-29,-29 L-26,-32 L-5,-17 Z" fill="url(#rf-steel)" />
       <Path d="M-33,-35 l7,-3 l3.5,8.5 l-7,3 z" fill="#C8D1D7" />
       <Path d="M-11,0 L-9,-25 Q4,-29 16,-25 L18,0 Z" fill="url(#rf-steel)" />
@@ -34,7 +34,7 @@ function Pumpkin({ x, y, s }: { x: number; y: number; s: number }) {
           <Stop offset="1" stopColor="#8E4A16" />
         </RadialGradient>
       </Defs>
-      <Ellipse cx={2} cy={1} rx={30} ry={3.6} fill="#2C4A22" opacity={0.35} />
+      <Ellipse cx={2} cy={1} rx={30} ry={3.6} fill={R.shadow} opacity={0.35} />
       <Ellipse cx={-12} cy={-14} rx={13} ry={14} fill="url(#rf-pumpkin)" />
       <Ellipse cx={12} cy={-14} rx={13} ry={14} fill="url(#rf-pumpkin)" />
       <Ellipse cx={0} cy={-15} rx={12} ry={15} fill="url(#rf-pumpkin)" />
@@ -62,7 +62,7 @@ export const RefinedFarmForeground = memo(function RefinedFarmForeground({ width
     const flowers = Array.from({ length: Math.round(width / 26) }, () => ({
       x: rand() * width,
       y: field + 14 + rand() * (ground - field - 22),
-      c: rand() > 0.7 ? '#E8D27A' : rand() > 0.5 ? '#F1EFE6' : '#C9B8D9',
+      c: rand() > 0.7 ? 'a' : rand() > 0.5 ? 'b' : 'c',
     })).filter((f) => Math.abs(f.x - width / 2) > width * 0.18);
     const edge = Array.from({ length: Math.round(width / 5) }, (_, i) => ({ x: i * 5 + rand() * 4, h: 5 + rand() * 9, lean: (rand() - 0.5) * 5 }));
     return { blades, flowers, edge };
@@ -110,11 +110,11 @@ export const RefinedFarmForeground = memo(function RefinedFarmForeground({ width
 
       {/* The home field. */}
       <Path d={`M0,${field + 6} Q${width / 2},${field - 4} ${width},${field + 6} L${width},${ground} L0,${ground} Z`} fill="url(#rf-field)" />
-      <Ellipse cx={width * 0.6} cy={field + (ground - field) * 0.4} rx={width * 0.55} ry={(ground - field) * 0.18} fill="#FFF6D8" opacity={0.1} />
-      <Ellipse cx={width * 0.15} cy={field + 16} rx={width * 0.22} ry={8} fill="#2C4A22" opacity={0.16} />
+      <Ellipse cx={width * 0.6} cy={field + (ground - field) * 0.4} rx={width * 0.55} ry={(ground - field) * 0.18} fill={R.warmth} opacity={Number(R.warmthStrength)} />
+      <Ellipse cx={width * 0.15} cy={field + 16} rx={width * 0.22} ry={8} fill={R.shadow} opacity={0.16} />
       <G strokeLinecap="round">
         {art.blades.map((b, i) => (
-          <Path key={i} d={`M${b.x},${b.y} q${b.lean * 0.3},${-b.h * 0.6} ${b.lean},${-b.h}`} stroke={b.light ? '#A9CB76' : R.blade} strokeWidth={0.8} opacity={b.light ? 0.5 : 0.35} fill="none" />
+          <Path key={i} d={`M${b.x},${b.y} q${b.lean * 0.3},${-b.h * 0.6} ${b.lean},${-b.h}`} stroke={b.light ? R.bladeLight : R.blade} strokeWidth={0.8} opacity={b.light ? 0.5 : 0.35} fill="none" />
         ))}
       </G>
 
@@ -125,7 +125,7 @@ export const RefinedFarmForeground = memo(function RefinedFarmForeground({ width
       {art.flowers.map((f, i) => (
         <G key={i}>
           <Path d={`M${f.x},${f.y} v5`} stroke={R.blade} strokeWidth={0.7} opacity={0.7} />
-          <Circle cx={f.x} cy={f.y} r={1.7} fill={f.c} />
+          <Circle cx={f.x} cy={f.y} r={1.7} fill={f.c === 'a' ? R.flowerA : f.c === 'b' ? R.flowerB : R.flowerC} />
         </G>
       ))}
 
@@ -133,7 +133,7 @@ export const RefinedFarmForeground = memo(function RefinedFarmForeground({ width
       <Path d={`M0,${ground - 4} ${Array.from({ length: Math.ceil(width / 14) + 1 }, (_, i) => `Q${i * 14 + 7},${ground + 8} ${i * 14 + 14},${ground + 1}`).join(' ')} L${width},${ground - 6} L0,${ground - 6} Z`} fill="url(#rf-lip)" />
       <G strokeLinecap="round" fill="none">
         {art.edge.map((b, i) => (
-          <Path key={i} d={`M${b.x},${ground + 3} q${b.lean * 0.3},${-b.h * 0.6} ${b.lean},${-b.h}`} stroke={i % 3 === 0 ? '#9BC56C' : R.grassDeep} strokeWidth={1.6} />
+          <Path key={i} d={`M${b.x},${ground + 3} q${b.lean * 0.3},${-b.h * 0.6} ${b.lean},${-b.h}`} stroke={i % 3 === 0 ? R.edgeLight : R.grassDeep} strokeWidth={1.6} />
         ))}
       </G>
     </Svg>

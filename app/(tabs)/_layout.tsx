@@ -7,6 +7,8 @@ import { dayKey } from '@/lib/clock';
 import { dueSkills } from '@/progress/srs';
 import { useProgress } from '@/progress/store';
 import { radius, space, useTheme } from '@/theme';
+import { LOOKS } from '@/world/looks';
+import { usePrefs } from '@/world/prefs';
 import { useWorld } from '@/world/store';
 import { GOLD } from '@/world/ui/Gold';
 import { TabIcon } from '@/world/ui/TabIcons';
@@ -43,6 +45,7 @@ export default function TabsLayout() {
   const col = useWorld((s) => s.col);
   const row = useWorld((s) => s.row);
   const move = useWorld((s) => s.go);
+  const theme = usePrefs((s) => s.theme);
   // The sky above the farm counts as the farm.
   const isActive = (tab: Tab) => pathname === '/' && tab.col === col && (tab.row === null || (tab.row === 1) === (row === 1));
   const go = (tab: Tab) => {
@@ -100,7 +103,7 @@ export default function TabsLayout() {
       <View style={styles.page}>
         <Slot />
       </View>
-      <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+      <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }, theme !== 'classic' && { backgroundColor: LOOKS[theme].bar }]}>
         {TABS.map((tab) => {
           const active = isActive(tab);
           return (

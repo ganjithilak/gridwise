@@ -8,7 +8,7 @@
  */
 import { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
-export const R = {
+export const R_BASE = {
   skyTop: '#2C5C8F',
   skyHigh: '#3F78B2',
   skyMid: '#74A3CF',
@@ -71,21 +71,69 @@ export const R = {
   burlapDark: '#B39A6E',
   straw: '#D8B865',
   strawDark: '#B5944A',
-} as const;
+
+  /** Shafts of light from the sun, and how strong they are (0..1, as text so every colour here is a string). */
+  ray: '#FFF4D2',
+  rayStrength: '0.16',
+  cloudTop: '#FFFFFF',
+  cloudMid: '#F4F7FA',
+  cloudBase: '#C9D6E3',
+  cloudShadow: '#B7C7D8',
+  bladeLight: '#A9CB76',
+  edgeLight: '#9BC56C',
+  leafFarLight: '#8FAE77',
+  leafFarDeep: '#5F8156',
+  /** Contact shadows under things on the grass. */
+  shadow: '#2C4A22',
+  /** Crop rows are this colour mixed into the field. */
+  rowInk: '#2E3B1E',
+  /** A wash of the light's own colour over the home field. */
+  warmth: '#FFF6D8',
+  warmthStrength: '0.1',
+  /** A veil over the whole near farm, for night. Strength 0 draws nothing. */
+  shade: '#000000',
+  shadeStrength: '0',
+  flowerA: '#E8D27A',
+  flowerB: '#F1EFE6',
+  flowerC: '#C9B8D9',
+  /** The farmhouse's windows (lit at night). Empty: no windows drawn. */
+  house: '',
+  /** Snow lying on tree crowns. Empty: no snow. */
+  snow: '',
+  /** Weather drawn in the sky: '', 'stars', 'snow', 'petals' or 'leaves'. */
+  weather: '',
+};
+
+export type SceneColours = { -readonly [K in keyof typeof R_BASE]: string };
+
+/**
+ * The paint box in use. The painted themes (see `../looks.ts`) change it with `applyScene`;
+ * the World redraws its painting whenever the theme changes, so every drawing picks it up.
+ */
+export const R: SceneColours = { ...R_BASE };
+let applied = '';
+
+/** Fills the paint box for a theme. Cheap to call on every render: it only changes anything when the theme does. */
+export function applyScene(id: string, scene: Partial<SceneColours>) {
+  if (applied === id) return;
+  Object.assign(R, R_BASE, scene.bladeLight && !scene.edgeLight ? { edgeLight: scene.bladeLight } : {}, scene);
+  applied = id;
+}
 
 export type ProduceKind = 'apple' | 'golden' | 'pear' | 'plum' | 'tomato' | 'orange';
 
-const PRODUCE: Record<ProduceKind, [string, string, string]> = {
+const produce = (): Record<ProduceKind, [string, string, string]> => ({
   apple: ['#E3725E', R.apple, '#7E2019'],
   golden: ['#F4D27E', R.golden, '#9C7020'],
   pear: ['#DCE08A', R.pear, '#7D8230'],
   plum: ['#8F6A9E', R.plum, '#3B2244'],
   tomato: ['#EC7A5E', R.tomato, '#87281A'],
   orange: ['#F5B866', R.orange, '#9A5718'],
-};
+});
 
 /** Every shared gradient. Drop `<PaintDefs />` into any Svg that uses them. */
 export function PaintDefs() {
+  const PRODUCE = produce();
   return (
     <Defs>
       <RadialGradient id="rf-leaf" cx="35%" cy="30%" r="75%">
@@ -94,8 +142,8 @@ export function PaintDefs() {
         <Stop offset="1" stopColor={R.leafDeep} />
       </RadialGradient>
       <RadialGradient id="rf-leaf-far" cx="35%" cy="30%" r="75%">
-        <Stop offset="0" stopColor="#8FAE77" />
-        <Stop offset="1" stopColor="#5F8156" />
+        <Stop offset="0" stopColor={R.leafFarLight} />
+        <Stop offset="1" stopColor={R.leafFarDeep} />
       </RadialGradient>
       <LinearGradient id="rf-bark" x1="0" y1="0" x2="1" y2="0">
         <Stop offset="0" stopColor="#8A6848" />
@@ -153,7 +201,7 @@ export function Tree({ x, y, s, fruit, far = false, seed = 0 }: { x: number; y: 
   const leaf = far ? 'url(#rf-leaf-far)' : 'url(#rf-leaf)';
   return (
     <G>
-      <Ellipse cx={x + s * 0.25} cy={y + s * 0.04} rx={s * 0.95} ry={s * 0.16} fill="#2F4A22" opacity={far ? 0.15 : 0.28} />
+      <Ellipse cx={x + s * 0.25} cy={y + s * 0.04} rx={s * 0.95} ry={s * 0.16} fill={R.shadow} opacity={far ? 0.15 : 0.28} />
       <Path d={`M${x - s * 0.1},${y} C${x - s * 0.06},${y - s * 0.5} ${x - s * 0.12},${y - s * 0.8} ${x - s * 0.05},${y - s * 1.1} L${x + s * 0.09},${y - s * 1.1} C${x + s * 0.06},${y - s * 0.7} ${x + s * 0.1},${y - s * 0.4} ${x + s * 0.14},${y} Z`} fill="url(#rf-bark)" />
       {masses.map(([mx, my, rx, ry], i) => (
         <Ellipse key={i} cx={x + mx * s + (v(i) - 0.5) * s * 0.08} cy={y + my * s} rx={rx * s} ry={ry * s} fill={leaf} />
@@ -164,6 +212,15 @@ export function Tree({ x, y, s, fruit, far = false, seed = 0 }: { x: number; y: 
           <Ellipse cx={x - s * 0.35} cy={y - s * 2.0} rx={s * 0.2} ry={s * 0.13} />
           <Ellipse cx={x - s * 0.65} cy={y - s * 1.45} rx={s * 0.16} ry={s * 0.1} />
           <Ellipse cx={x + s * 0.05} cy={y - s * 2.3} rx={s * 0.13} ry={s * 0.08} />
+        </G>
+      ) : null}
+      {/* Snow lying on the tops of the crown, in winter. */}
+      {R.snow ? (
+        <G fill={R.snow} opacity={far ? 0.75 : 0.92}>
+          <Ellipse cx={x - s * 0.1} cy={y - s * 2.22} rx={s * 0.5} ry={s * 0.2} />
+          <Ellipse cx={x + s * 0.28} cy={y - s * 2.35} rx={s * 0.3} ry={s * 0.12} />
+          <Ellipse cx={x - s * 0.52} cy={y - s * 1.66} rx={s * 0.34} ry={s * 0.13} />
+          <Ellipse cx={x + s * 0.55} cy={y - s * 1.62} rx={s * 0.32} ry={s * 0.12} />
         </G>
       ) : null}
       {fruit
