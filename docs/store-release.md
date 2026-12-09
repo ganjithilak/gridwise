@@ -22,7 +22,7 @@ Do these in order. The first two cost money and can take a day or two to be appr
 | 7 | **Android upload keystore** | Free | Signing Android builds | EAS creates it on the first Android build. Download a backup once with `npx eas-cli@latest credentials` and keep it somewhere safe, outside the repo. |
 | 8 | **Google Play app record** | Free | Play testing | Create it by hand in Play Console (Create app). Package name: `app.gridwise.mobile`. |
 | 9 | **Google Cloud service account JSON** with access to the Play app | Free | `eas submit` for Android | Follow Expo's guide "Creating a Google Service Account Key for Play Store submissions". Save the file as `secrets/google-play-service-account.json`. The `secrets/` folder is ignored by git; never commit it. |
-| 10 | **Privacy policy URL** | Free | Store listings on both stores | A public web page saying the app keeps progress on the device and collects nothing. Needed before an App Store review and for the Play data safety form. |
+| 10 | **Privacy policy URL** | Free | Store listings on both stores | A public web page with the app's privacy policy (the in-app Privacy screen, `app/privacy.tsx`). Needed before an App Store review and for the Play data safety form. |
 
 Only for paid subscriptions, later: the **Paid Apps agreement, bank and tax details** in App Store Connect, and a **payments profile** in Play Console. Neither is needed for testing.
 

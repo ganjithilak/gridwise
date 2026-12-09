@@ -43,6 +43,7 @@ Because Expo Go is still how the app is worked on:
 
 - Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg, and pure-JavaScript libraries such as `@supabase/supabase-js`.
 - A library that needs its own native code (for example RevenueCat for subscriptions) is now possible, because store builds are real native builds. But adding one means the app no longer runs in Expo Go, and daily work moves to a development build (`expo-dev-client`, a `development` profile in `eas.json`, and a paid Apple Developer account to install it on an iPhone). Make that switch on purpose, in its own change, not as a side effect.
+- The exception is `react-native-purchases` (RevenueCat): it has native code, but inside Expo Go it switches itself to a Preview API mode with mock purchases, so it does not force that switch. Real purchases need a store build. See [docs/subscriptions.md](docs/subscriptions.md).
 - Install Expo packages with `npx expo install <name>` so the version matches the SDK.
 - Expo Go on the phone follows the newest Expo SDK. If a new SDK ships and Expo Go updates, upgrade the project to match.
 - Store settings live in `app.json` (bundle id, permissions, icon, splash) and `eas.json` (build and submit profiles). The app asks for no permissions: `expo-audio` is set up for playback only, with the microphone and background audio switched off.
@@ -57,6 +58,7 @@ src/engine/         formula + sheet model, pure TypeScript, no React
 src/spreadsheet/    the grid, formula bar, keyboard, toolbar, key caps
 src/lessons/        exercise types, checks, mistake messages, session queue, lesson player
 src/content/        courses, units, lessons (data only)
+src/pro/            Gridwise Pro: what is free, the paywall's prices, RevenueCat billing, the Pro gate
 src/progress/       saved progress, streak, review schedule, practice rounds, which lessons are open
 src/game/           the games: Speed Trial and Grid Master, their rules (tested) and their boards
 src/lib/            clock (fakeable), sound and vibration

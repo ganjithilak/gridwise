@@ -117,7 +117,7 @@ const without = <T,>(all: Record<string, T>, key: string): Record<string, T> => 
 };
 
 /**
- * What the learner has done, kept on the device (no account, no server). It is written
+ * What the learner has done, kept on the device (and synced to an account, if signed in: see src/cloud/sync.ts). It is written
  * through AsyncStorage, which is the phone's own storage in Expo Go and the browser's on web.
  */
 export const useProgress = create<ProgressStore>()(

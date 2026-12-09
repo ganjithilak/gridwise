@@ -12,6 +12,8 @@ import { LessonPlayer } from '@/lessons/player/LessonPlayer';
 import type { Summary } from '@/lessons/session';
 import { useLastResult } from '@/progress/lastResult';
 import { resolvePlayable, usesShortcuts, type Resolved } from '@/progress/playable';
+import { needsPro } from '@/pro/plan';
+import { ProOnly } from '@/pro/gate';
 import { dataOf, useHydrated, useProgress } from '@/progress/store';
 import { streakToday } from '@/progress/streak';
 import { forComputer, type Computer } from '@/spreadsheet/shortcuts';
@@ -27,7 +29,12 @@ export default function LessonScreen() {
   const hydrated = useHydrated();
 
   if (!hydrated) return <View style={[styles.waiting, { backgroundColor: c.bg }]} />;
-  return <Opened id={String(lessonId)} onGone={() => router.replace('/')} />;
+  const id = String(lessonId);
+  return (
+    <ProOnly from={id} locked={needsPro(defaultCourse, id)}>
+      <Opened id={id} onGone={() => router.replace('/')} />
+    </ProOnly>
+  );
 }
 
 /** Works out what the link stands for, once, and opens it. */

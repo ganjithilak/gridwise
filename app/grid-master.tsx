@@ -32,6 +32,7 @@ import { KeyCaps } from '@/spreadsheet/KeyCaps';
 import { comboLabel } from '@/spreadsheet/shortcuts';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
 import { ScreenSky } from '@/world/ui/ScreenSky';
+import { proGame } from '@/pro/gate';
 
 /** Shift and an arrow steer: in a spreadsheet they stretch a selection, and the snake is one. */
 const STEER: Partial<Record<ShortcutId, Dir>> = { extendUp: 'up', extendDown: 'down', extendLeft: 'left', extendRight: 'right' };
@@ -63,7 +64,7 @@ const HOW_TO_PLAY = [
  * with the shortcut for stretching a selection. It lives on the Practice tab, beside
  * Speed Trial, and is never part of a lesson.
  */
-export default function GridMasterScreen() {
+function GridMasterScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -404,3 +405,6 @@ const styles = StyleSheet.create({
   levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   levelStars: { fontSize: 16, letterSpacing: 2 },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('grid', GridMasterScreen);

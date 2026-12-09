@@ -14,6 +14,7 @@ import { Grid } from '@/spreadsheet/Grid';
 import { useSheet } from '@/spreadsheet/useSheet';
 import { Workbench } from '@/spreadsheet/Workbench';
 import { mono, space, type as typography, useTheme } from '@/theme';
+import { proGame } from '@/pro/gate';
 
 function Question({ q, onDone, onMiss }: { q: PredictQuestion; onDone: () => void; onMiss: () => void }) {
   const c = useTheme();
@@ -81,7 +82,7 @@ function Question({ q, onDone, onMiss }: { q: PredictQuestion; onDone: () => voi
 }
 
 /** Predict the Result: read a formula and the cells it uses, and say what it will show. */
-export default function PredictTheResultScreen() {
+function PredictTheResultScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('predict');
@@ -120,3 +121,6 @@ const styles = StyleSheet.create({
   choices: { flexDirection: 'row', gap: space.sm },
   choice: { flex: 1 },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('predict', PredictTheResultScreen);
