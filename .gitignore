@@ -32,3 +32,11 @@ yarn-error.*
 *.tsbuildinfo
 
 .DS_Store
+
+# Store credentials (EAS Submit). Never commit these.
+secrets/
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
