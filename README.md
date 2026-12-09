@@ -12,7 +12,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go on your phone, or press `w` for the browser.
+Scan the QR code with Expo Go on your phone, or press `w` for the browser. For builds that go to TestFlight, Google Play testing or the stores, see [docs/store-release.md](docs/store-release.md).
 
 ```bash
 npm test
@@ -35,14 +35,17 @@ npm run lint
 - A mini spreadsheet: select, fill, AutoSum, formats, sort, undo, copy and paste, shortcuts.
 - Progress kept on the device: XP and levels, streak, review schedule, badges, and three daily quests with a bonus. No account, no server.
 
-## Library rule: Expo Go only
+## Library rule: Expo Go for daily work, EAS for store builds
 
-The app is developed on Windows with no paid Apple Developer account, so **Expo Go is the only way to run it on an iPhone**. That means:
+The app is developed on Windows. Day to day it still runs in **Expo Go**: `npx expo start`, scan the QR code, edit, see the change. Builds for the App Store and Google Play are made by **EAS Build** in Expo's cloud, so no Mac is needed. How to make one and get it to testers is in [docs/store-release.md](docs/store-release.md).
+
+Because Expo Go is still how the app is worked on:
 
 - Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg.
-- Nothing that needs a custom native build.
+- A library that needs its own native code (for example RevenueCat for subscriptions) is now possible, because store builds are real native builds. But adding one means the app no longer runs in Expo Go, and daily work moves to a development build (`expo-dev-client`, a `development` profile in `eas.json`, and a paid Apple Developer account to install it on an iPhone). Make that switch on purpose, in its own change, not as a side effect.
 - Install Expo packages with `npx expo install <name>` so the version matches the SDK.
 - Expo Go on the phone follows the newest Expo SDK. If a new SDK ships and Expo Go updates, upgrade the project to match.
+- Store settings live in `app.json` (bundle id, permissions, icon, splash) and `eas.json` (build and submit profiles). The app asks for no permissions: `expo-audio` is set up for playback only, with the microphone and background audio switched off.
 
 Gestures use React Native's own responder system, so `react-native-gesture-handler` and Reanimated are not installed.
 
@@ -122,6 +125,8 @@ npx eas-cli@latest login
 It also has a switch for testing on this computer only. A page in a hidden browser window is never told how big its parts are, so the sheet does not draw there. Running `sessionStorage.setItem('gridwise.pollLayout', '1')` in the page and reloading makes it look sizes up itself. It does nothing on the public link.
 
 `public/index.html` is the page the web version loads into. It holds what only matters in a phone's browser: the Home Screen settings, and switching off the browser's own gestures (double-tap zoom, long-press text selection, scrolling while you drag across the sheet) where they would fight the app's.
+
+**As a real app, through TestFlight or Google Play testing.** No computer needs to stay on. See [docs/store-release.md](docs/store-release.md).
 
 **In Expo Go (the real phone app, with vibration).** The other person installs Expo Go, and this computer has to stay on and online while they use it.
 
