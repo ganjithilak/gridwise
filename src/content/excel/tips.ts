@@ -74,6 +74,12 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.dates': ['A date is a number of days, so dates can be subtracted.', 'A date plus a number of days is a later date.'],
   'xl.today': ['TODAY() is the date it is now. It updates every day.', 'In these lessons, today is always 16 Mar 2026.'],
   'xl.round': ['ROUND has two parts: the number, then how many decimal places.', '2 places rounds to the cent. 0 rounds to a whole number.'],
+  'xl.filter': ['A filter hides rows. It never deletes them.', 'Select a cell in the column to filter, then the Filter button.'],
+  'xl.subtotal': ['SUBTOTAL(9, range) adds up only the rows a filter shows.', 'SUM adds hidden rows too. SUBTOTAL leaves them out.'],
+  'xl.highlight': ['A rule colours the cells that fit it, and follows the numbers.', 'Select the cells first, then Highlight, then the rule.'],
+  'xl.dropdown': ['A drop-down list lets only its entries into a cell.', 'Tap a cell with a list twice to open the list.'],
+  'xl.pivot': ['A pivot table gives one line per value, with a total.', 'A pivot table does not update by itself. Press Refresh.'],
+  'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 
 export const tipsFor = (skill: string): string[] => [...BY_SKILL[skill]];

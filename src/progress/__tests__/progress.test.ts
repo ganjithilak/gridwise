@@ -6,7 +6,7 @@ import { LIMITS } from '@/lessons/types';
 
 import { applyFinish, REVIEW_ID, XP_PER_PRACTICE } from '../finish';
 import { practiceIdFor, practiceRound, skillsToPractise } from '../mastery';
-import { buildPath, nextUp, unitBadge, type UnitNode } from '../path';
+import { buildPath, nextUp, teaserAfter, unitBadge, type UnitNode } from '../path';
 import { resolvePlayable, reviewSession, usesShortcuts } from '../playable';
 import { emptyProgress, type Level, type ProgressData } from '../saved';
 import { dueSkills, INTERVALS, review } from '../srs';
@@ -210,8 +210,23 @@ describe('the path through the course', () => {
     expect(states(path, intro.id)).toEqual(intro.lessons.map(() => 'done'));
     expect(states(path, unit1.id)[0]).toBe('open');
     expect(nextUp(path)?.lesson.id).toBe(unit1.lessons[0].id);
-    // The intro and the side unit have no number; the projects are the fifth unit on the main path.
-    expect(path.map((n) => n.number)).toEqual([null, 1, 2, null, 3, 4, 5]);
+    // The intro and the side unit have no number; the projects are the sixth unit on the main path.
+    expect(path.map((n) => n.number)).toEqual([null, 1, 2, null, 3, 4, 5, 6]);
+  });
+
+  it('teases the lesson that follows the one just finished, locked or not, and skips the side unit', () => {
+    const path = buildPath(course, started());
+    // After the first lesson of unit 1 comes its second, even though it is still locked.
+    expect(teaserAfter(path, unit1.lessons[0].id)?.lesson.id).toBe(unit1.lessons[1].id);
+    // After the last lesson of unit 1 comes the first of unit 2, not the side unit.
+    expect(teaserAfter(path, unit1.lessons[unit1.lessons.length - 1].id)?.lesson.id).toBe(unit2.lessons[0].id);
+    // From a side unit's lesson: whatever is next on the main path.
+    expect(teaserAfter(path, unit3.lessons[0].id)?.lesson.id).toBe(unit1.lessons[0].id);
+    // At the very end there is nothing to look forward to.
+    const main = path.filter((n) => !n.unit.optional).flatMap((n) => n.lessons);
+    let data = started();
+    for (const node of main) data = finish(data, node.lesson.id, summary(Object.fromEntries(node.lesson.newSkills.map((s) => [s, good])))).data;
+    expect(teaserAfter(buildPath(course, data), main[main.length - 1].lesson.id)).toBeNull();
   });
 
   it('never lets the side unit block the main path, or be blocked by it', () => {

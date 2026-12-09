@@ -30,11 +30,11 @@ function calc(formula: string, spec: SheetSpec = shop): number | string | boolea
 }
 
 describe('the function library', () => {
-  it('has the 24 functions of version 1', () => {
+  it('has the 24 functions of version 1, and SUBTOTAL', () => {
     expect(functionNames()).toEqual(
       [
         'AND', 'AVERAGE', 'CONCAT', 'COUNT', 'COUNTA', 'COUNTIF', 'IF', 'IFERROR', 'LEFT', 'LEN', 'LOWER', 'MAX',
-        'MIN', 'NOT', 'OR', 'RIGHT', 'ROUND', 'SUM', 'SUMIF', 'TODAY', 'TRIM', 'UPPER', 'VLOOKUP', 'XLOOKUP',
+        'MIN', 'NOT', 'OR', 'RIGHT', 'ROUND', 'SUBTOTAL', 'SUM', 'SUMIF', 'TODAY', 'TRIM', 'UPPER', 'VLOOKUP', 'XLOOKUP',
       ].sort(),
     );
   });

@@ -22,6 +22,8 @@ export interface EvalEnv {
   cols: number;
   rows: number;
   context: EngineContext;
+  /** Rows a filter has hidden. SUBTOTAL leaves them out; everything else counts them. */
+  isHidden?: (row: number) => boolean;
 }
 
 const NUMERIC_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;

@@ -94,6 +94,18 @@ export function nextUp(path: UnitNode[]): LessonNode | null {
   return null;
 }
 
+/**
+ * The lesson to look forward to once `currentId` is done: the next one on the main path
+ * that is not finished, whatever state it is in. Null at the very end of the course.
+ */
+export function teaserAfter(path: UnitNode[], currentId: string): LessonNode | null {
+  const main = path.filter((node) => !node.unit.optional).flatMap((node) => node.lessons);
+  const at = main.findIndex((node) => node.lesson.id === currentId);
+  // From a side unit, or a review: the next thing on the main path.
+  const from = at >= 0 ? at + 1 : 0;
+  return main.slice(from).find((node) => node.state !== 'done' && node.lesson.id !== currentId) ?? null;
+}
+
 /** What each stage of the plant stands for, in the course's own words. */
 export const STAGE_INFO: Record<Stage, { name: string; about: string }> = {
   roots: { name: 'Roots', about: 'Fundamentals: the spreadsheet itself, and getting around it.' },

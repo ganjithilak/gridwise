@@ -12,8 +12,12 @@ import {
 import {
   a1,
   alignFor,
+  colourOf,
   colToLetters,
   fitNumber,
+  lettersToCol,
+  range as rangeOf,
+  validationAt,
   isError,
   isFormulaText,
   parseRange,
@@ -29,6 +33,7 @@ import {
 import { MOTION_MS, useTheme } from '@/theme';
 import { clearSheet, reportSheet } from '@/world/transition/stage';
 
+import { RULE_FILL } from './Builder';
 import { Cell } from './Cell';
 import { fillArea, type SheetController, type SheetViewState } from './controller';
 import { columnAt, COL_HEADER_H, layoutSheet, ROW_HEADER_W, rowAt, type SheetLayout } from './layout';
@@ -122,6 +127,8 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
     originX: 0,
     originY: 0,
     layout: null as SheetLayout | null,
+    /** The sheet rows on screen, top to bottom: every row, unless a filter hides some. */
+    shownRows: [] as number[],
     startX: 0,
     startY: 0,
     /** The cell a drag began on, once it has become a drag. */
@@ -134,9 +141,11 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
   const cellAt = (pageX: number, pageY: number): CellAddr => {
     const g = live.current;
     if (!g.layout) return { col: 0, row: 0 };
+    const shown = g.shownRows;
+    const visual = Math.min(shown.length - 1, rowAt(g.layout, pageY - g.originY - COL_HEADER_H));
     return {
       col: Math.min(sheet.cols - 1, columnAt(g.layout, pageX - g.originX - ROW_HEADER_W)),
-      row: Math.min(sheet.rows - 1, rowAt(g.layout, pageY - g.originY - COL_HEADER_H)),
+      row: shown[Math.max(0, visual)] ?? 0,
     };
   };
 
@@ -196,6 +205,15 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
     setFillTo(null);
   };
 
+  // Rows a filter hides are left out, as Excel leaves them out; the row numbers skip.
+  const extras = sheet.getExtras();
+  const hidden = sheet.hiddenRows();
+  const shownRows: number[] = [];
+  for (let row = 0; row < sheet.rows; row++) if (!hidden.has(row)) shownRows.push(row);
+  const visualOf = new Map(shownRows.map((row, i) => [row, i]));
+  const filterTable = extras.autofilter ? rangeOf(extras.autofilter.table) : null;
+  const filteredCol = extras.autofilter?.col ? lettersToCol(extras.autofilter.col) : -1;
+
   // Columns are sized by what they show (as entered, not as being typed), so they don't
   // jump about with every key press.
   const columns: string[][] = [];
@@ -212,9 +230,10 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
     columns.push(texts);
     clippable.push(words);
   }
-  const layout = size ? layoutSheet(size.w, size.h, columns, sheet.rows, clippable) : null;
+  const layout = size ? layoutSheet(size.w, size.h, columns, shownRows.length, clippable) : null;
   useEffect(() => {
     live.current.layout = layout;
+    live.current.shownRows = shownRows;
   });
 
   // Where this sheet sits on screen, for the lesson transition to land the sky's grid on it.
@@ -235,12 +254,25 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
   const { colX, colW: widths, rowH, fontSize } = layout;
   const maxChars = (col: number) => Math.max(3, Math.floor((widths[col] - 12) / (fontSize * 0.58)));
 
-  const rectOf = (r: RangeAddr): Rect => ({
-    left: ROW_HEADER_W + colX[r.start.col],
-    top: COL_HEADER_H + r.start.row * rowH,
-    width: colX[r.end.col] + widths[r.end.col] - colX[r.start.col],
-    height: (r.end.row - r.start.row + 1) * rowH,
-  });
+  // On a filtered sheet a block's rows are the ones on screen between its first and last.
+  const firstShown = (row: number): number => {
+    for (let r = row; r < sheet.rows; r++) if (visualOf.has(r)) return visualOf.get(r)!;
+    return shownRows.length;
+  };
+  const lastShown = (row: number): number => {
+    for (let r = row; r >= 0; r--) if (visualOf.has(r)) return visualOf.get(r)!;
+    return -1;
+  };
+  const rectOf = (r: RangeAddr): Rect => {
+    const top = firstShown(r.start.row);
+    const bottom = lastShown(r.end.row);
+    return {
+      left: ROW_HEADER_W + colX[r.start.col],
+      top: COL_HEADER_H + top * rowH,
+      width: colX[r.end.col] + widths[r.end.col] - colX[r.start.col],
+      height: Math.max(0, bottom - top + 1) * rowH,
+    };
+  };
 
   const { selection, range } = state;
   const several = !sameRange(range, singleCell(selection));
@@ -253,7 +285,7 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
   const corner = rectOf(range);
 
   const rows = [];
-  for (let row = 0; row < sheet.rows; row++) {
+  for (const row of shownRows) {
     const cells = [];
     for (let col = 0; col < sheet.cols; col++) {
       const addr = { col, row };
@@ -272,6 +304,16 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
         text = sheet.getDisplay(addr);
         align = alignFor(value);
       }
+      const colour = extras.rules.length > 0 ? colourOf(extras.rules, sheet, addr) : null;
+      // A heading of a filtered table carries the filter button; the filtered column's is lit.
+      let badge: { glyph: string; colour: string; label: string } | null = null;
+      if (filterTable && row === filterTable.start.row && col >= filterTable.start.col && col <= filterTable.end.col) {
+        const on = col === filteredCol;
+        badge = { glyph: on ? '▼' : '▾', colour: on ? c.accent : c.inkFaint, label: on ? 'filtered' : 'filter button' };
+      } else if (!editing && sameCell(addr, selection) && validationAt(extras.validations, addr)) {
+        // The active cell with a list shows the arrow, as in Excel.
+        badge = { glyph: '▾', colour: c.accent, label: 'has a list: tap again to choose' };
+      }
       cells.push(
         <Cell
           key={col}
@@ -287,11 +329,16 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
           fontSize={fontSize}
           disabled={locked}
           onPress={onCellPress}
+          fill={colour ? RULE_FILL[colour].fill : undefined}
+          tint={colour ? RULE_FILL[colour].ink : undefined}
+          badge={badge}
         />,
       );
     }
     for (let col = sheet.cols; col < widths.length; col++) cells.push(<EmptyCell key={col} width={widths[col]} height={rowH} line={c.line} />);
     const activeRow = row >= range.start.row && row <= range.end.row;
+    // Excel numbers the rows of a filtered table in blue, so a filter is never missed.
+    const filteredRow = filteredCol >= 0 && filterTable !== null && row > filterTable.start.row && row <= filterTable.end.row;
     rows.push(
       <View key={row} style={styles.row}>
         <View
@@ -301,14 +348,14 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
             activeRow && { borderRightWidth: 2, borderRightColor: c.accent },
           ]}
         >
-          <Text style={[styles.headerText, { color: activeRow ? c.accent : c.inkSoft }]}>{row + 1}</Text>
+          <Text style={[styles.headerText, { color: activeRow || filteredRow ? c.accent : c.inkSoft }]}>{row + 1}</Text>
         </View>
         {cells}
       </View>,
     );
   }
   // The sheet carries on below the data: quieter, and not part of the exercise.
-  for (let row = sheet.rows; row < layout.rows; row++) {
+  for (let row = sheet.rows; row < sheet.rows + layout.rows - shownRows.length; row++) {
     rows.push(
       <View key={row} style={styles.row} pointerEvents="none">
         <View style={[styles.rowHeader, { height: rowH, backgroundColor: c.sunken, borderColor: c.line }]}>

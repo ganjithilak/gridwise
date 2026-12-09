@@ -11,13 +11,17 @@ import { defaultCourse, skillName } from '@/content';
 import { LIMITS } from '@/lessons/types';
 import { useLastResult } from '@/progress/lastResult';
 import { lessonIdOf, practiceIdFor } from '@/progress/mastery';
-import { buildPath, nextUp } from '@/progress/path';
+import { buildPath, nextUp, teaserAfter } from '@/progress/path';
+import { TOP_BOX } from '@/progress/srs';
 import { dataOf, useProgress } from '@/progress/store';
 import { radius, space, type as typography, useTheme } from '@/theme';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 import { useLessonNav } from '@/world/transition/nav';
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** What each review box means, in plain words, so a skill's progress is visible after every lesson. */
+const MASTERY = ['Just started', 'Learning', 'Getting there', 'Nearly there', 'Mastered'];
 
 /**
  * How it went, what the lesson taught, anything worth another look, and the one thing to
@@ -38,8 +42,15 @@ export default function LessonCompleteScreen() {
   const { summary, kind } = result;
   const flawless = summary.scored > 0 && summary.firstTry === summary.scored;
   const needsPractice = kind === 'lesson' && result.toPractise.length > 0;
-  const next = nextUp(buildPath(defaultCourse, dataOf(store)));
+  const data = dataOf(store);
+  const path = buildPath(defaultCourse, data);
+  const next = nextUp(path);
   const open = (id: string) => router.replace({ pathname: '/lesson/[lessonId]', params: { lessonId: id } });
+  // A look at what the next lesson holds: the pull towards one more. After a practice round
+  // the lesson that follows it is the one to look forward to.
+  const teaser = kind === 'review' ? null : teaserAfter(path, lessonIdOf(result.id));
+  // The skills this touched, with how far along each one is now.
+  const touched = kind === 'test' ? [] : Object.keys(summary.skills);
 
   let title: string;
   let line: string;
@@ -118,6 +129,29 @@ export default function LessonCompleteScreen() {
 
           <Rewards levelUp={result.levelUp} questsDone={result.questsDone} newBadges={result.newBadges} />
 
+          {touched.length > 0 ? (
+            <Panel style={styles.card} testID="mastery">
+              <SectionLabel>Your skills</SectionLabel>
+              {touched.map((skill) => {
+                const box = Math.max(1, Math.min(TOP_BOX, data.skills[skill]?.box ?? 1));
+                return (
+                  <View key={skill} style={styles.skill} accessibilityLabel={`${skillName(skill)}: ${MASTERY[box - 1]}, step ${box} of ${TOP_BOX}`}>
+                    <Text style={[typography.small, styles.words, { color: c.ink }]} numberOfLines={2}>
+                      {skillName(skill)}
+                    </Text>
+                    <View style={styles.pips}>
+                      {Array.from({ length: TOP_BOX }, (_, i) => (
+                        <View key={i} style={[styles.pip, { backgroundColor: i < box ? c.accent : c.line }]} />
+                      ))}
+                    </View>
+                    <Text style={[typography.label, styles.stage, { color: box === TOP_BOX ? c.good : c.inkSoft }]}>{MASTERY[box - 1]}</Text>
+                  </View>
+                );
+              })}
+              <Text style={[typography.label, { color: c.inkSoft }]}>Right first time moves a skill up a step. It comes back for review as it climbs.</Text>
+            </Panel>
+          ) : null}
+
           {result.recap.length > 0 ? (
             <Panel style={styles.card} testID="recap">
               <SectionLabel>What you learned</SectionLabel>
@@ -127,6 +161,26 @@ export default function LessonCompleteScreen() {
                   <Text style={[typography.small, styles.words, { color: c.ink }]}>{point}</Text>
                 </View>
               ))}
+            </Panel>
+          ) : null}
+
+          {teaser ? (
+            <Panel
+              style={styles.card}
+              testID="up-next"
+              glow={!needsPractice}
+              onPress={teaser.state === 'open' && !needsPractice ? () => open(teaser.lesson.id) : undefined}
+              accessibilityRole={teaser.state === 'open' && !needsPractice ? 'button' : 'summary'}
+            >
+              <SectionLabel>{needsPractice ? 'After the practice round' : 'Up next'}</SectionLabel>
+              <Text style={[typography.bodyStrong, { color: c.ink }]}>{teaser.lesson.title}</Text>
+              <Text style={[typography.small, { color: c.inkSoft }]}>{teaser.lesson.summary}</Text>
+              <Text style={[typography.label, { color: c.accent }]}>
+                {teaser.lesson.newSkills.length > 0
+                  ? `TEACHES ${teaser.lesson.newSkills.map((skill) => skillName(skill).toUpperCase()).join(' · ')}`
+                  : 'PUTS YOUR SKILLS TO WORK'}
+                {` · ${teaser.lesson.exercises.length} STEPS`}
+              </Text>
             </Panel>
           ) : null}
 
@@ -169,4 +223,8 @@ const styles = StyleSheet.create({
   bullet: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
   words: { flex: 1 },
   item: { gap: 2 },
+  skill: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  pips: { flexDirection: 'row', gap: 3 },
+  pip: { width: 10, height: 6, borderRadius: 3 },
+  stage: { width: 92, textAlign: 'right' },
 });

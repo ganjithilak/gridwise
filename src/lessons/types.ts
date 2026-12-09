@@ -1,5 +1,5 @@
-import type { CellInput, NumFmt, SheetSpec } from '@/engine';
-import type { KeyId, ShortcutId, ToolId } from '@/spreadsheet/controller';
+import type { AutoFilter, CellInput, ChartType, NumFmt, Op, PivotFn, RuleColour, SheetSpec } from '@/engine';
+import type { BuilderField, KeyId, ShortcutId, ToolId } from '@/spreadsheet/controller';
 
 /**
  * One thing the learner (or the app, in a demo) does to the sheet. Each is carried out
@@ -20,6 +20,10 @@ export type ScriptStep =
   | { tool: ToolId; say?: string }
   /** Press a keyboard shortcut. */
   | { combo: ShortcutId; say?: string }
+  /** Make a choice on an open tool's form: a column, a sign, a value, a colour, a chart type. */
+  | { choose: { field: BuilderField; value: string }; say?: string }
+  /** Press Apply on an open tool's form. */
+  | { apply: true; say?: string }
   /** Cell only speaks: nothing on the sheet changes, so the selection stays where it was. */
   | { say: string };
 
@@ -56,7 +60,21 @@ export type Check =
   /** The shortcut itself was pressed, not just its effect reached some other way. */
   | { type: 'usedShortcut'; id: ShortcutId }
   /** Something was really taken back with Undo. The sheet looking unchanged is not enough. */
-  | { type: 'undid' };
+  | { type: 'undid' }
+  /**
+   * The table shows exactly the rows this filter would show. How the learner set it does
+   * not matter: ticking values or a condition that comes to the same rows both pass. A
+   * filter with no condition means every row must show again.
+   */
+  | { type: 'filtered'; filter: AutoFilter }
+  /** A highlight rule colours exactly the cells of `range` that this rule would, in this colour if given. */
+  | { type: 'highlights'; range: string; op: Op; value: string; colour?: RuleColour }
+  /** Every cell of `range` has a drop-down list that offers exactly these entries. */
+  | { type: 'listOffers'; range: string; items: string[] }
+  /** A chart drawn from these cells, of this kind if given. */
+  | { type: 'chartOf'; range: string; chartType?: ChartType }
+  /** A pivot table with one line per `rows`, summarising `values`, and up to date with the table. */
+  | { type: 'pivotOf'; rows: string; values: string; fn?: PivotFn };
 
 /** Nudge, then structure, then the answer (which the learner still enters themselves). */
 export type Hints = readonly [string, string, string];

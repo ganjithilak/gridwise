@@ -12,6 +12,8 @@ export function applyStep(controller: SheetController, step: ScriptStep): void {
   else if ('fill' in step) controller.fill(step.fill);
   else if ('tool' in step) controller.runTool(step.tool);
   else if ('combo' in step) controller.runShortcut(step.combo);
+  else if ('choose' in step) controller.choose(step.choose.field, step.choose.value);
+  else if ('apply' in step) controller.applyBuilder();
   // A step that only speaks changes nothing.
 }
 
@@ -36,5 +38,7 @@ export function stepPress(step: ScriptStep): string | null {
   if ('chip' in step) return `chip:${step.chip}`;
   if ('tool' in step) return `tool:${step.tool}`;
   if ('combo' in step) return `combo:${step.combo}`;
+  if ('choose' in step) return `pick:${step.choose.field}:${step.choose.value}`;
+  if ('apply' in step) return 'builder:apply';
   return null;
 }

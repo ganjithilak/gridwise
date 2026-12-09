@@ -54,10 +54,10 @@ Build steps 0 to 2 and 4 to 9 are done. **Step 3 (five people try lesson 1) was 
 
 What exists:
 
-- **Engine:** all 24 functions. 308 formulas are checked against answers computed by your desktop Excel.
+- **Engine:** all 24 functions, plus SUBTOTAL (9 Dec 2026). 308 formulas are checked against answers computed by your desktop Excel.
 - **Spreadsheet:** tap and drag to select, fill handle, AutoSum, bold, money and percent formats, sort, undo, copy / cut / paste, key caps for shortcuts.
 - **Exercise types:** all seven in the table further down.
-- **Content:** 5 units, 21 lessons, 3 unit tests, 192 exercises (7 units, 30 lessons, 285 exercises since 9 Dec 2026; see "Filling out the course" below). Every exercise is proven solvable by its own worked solution on every test run.
+- **Content:** 5 units, 21 lessons, 3 unit tests, 192 exercises (8 units, 36 lessons, 343 exercises since 9 Dec 2026; see "Filling out the course" and "Data tools" below). Every exercise is proven solvable by its own worked solution on every test run.
 - **Progress:** XP, daily goal, streak with one free freeze a week, review schedule, Practice tab, badges, unit tests that skip a unit. Saved on the device.
 
 Where the build differs from the plan below, on purpose:
@@ -167,7 +167,8 @@ You asked whether every lesson was finished. It was not: the engine already had 
 |---|---|---|---|
 | Sharper Formulas | Branches | Round It Off (ROUND); Both or Either (AND, OR, and both inside IF); Count Every Entry (COUNTA, and COUNTA minus COUNT for what is missing) | 8 questions |
 | Words and Dates | Branches | Join Text (& and CONCAT); Part of the Text (LEFT, RIGHT, LEN); Tidy Text (TRIM, UPPER, LOWER, and a lookup broken by a stray space); Days and Dates (subtracting dates, adding days, TODAY) | 8 questions |
-| Put It to Work | Fruit | A third project, back on the farm: The Season Report, using the new skills beside SUM, IF and COUNTIF | — |
+| Data Tools | Branches | Filter the Table (filter buttons: tick values or one > / < condition, Clear filter; SUBTOTAL for a total that follows the filter); Highlight What Matters (colour rules: greater than, less than, equal to, in red, amber or green); Drop-down Lists (a list fed from a range, choosing from it, what it refuses); Pivot Tables (sum, count or average of one column for each value of another; Refresh); Charts (column, bar, line and pie, redrawn when a number changes) | 8 questions |
+| Put It to Work | Fruit | A third project, back on the farm: The Season Report, using the new skills beside SUM, IF and COUNTIF; a fourth, The Harvest Board, puts the data tools together (a filter, SUBTOTAL, a colour rule, a pivot table, a drop-down list and two charts) | — |
 
 Both new units are on the main path, before the projects. Making Words and Dates a side unit instead is one line (`optional: true`).
 
@@ -177,7 +178,19 @@ Also changed so the new lessons work well:
 - **Wide sheets on small phones:** when a sheet is too wide, words give way before numbers and dates (which would turn into ####), and the text drops to the smaller size before anything is cut short.
 - In lessons, TODAY() is always 16 Mar 2026, so answers never go stale. The lesson says so.
 
-Still not taught, because the sheet cannot do them yet (each needs new spreadsheet features first): filtering, conditional formatting, charts, pivot tables, data validation, freeze panes, more than one sheet. Functions the engine lacks: COUNTIFS, SUMIFS, AVERAGEIF, ROUNDUP and ROUNDDOWN, PROPER, DATE, MONTH and YEAR. NOT is in the engine but not taught.
+### Data tools (9 Dec 2026)
+
+You then asked for every lesson to be finished, naming filtering, conditional formatting, data validation, pivot tables and charts. The sheet gained what those lessons need and no more: filter buttons on a table's headings (tick values, or one > or < condition, and Clear filter), SUBTOTAL, which skips the rows a filter hides, colour rules on a range (greater than, less than or equal to a value, in red, amber or green), drop-down lists fed from a range, one-level pivot tables (sum, count or average, with Refresh once the table changes) and column, bar, line and pie charts drawn under the grid. Each tool is a small form in the keyboard's place: pills for what is being set, chips to choose from, the number pad for a value, then Apply. In Excel the same forms are dialogs; the words on the pills are Excel's words (Filter, Conditional Formatting, Data Validation, PivotTable, Insert Chart), so the move is a short one.
+
+The checks read the sheet's state, not the taps, so any route to the right filter, rule, list, pivot or chart passes. The wrong-answer messages name what is off: the row still showing or hidden by mistake, the cell coloured outside the range, SUM where SUBTOTAL was wanted ("SUM adds every row, hidden ones too"), the pivot that needs a refresh.
+
+The unit, Data Tools, sits on the main path after Words and Dates and ends in an 8-question test. A fourth project in Put It to Work, The Harvest Board, uses all five tools on one sheet.
+
+### Keeping learners learning (9 Dec 2026)
+
+You asked for lessons that are addictive rather than boring, with as much time as possible spent learning. Inside the product rules (no hearts, no guilt, no padding), two things changed on every lesson's results screen: **Your skills** shows each skill the lesson touched with its mastery step, from Just started to Mastered, which a right-first-time answer moves up; and **Up next** shows the next lesson on the path with its name, summary and what it teaches, one tap away, so finishing a lesson lands on the start of the next rather than on a dead end. After a lesson that needs a practice round, Up next says it comes after the practice. The new unit is also built for momentum: every lesson ends with something the learner can see (a filtered table, a coloured sheet, a summary table, a chart), and the Harvest Board project puts the whole unit to work.
+
+Still not taught, because the sheet cannot do them yet: freeze panes and more than one sheet. Functions the engine lacks: COUNTIFS, SUMIFS, AVERAGEIF, ROUNDUP and ROUNDDOWN, PROPER, DATE, MONTH and YEAR. NOT is in the engine but not taught.
 
 ## Product rules (what makes it not trash)
 
@@ -376,7 +389,7 @@ Every skill, lesson and exercise has a permanent ID (e.g. `xl.sum.range`), and p
 
 The app opens on formulas because that is where a learner first gets something useful, and because shortcut practice is the weakest fit for a phone.
 
-Each lesson introduces at most 2 new skills, each with a `demo` before it's tested. Each unit ends in a checkpoint that doubles as its test-out (8 exercises, pass = 7 of 8). Later units (not in this build): text and dates, sort / filter, conditional formatting, pivot tables, charts.
+Each lesson introduces at most 2 new skills, each with a `demo` before it's tested. Each unit ends in a checkpoint that doubles as its test-out (8 exercises, pass = 7 of 8). The later units once listed here (text and dates, filtering, conditional formatting, pivot tables, charts) were all built on 9 Dec 2026.
 
 ## Build order
 
@@ -402,7 +415,7 @@ Each lesson introduces at most 2 new skills, each with a `demo` before it's test
 
 ## Deliberately not in this build
 
-Accounts, cloud sync, leaderboards, payments, push notifications, charts / pivot tables, second course, tablet / landscape layout, AI tutor or free-text questions (competitors have these; reconsider after v1). The course registry, exercise-renderer registry and progress store are shaped so these add on without rewrites (Supabase is the intended backend when the time comes).
+Accounts, cloud sync, leaderboards, payments, push notifications, second course, tablet / landscape layout, AI tutor or free-text questions (competitors have these; reconsider after v1). The course registry, exercise-renderer registry and progress store are shaped so these add on without rewrites (Supabase is the intended backend when the time comes).
 
 ## Verification
 
