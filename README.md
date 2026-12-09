@@ -40,6 +40,7 @@ npm run lint
 The app is developed on Windows with no paid Apple Developer account, so **Expo Go is the only way to run it on an iPhone**. That means:
 
 - Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg.
+- One exception that still runs in Expo Go: `react-native-purchases` (RevenueCat). Inside Expo Go it switches itself to a Preview API mode with mock purchases; real purchases need a store build. See [docs/subscriptions.md](docs/subscriptions.md).
 - Nothing that needs a custom native build.
 - Install Expo packages with `npx expo install <name>` so the version matches the SDK.
 - Expo Go on the phone follows the newest Expo SDK. If a new SDK ships and Expo Go updates, upgrade the project to match.
@@ -54,6 +55,7 @@ src/engine/         formula + sheet model, pure TypeScript, no React
 src/spreadsheet/    the grid, formula bar, keyboard, toolbar, key caps
 src/lessons/        exercise types, checks, mistake messages, session queue, lesson player
 src/content/        courses, units, lessons (data only)
+src/pro/            Gridwise Pro: what is free, the paywall's prices, RevenueCat billing, the Pro gate
 src/progress/       saved progress, streak, review schedule, practice rounds, which lessons are open
 src/game/           the games: Speed Trial and Grid Master, their rules (tested) and their boards
 src/lib/            clock (fakeable), sound and vibration

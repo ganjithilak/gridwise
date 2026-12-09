@@ -14,6 +14,7 @@ import { Grid } from '@/spreadsheet/Grid';
 import { useSheet } from '@/spreadsheet/useSheet';
 import { Workbench } from '@/spreadsheet/Workbench';
 import { space, type as typography, useTheme } from '@/theme';
+import { proGame } from '@/pro/gate';
 
 function Puzzle({ p, onDone, onMiss }: { p: ErrorPuzzle; onDone: () => void; onMiss: () => void }) {
   const c = useTheme();
@@ -93,7 +94,7 @@ function Puzzle({ p, onDone, onMiss }: { p: ErrorPuzzle; onDone: () => void; onM
  * Find the Error: a farm record with one mistake. Find the cell, then choose the correction;
  * each step says why.
  */
-export default function FindTheErrorScreen() {
+function FindTheErrorScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('errors');
@@ -129,3 +130,6 @@ const styles = StyleSheet.create({
   say: { minHeight: 38 },
   choices: { gap: space.sm },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('errors', FindTheErrorScreen);

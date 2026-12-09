@@ -10,6 +10,8 @@ import { gameStatuses } from '@/game/catalogue';
 import { GRID_LEVELS } from '@/game/gridMaster';
 import { dayKey } from '@/lib/clock';
 import { REVIEW_ID } from '@/progress/finish';
+import { gameNeedsPro, REVIEW_NEEDS_PRO } from '@/pro/plan';
+import { useIsPro } from '@/pro/store';
 import { reviewSession } from '@/progress/playable';
 import { dueSkills } from '@/progress/srs';
 import { dataOf, useHydrated, useProgress } from '@/progress/store';
@@ -27,6 +29,7 @@ export default function PracticeScreen() {
   const store = useProgress();
   const data = dataOf(store);
   const today = dayKey();
+  const pro = useIsPro();
 
   if (!hydrated) return <View style={[styles.screen, { backgroundColor: c.bg }]} />;
 
@@ -51,7 +54,10 @@ export default function PracticeScreen() {
         {/* The games. They are always here, whatever else there is to practise. */}
         <View style={styles.games}>
           {games.map(({ entry, open, opensAfter, plays, bestStars }) => {
-            const progress = !open ? (opensAfter ?? 'Not open yet') : plays > 0 ? `${'★'.repeat(bestStars)}${'☆'.repeat(3 - bestStars)}  played ${plays}×` : 'Not played yet';
+            const played = !open ? (opensAfter ?? 'Not open yet') : plays > 0 ? `${'★'.repeat(bestStars)}${'☆'.repeat(3 - bestStars)}  played ${plays}×` : 'Not played yet';
+            // A game that is open by progress but needs Pro opens the paywall instead.
+            const forPro = open && !pro && gameNeedsPro(entry.id);
+            const progress = forPro ? 'Pro · tap to unlock' : played;
             return (
               <Panel
                 key={entry.id}
@@ -59,7 +65,7 @@ export default function PracticeScreen() {
                 accessibilityLabel={`${entry.title}, a game. ${entry.about}. ${progress}.`}
                 disabled={!open}
                 dashed={!open}
-                onPress={() => router.push(entry.path)}
+                onPress={() => (forPro ? router.push({ pathname: '/paywall', params: { from: entry.id } }) : router.push(entry.path))}
                 style={[styles.game, !open && styles.closed]}
               >
                 <View style={styles.gameHead}>
@@ -115,7 +121,11 @@ export default function PracticeScreen() {
                 );
               })}
             </View>
-            <Button testID="start-practice" label={inProgress ? 'Continue' : 'Start practice'} onPress={start} />
+            <Button
+              testID="start-practice"
+              label={REVIEW_NEEDS_PRO && !pro ? 'Unlock practice with Pro' : inProgress ? 'Continue' : 'Start practice'}
+              onPress={start}
+            />
           </>
         ) : (
           <Panel style={styles.empty}>

@@ -11,6 +11,7 @@ import { useGame, useGo } from '@/game/ui/useGame';
 import { buzz } from '@/lib/feedback';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
 import { usePrefs } from '@/world/prefs';
+import { proGame } from '@/pro/gate';
 
 type Pick = { side: 'left' | 'right'; id: string } | null;
 
@@ -105,7 +106,7 @@ function Tile({ face, state, onPress, testID, tall }: { face: Face; state: 'idle
  * right. A pair that is right settles as done; a wrong one shakes and gives a clue for the
  * first tile chosen. Two boards a go.
  */
-export default function MatchPairsScreen() {
+function MatchPairsScreen() {
   const c = useTheme();
   const { width, height } = useWindowDimensions();
   const leave = useLeaveGame();
@@ -275,3 +276,6 @@ const styles = StyleSheet.create({
   miniHead: { fontSize: 9, fontWeight: '700', textAlign: 'center' },
   clue: { minHeight: 44, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 8, justifyContent: 'center' },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('match', MatchPairsScreen);
