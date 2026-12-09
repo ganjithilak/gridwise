@@ -73,12 +73,32 @@ Grocer, plus Bay Deli. The games use the same customers and the same produce lis
 | Sort and Undo | sort, undo | select | Ranking the day's pickers; the stall's stock; the delivery round |
 | Make It Readable | bold, number formats | select | The month's costs; the stall's price list; a day at the market |
 
+## Branches — Sharper Formulas (new, 9 Dec 2026)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Round It Off | ROUND | arithmetic | Pickers' kg per hour; the stall's price per kg (currency format only changes the look); the season report to the nearest 10; sharing the market fee |
+| Both or Either | AND, OR | comparisons, IF | Top-grade bins (weight and no bruises); free delivery (kg or boxes); pickers' bonus; which van |
+| Count Every Entry | COUNTA | COUNT | The pickers' sign-in sheet; a bin weighed as "Lost"; customers counted with COUNT by mistake; weights still to come |
+
+## Branches — Words and Dates (new, 9 Dec 2026)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Join Text | & and CONCAT (one skill) | cell references | Crate labels; full names on the pay list; the driver's packing slip |
+| Part of the Text | LEFT and RIGHT; LEN | IF | Crate batch codes (APL-0412: produce, dash, batch); a code typed one digit short |
+| Tidy Text | TRIM; UPPER and LOWER | LEN, XLOOKUP | Names typed on the stall's tablet; codes and emails in the wrong capitals; a lookup broken by a stray space |
+| Days and Dates | date arithmetic; TODAY | arithmetic | Days from planting to picking; cool-room sell-by dates; days until each delivery; days since a field was watered |
+
+Exercises always see 16 Mar 2026 as today. Crop names in the dates sheets are short (Leeks, Garlic) so three dates fit a small phone.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2
 skills). They intentionally leave the farm, to show the skills transfer to work and home; each
-summary now says so ("Away from the farm"). A farm project (season summary: harvest, sales,
-expenses, profit) is still a candidate addition.
+summary now says so ("Away from the farm"). A third project, The Season Report (added 9 Dec
+2026), returns to the farm: total kg, price per kg with ROUND, keep or review with IF and AND,
+COUNTIF over the plans, a report line joined with &, and the season's length in days.
 
 ## Game-to-curriculum map
 

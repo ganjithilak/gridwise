@@ -63,6 +63,17 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.undo': ['Undo takes back one step at a time.', 'Undo works on typing, sorting, filling and pasting alike.'],
   'xl.bold': ['Bold is for headings and totals.', 'Select the cells first, then press the button.'],
   'xl.numfmt': ['A format changes how a number looks, never the number itself.', 'Currency format adds the $ sign and two decimal places.'],
+  'xl.and': ['AND is TRUE only when every test inside it is TRUE.', 'A comma goes between the tests inside AND.'],
+  'xl.or': ['OR is TRUE when at least one of its tests is TRUE.', 'A comma goes between the tests inside OR.'],
+  'xl.counta': ['COUNTA counts every cell that is not empty.', 'COUNT counts numbers only. COUNTA counts text too.'],
+  'xl.join': ['& joins two pieces into one piece of text.', 'A space or word you add goes in quote marks.'],
+  'xl.leftright': ['LEFT takes characters from the start. RIGHT from the end.', 'The number says how many characters to take.'],
+  'xl.len': ['LEN counts every character, spaces included.', 'A length out of pattern points to a typing slip.'],
+  'xl.trim': ['TRIM removes spaces at the ends and doubled spaces between.', 'A stray space you cannot see can stop a match.'],
+  'xl.case': ['UPPER gives capitals. LOWER gives small letters.', 'Digits and signs stay as they are.'],
+  'xl.dates': ['A date is a number of days, so dates can be subtracted.', 'A date plus a number of days is a later date.'],
+  'xl.today': ['TODAY() is the date it is now. It updates every day.', 'In these lessons, today is always 16 Mar 2026.'],
+  'xl.round': ['ROUND has two parts: the number, then how many decimal places.', '2 places rounds to the cent. 0 rounds to a whole number.'],
 };
 
 export const tipsFor = (skill: string): string[] => [...BY_SKILL[skill]];

@@ -57,7 +57,7 @@ What exists:
 - **Engine:** all 24 functions. 308 formulas are checked against answers computed by your desktop Excel.
 - **Spreadsheet:** tap and drag to select, fill handle, AutoSum, bold, money and percent formats, sort, undo, copy / cut / paste, key caps for shortcuts.
 - **Exercise types:** all seven in the table further down.
-- **Content:** 5 units, 21 lessons, 3 unit tests, 192 exercises. Every exercise is proven solvable by its own worked solution on every test run.
+- **Content:** 5 units, 21 lessons, 3 unit tests, 192 exercises (7 units, 30 lessons, 285 exercises since 9 Dec 2026; see "Filling out the course" below). Every exercise is proven solvable by its own worked solution on every test run.
 - **Progress:** XP, daily goal, streak with one free freeze a week, review schedule, Practice tab, badges, unit tests that skip a unit. Saved on the device.
 
 Where the build differs from the plan below, on purpose:
@@ -158,6 +158,26 @@ You asked for the app to keep users engaged. Built inside the product rules: not
 Not built: reminders or notifications (push notifications are out of this build, and a reminder easily becomes a guilt trip); leaderboards (rule 10).
 
 Not built yet: Worlds 2 to 5. Formatting (fill colour, font colour, borders), Find, redo and dates need adding to the sheet first. His later games (a falling-blocks puzzle and others) would also need their own look rather than copying Tetris.
+
+### Filling out the course (9 Dec 2026)
+
+You asked whether every lesson was finished. It was not: the engine already had ROUND, AND, OR, NOT, COUNTA, the text functions and TODAY, but no lesson taught them, and "Later units" above lists text and dates. Built, in the house style (farm story, Teach, Lesson, Apply, every exercise proved solvable by its own worked solution):
+
+| Unit | Stage | Lessons | Unit test |
+|---|---|---|---|
+| Sharper Formulas | Branches | Round It Off (ROUND); Both or Either (AND, OR, and both inside IF); Count Every Entry (COUNTA, and COUNTA minus COUNT for what is missing) | 8 questions |
+| Words and Dates | Branches | Join Text (& and CONCAT); Part of the Text (LEFT, RIGHT, LEN); Tidy Text (TRIM, UPPER, LOWER, and a lookup broken by a stray space); Days and Dates (subtracting dates, adding days, TODAY) | 8 questions |
+| Put It to Work | Fruit | A third project, back on the farm: The Season Report, using the new skills beside SUM, IF and COUNTIF | — |
+
+Both new units are on the main path, before the projects. Making Words and Dates a side unit instead is one line (`optional: true`).
+
+Also changed so the new lessons work well:
+
+- **Text answers are checked exactly** when the task shapes text (&, CONCAT, LEFT, RIGHT, TRIM, UPPER, LOWER). Elsewhere text is still compared as Excel's = compares it, ignoring capitals. The hidden datasets change the text as well as the numbers for these tasks, and feedback says when only the spaces or only the capitals are wrong.
+- **Wide sheets on small phones:** when a sheet is too wide, words give way before numbers and dates (which would turn into ####), and the text drops to the smaller size before anything is cut short.
+- In lessons, TODAY() is always 16 Mar 2026, so answers never go stale. The lesson says so.
+
+Still not taught, because the sheet cannot do them yet (each needs new spreadsheet features first): filtering, conditional formatting, charts, pivot tables, data validation, freeze panes, more than one sheet. Functions the engine lacks: COUNTIFS, SUMIFS, AVERAGEIF, ROUNDUP and ROUNDDOWN, PROPER, DATE, MONTH and YEAR. NOT is in the engine but not taught.
 
 ## Product rules (what makes it not trash)
 

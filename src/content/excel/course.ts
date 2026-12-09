@@ -23,8 +23,18 @@ import { select } from './unit-03-getting-around/lesson-01-select';
 import { copyAndMove } from './unit-03-getting-around/lesson-02-copy-and-move';
 import { sortAndUndo } from './unit-03-getting-around/lesson-03-sort-and-undo';
 import { makeItReadable } from './unit-03-getting-around/lesson-04-make-it-readable';
+import { unit5Test } from './unit-05-sharper-formulas/checkpoint';
+import { roundItOff } from './unit-05-sharper-formulas/lesson-01-round-it-off';
+import { bothOrEither } from './unit-05-sharper-formulas/lesson-02-both-or-either';
+import { countEveryEntry } from './unit-05-sharper-formulas/lesson-03-count-every-entry';
+import { unit6Test } from './unit-06-words-and-dates/checkpoint';
+import { joinText } from './unit-06-words-and-dates/lesson-01-join-text';
+import { partOfTheText } from './unit-06-words-and-dates/lesson-02-part-of-the-text';
+import { tidyText } from './unit-06-words-and-dates/lesson-03-tidy-text';
+import { daysAndDates } from './unit-06-words-and-dates/lesson-04-days-and-dates';
 import { cafeWeek } from './unit-04-put-it-to-work/lesson-01-cafe-week';
 import { markTheClass } from './unit-04-put-it-to-work/lesson-02-mark-the-class';
+import { seasonReport } from './unit-04-put-it-to-work/lesson-03-season-report';
 
 /**
  * Every lesson goes Teach, Lesson, Apply. A lesson that does not say which of its tasks
@@ -75,6 +85,17 @@ export const excelCourse: Course = {
     { id: 'xl.undo', name: 'Undo' },
     { id: 'xl.bold', name: 'Bold' },
     { id: 'xl.numfmt', name: 'Currency and percentage formats' },
+    { id: 'xl.round', name: 'ROUND' },
+    { id: 'xl.and', name: 'AND' },
+    { id: 'xl.or', name: 'OR' },
+    { id: 'xl.counta', name: 'COUNTA' },
+    { id: 'xl.join', name: 'Joining text' },
+    { id: 'xl.leftright', name: 'LEFT and RIGHT' },
+    { id: 'xl.len', name: 'LEN' },
+    { id: 'xl.trim', name: 'TRIM' },
+    { id: 'xl.case', name: 'UPPER and LOWER' },
+    { id: 'xl.dates', name: 'Working with dates' },
+    { id: 'xl.today', name: 'TODAY' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -113,11 +134,27 @@ export const excelCourse: Course = {
       checkpoint: unit3Test,
     },
     {
+      id: 'xl.u5',
+      title: 'Sharper Formulas',
+      summary: 'Round the figures, test two things at once, and count every entry.',
+      stage: 'branches',
+      lessons: lessons(roundItOff, bothOrEither, countEveryEntry),
+      checkpoint: unit5Test,
+    },
+    {
+      id: 'xl.u6',
+      title: 'Words and Dates',
+      summary: 'Join, split and tidy the farm’s text, and count the days between dates.',
+      stage: 'branches',
+      lessons: lessons(joinText, partOfTheText, tidyText, daysAndDates),
+      checkpoint: unit6Test,
+    },
+    {
       id: 'xl.u4',
       title: 'Put It to Work',
-      summary: 'Two projects away from the farm, using everything you have learned.',
+      summary: 'Two projects away from the farm, then the farm’s own season report.',
       stage: 'fruit',
-      lessons: lessons(cafeWeek, markTheClass),
+      lessons: lessons(cafeWeek, markTheClass, seasonReport),
     },
   ],
 };

@@ -199,12 +199,20 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
   // Columns are sized by what they show (as entered, not as being typed), so they don't
   // jump about with every key press.
   const columns: string[][] = [];
+  const clippable: boolean[] = [];
   for (let col = 0; col < sheet.cols; col++) {
     const texts: string[] = [];
-    for (let row = 0; row < sheet.rows; row++) texts.push(sheet.getDisplay({ col, row }));
+    let words = true;
+    for (let row = 0; row < sheet.rows; row++) {
+      texts.push(sheet.getDisplay({ col, row }));
+      // The heading row aside, a column holding any number keeps its room: a number cut
+      // short would show as ####.
+      if (row > 0 && typeof sheet.getValue({ col, row }) === 'number') words = false;
+    }
     columns.push(texts);
+    clippable.push(words);
   }
-  const layout = size ? layoutSheet(size.w, size.h, columns, sheet.rows) : null;
+  const layout = size ? layoutSheet(size.w, size.h, columns, sheet.rows, clippable) : null;
   useEffect(() => {
     live.current.layout = layout;
   });

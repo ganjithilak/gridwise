@@ -40,15 +40,42 @@ export interface CheckView {
 const PASS: CheckOutcome = { status: 'pass' };
 const fail = (code: MistakeCode, message: string): CheckOutcome => ({ status: 'fail', code, message });
 
-export function valuesEqual(a: Scalar, b: Scalar): boolean {
+/**
+ * Whether two results are the same. Text is compared as Excel's = compares it (capitals
+ * and stray spaces aside), unless `exactText`: when the task is to shape text (tidy it,
+ * change its capitals, join or cut it), the capitals and spaces are the point.
+ */
+export function valuesEqual(a: Scalar, b: Scalar, exactText = false): boolean {
   if (isError(a) || isError(b)) return isError(a) && isError(b) && a.code === b.code;
   if (typeof a === 'number' && typeof b === 'number') {
     return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
   }
   if (typeof a === 'string' && typeof b === 'string') {
-    return a.trim().toUpperCase() === b.trim().toUpperCase();
+    return exactText ? a === b : a.trim().toUpperCase() === b.trim().toUpperCase();
   }
   return a === b;
+}
+
+const TEXT_SHAPERS = /\b(TRIM|UPPER|LOWER|LEFT|RIGHT|CONCAT)\s*\(/i;
+
+/** The reference formula builds or reshapes text: with &, or a text function. */
+export const shapesText = (reference: string): boolean =>
+  TEXT_SHAPERS.test(reference) || reference.replace(/"[^"]*"/g, '').includes('&');
+
+/**
+ * The same sheet with every typed-in piece of text made longer, with extra spaces and
+ * other capitals, so a formula that shapes text has to work on text it has not seen.
+ */
+export function withOtherText(sheet: Sheet, targets: CellAddr | readonly CellAddr[], seed: number): Sheet {
+  const skip = Array.isArray(targets) ? (targets as readonly CellAddr[]) : [targets as CellAddr];
+  const copy = withOtherNumbers(sheet, targets, seed);
+  sheet.filled().forEach((addr, i) => {
+    if (skip.some((target) => sameCell(addr, target)) || sheet.isFormula(addr)) return;
+    const value = sheet.getValue(addr);
+    if (typeof value !== 'string' || value === '') return;
+    copy.setRaw(addr, seed === 1 ? `${value}  Mx${i}` : ` q${i}  ${value}`);
+  });
+  return copy;
 }
 
 /**
@@ -78,6 +105,7 @@ function checkOutcome(sheet: Sheet, cellName: string, reference: string): CheckO
 
   const expected = sheet.preview(cell, reference);
   const actual = sheet.getValue(cell);
+  const exact = shapesText(reference);
 
   if (!sheet.isFormula(cell)) {
     if (LOOKS_LIKE_FORMULA.test(raw)) {
@@ -92,9 +120,14 @@ function checkOutcome(sheet: Sheet, cellName: string, reference: string): CheckO
     return fail('not-a-formula', `${cellName} needs a formula. Start with =.`);
   }
 
-  if (!valuesEqual(actual, expected)) {
+  if (!valuesEqual(actual, expected, exact)) {
     const specific = diagnose(raw, reference, sheet);
     if (specific) return { status: 'fail', ...specific };
+    if (exact && typeof actual === 'string' && typeof expected === 'string') {
+      const squash = (text: string) => text.replace(/ /g, '');
+      if (squash(actual) === squash(expected)) return fail('wrong-value', `${cellName} shows “${actual}”. The letters are right: check the spaces.`);
+      if (actual.toUpperCase() === expected.toUpperCase()) return fail('wrong-value', `${cellName} shows “${actual}”. The letters are right: check the capitals.`);
+    }
     if (isError(actual)) return fail('error-value', `${cellName} shows ${actual.code}. ${explainError(actual)}`);
     return fail(
       'wrong-value',
@@ -103,8 +136,8 @@ function checkOutcome(sheet: Sheet, cellName: string, reference: string): CheckO
   }
 
   for (const seed of HIDDEN_DATASETS) {
-    const other = withOtherNumbers(sheet, cell, seed);
-    if (valuesEqual(other.getValue(cell), other.preview(cell, reference))) continue;
+    const other = exact ? withOtherText(sheet, cell, seed) : withOtherNumbers(sheet, cell, seed);
+    if (valuesEqual(other.getValue(cell), other.preview(cell, reference), exact)) continue;
     const specific = diagnose(raw, reference, sheet);
     if (specific) return { status: 'fail', ...specific };
     const ast = astOf(raw);

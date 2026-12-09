@@ -28,7 +28,7 @@ npm run lint
 
 ## What is in it
 
-- 5 units, 21 lessons, 3 unit tests, 192 exercises, all in `src/content/`. The units run roots, trunk, branches, fruit: fundamentals, first formulas, smarter formulas, then real projects.
+- 7 units, 30 lessons, 5 unit tests, 285 exercises, all in `src/content/`. The units run roots, trunk, branches, fruit: fundamentals, first formulas, smarter formulas, text and dates, then real projects.
 - A welcome, a tour of the app, and two games: Speed Trial (press the shortcut, against the clock) and Grid Master (a snake on the sheet, steered with Shift + arrows, collecting cells by their references).
 - A split layout when the screen is wider than it is tall: sheet on one half, lesson on the other.
 - A formula engine with 24 functions, checked against real Excel.
