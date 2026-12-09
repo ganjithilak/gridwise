@@ -18,7 +18,7 @@ function mix(a: string, b: string, t: number): string {
 }
 
 type Crop = 'wheat' | 'barley' | 'young' | 'pasture' | 'ploughed' | 'stubble' | 'orchard' | 'tomatoes';
-const CROP_COLOUR: Record<Crop, string> = {
+const cropColour = (): Record<Crop, string> => ({
   wheat: R.wheat,
   barley: R.barley,
   young: R.youngCrop,
@@ -27,7 +27,7 @@ const CROP_COLOUR: Record<Crop, string> = {
   stubble: R.stubble,
   orchard: R.pasture,
   tomatoes: R.youngCrop,
-};
+});
 const ROWED: Crop[] = ['wheat', 'barley', 'young', 'ploughed', 'stubble', 'tomatoes'];
 
 /**
@@ -39,6 +39,7 @@ const ROWED: Crop[] = ['wheat', 'barley', 'young', 'ploughed', 'stubble', 'tomat
 export const RefinedFarmBackdrop = memo(function RefinedFarmBackdrop({ width, ground }: { width: number; ground: number }) {
   const { field } = farmGeometry(width, ground);
   const art = useMemo(() => {
+    const CROP_COLOUR = cropColour();
     const rand = seeded(91);
     const yH = ground * 0.5;
     const V: Pt = { x: width * 0.54, y: yH - ground * 0.3 };
@@ -106,7 +107,7 @@ export const RefinedFarmBackdrop = memo(function RefinedFarmBackdrop({ width, gr
           }
           trees.sort((a, b) => a.y - b.y);
         }
-        patches.push({ d, fill, rows, rowColour: mix(CROP_COLOUR[crop], '#2E3B1E', 0.35), trees, k });
+        patches.push({ d, fill, rows, rowColour: mix(CROP_COLOUR[crop], R.rowInk, 0.35), trees, k });
       }
     }
     const hedges: { d: string; w: number; k: number }[] = [];
@@ -165,7 +166,8 @@ export const RefinedFarmBackdrop = memo(function RefinedFarmBackdrop({ width, gr
         <Path d={`M${art.house.x - 15.5},${art.house.y - 9} L${art.house.x - 8},${art.house.y - 15} L${art.house.x - 0.5},${art.house.y - 9} Z`} fill="#7E6A5C" />
         <Rect x={art.house.x + 1} y={art.house.y - 11} width={15} height={11} fill="#9A5848" />
         <Path d={`M${art.house.x - 0.5},${art.house.y - 11} L${art.house.x + 8.5},${art.house.y - 18} L${art.house.x + 17.5},${art.house.y - 11} Z`} fill="#6B4B42" />
-        <Rect x={art.house.x + 6} y={art.house.y - 6} width={5} height={6} fill="#5D3B33" />
+        <Rect x={art.house.x + 6} y={art.house.y - 6} width={5} height={6} fill={R.house || '#5D3B33'} />
+        {R.house ? <Rect x={art.house.x - 11} y={art.house.y - 7} width={3} height={3} fill={R.house} /> : null}
       </G>
       {art.hedges.map((hdg, i) => (
         <Path key={`h${i}`} d={hdg.d} stroke={mix(R.hedge, R.hazeTint, 0.5 * (1 - hdg.k / 6))} strokeWidth={hdg.w} fill="none" strokeLinecap="round" opacity={0.85} />

@@ -2,8 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-/** The world's art direction. `refined` is the app's own; `classic` is the first Classic Farm prototype. */
-export const WORLD_THEMES = ['refined', 'classic'] as const;
+import { PAINTED_LOOKS } from './looks';
+
+/**
+ * The world's art direction. `refined` is the app's own; the other painted themes are the
+ * same farm in another light or season (see `looks.ts`); `classic` is the first Classic Farm prototype.
+ */
+export const WORLD_THEMES = [...PAINTED_LOOKS, 'classic'] as const;
 export type WorldThemeId = (typeof WORLD_THEMES)[number];
 
 /** How much the app animates between places: the lesson transition, mainly. */
