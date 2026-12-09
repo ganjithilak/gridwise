@@ -149,4 +149,4 @@ node scripts/make-icon.js
 
 ## Accounts, sync and analytics
 
-Optional sign-in (email code, Apple, Google) with cloud sync of progress, plus product analytics, all through Supabase. The app runs as before, fully on the device, until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set in `.env.local`. Setup steps: [docs/accounts-setup.md](docs/accounts-setup.md).
+Optional sign-in (email code, Apple, Google) with cloud sync of progress, plus product analytics, all through Supabase. The project's Supabase address and publishable key are in `.env`; with them removed, the app runs fully on the device as before. Setup steps: [docs/accounts-setup.md](docs/accounts-setup.md).

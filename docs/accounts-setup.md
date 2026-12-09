@@ -33,11 +33,10 @@ new migration.
 
 ## One-time setup
 
-1. **Create a Supabase project** (free tier is fine) and run the migration: paste the SQL
-   file into the SQL editor, or `supabase db push` with the CLI.
-2. **Env vars.** Copy `.env.example` to `.env.local` and fill in the project URL and the
-   publishable key (Project Settings > API Keys). For EAS builds, add the same two as EAS
-   environment variables.
+1. **Supabase project.** Done: `gridwise` (ref `zrvlpjgilxipifonlerh`, region ap-south-1,
+   free plan). For a fresh project, run the migration in the SQL editor or with `supabase db push`.
+2. **Env vars.** Done: `.env` holds the project URL and publishable key (both are public by
+   design). EAS builds read `.env` too. To use another project, put its values in `.env.local`.
 3. **Redirect URLs** (Authentication > URL Configuration > Redirect URLs), for Apple and Google:
    - `gridwise://**` (installed builds)
    - `exp://**` (Expo Go while developing)
