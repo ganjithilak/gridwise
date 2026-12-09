@@ -4,7 +4,7 @@ Gridwise is still worked on in Expo Go (see the README). This page is about the 
 
 The settings live in two files:
 
-- `app.json`: name, version, bundle id (`com.tulascan.gridwise` on both platforms), icon, splash, permissions.
+- `app.json`: name, version, bundle id (`app.gridwise.mobile` on both platforms), icon, splash, permissions.
 - `eas.json`: how builds are made (`preview`, `production`) and where they are sent (`submit.production`).
 
 ## 1. Accounts and credentials to create
@@ -20,7 +20,7 @@ Do these in order. The first two cost money and can take a day or two to be appr
 | 5 | **App Store Connect API key** (`.p8`) | Free | Sending iOS builds without typing your Apple password | Let EAS create and store it: answer yes when `eas submit` offers. |
 | 6 | **iOS distribution certificate and provisioning profile** | Free | Signing iOS builds | Let EAS create and store them: sign in with your Apple ID when `eas build` asks. |
 | 7 | **Android upload keystore** | Free | Signing Android builds | EAS creates it on the first Android build. Download a backup once with `npx eas-cli@latest credentials` and keep it somewhere safe, outside the repo. |
-| 8 | **Google Play app record** | Free | Play testing | Create it by hand in Play Console (Create app). Package name: `com.tulascan.gridwise`. |
+| 8 | **Google Play app record** | Free | Play testing | Create it by hand in Play Console (Create app). Package name: `app.gridwise.mobile`. |
 | 9 | **Google Cloud service account JSON** with access to the Play app | Free | `eas submit` for Android | Follow Expo's guide "Creating a Google Service Account Key for Play Store submissions". Save the file as `secrets/google-play-service-account.json`. The `secrets/` folder is ignored by git; never commit it. |
 | 10 | **Privacy policy URL** | Free | Store listings on both stores | A public web page saying the app keeps progress on the device and collects nothing. Needed before an App Store review and for the Play data safety form. |
 
@@ -101,7 +101,7 @@ Not needed for TestFlight internal testing or Play internal testing, but needed 
 
 ## What is already set in `app.json` for the stores
 
-- Bundle id and package name `com.tulascan.gridwise`. **These cannot change once the store records exist**, so change them before step 4 or 8 if you want a different one.
+- Bundle id and package name `app.gridwise.mobile`. **These cannot change once the store records exist**, so change them before step 4 or 8 if you want a different one.
 - iPhone only (`supportsTablet: false`).
 - No permissions requested. `expo-audio` plays the three sound effects only: no microphone, no recording, no background audio. The Android microphone, foreground service, overlay and storage permissions that libraries would otherwise add are blocked, so the Play listing and data safety form have nothing to explain.
 - No non-exempt encryption, so TestFlight skips the export compliance question.
