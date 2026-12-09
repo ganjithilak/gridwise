@@ -7,6 +7,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { now } from '@/lib/clock';
 
 import * as billing from './billing';
+import { proEnabled } from './plan';
 import { buildOffer, type Offer, type PlanId } from './offer';
 
 type Status = 'idle' | 'loading' | 'buying' | 'restoring';
@@ -40,7 +41,8 @@ export const useProStore = create<ProStore>()(
       status: 'idle',
       error: null,
       start: async () => {
-        const on = billing.configure((pro) => set({ pro }));
+        // Version 1 ships free: with Pro switched off, RevenueCat is never started.
+        const on = proEnabled() && billing.configure((pro) => set({ pro }));
         if (!on) {
           set({ canBuy: false });
           return;

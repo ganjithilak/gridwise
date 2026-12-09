@@ -9,6 +9,12 @@ entitlement whether it was bought on an iPhone, an Android phone or the web, thr
 | Android | Google Play | Google |
 | Web (gridwise.expo.app) | RevenueCat Web Billing | Stripe |
 
+## Switched off for version 1
+
+Version 1 launches free. Pro is off unless the build sets `EXPO_PUBLIC_PRO_ENABLED=true`. While it
+is off, nothing is locked, RevenueCat is never started, `/paywall` goes back to the farm, and the
+Pro card on Profile is hidden. This branch is safe to merge before payments launch.
+
 ## What is free (first version, a guess to tune)
 
 All in `src/pro/plan.ts`; change it there and the whole app follows.

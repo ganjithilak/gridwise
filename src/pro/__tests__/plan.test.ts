@@ -4,7 +4,27 @@ import { REVIEW_ID } from '@/progress/finish';
 import { practiceIdFor } from '@/progress/mastery';
 
 import { buildOffer, perMonth, trialDaysOf, type PackageLike } from '../offer';
-import { FALLBACK_PRICES, FREE_UNITS, gameNeedsPro, needsPro, unitOf, yearlySaving } from '../plan';
+import { FALLBACK_PRICES, FREE_UNITS, gameNeedsPro, needsPro, reviewNeedsPro, unitNeedsPro, unitOf, yearlySaving } from '../plan';
+
+const setPro = (on: boolean) => {
+  process.env.EXPO_PUBLIC_PRO_ENABLED = on ? 'true' : '';
+};
+beforeEach(() => setPro(true));
+afterAll(() => setPro(false));
+
+describe('with Pro switched off (version 1)', () => {
+  it('locks nothing', () => {
+    setPro(false);
+    for (const u of course.units) {
+      expect(unitNeedsPro(u.id)).toBe(false);
+      for (const lesson of u.lessons) expect(needsPro(course, lesson.id)).toBe(false);
+      if (u.checkpoint) expect(needsPro(course, u.checkpoint.id)).toBe(false);
+    }
+    expect(needsPro(course, REVIEW_ID)).toBe(false);
+    expect(reviewNeedsPro()).toBe(false);
+    for (const game of GAMES) expect(gameNeedsPro(game.id)).toBe(false);
+  });
+});
 
 const course = defaultCourse;
 const unit = (id: string) => course.units.find((u) => u.id === id)!;

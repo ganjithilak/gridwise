@@ -10,6 +10,13 @@ import { isPracticeId, lessonIdOf } from '@/progress/mastery';
  * all ask `needsPro` and `gameNeedsPro`.
  */
 
+/**
+ * The switch for the whole of Pro. Version 1 launches free, so it is off unless the build sets
+ * EXPO_PUBLIC_PRO_ENABLED=true. While it is off nothing needs Pro, billing never starts, and
+ * the paywall and the Pro card on Profile are not shown.
+ */
+export const proEnabled = (): boolean => process.env.EXPO_PUBLIC_PRO_ENABLED === 'true';
+
 /** The RevenueCat entitlement that unlocks Pro, on every platform. */
 export const ENTITLEMENT = 'pro';
 
@@ -55,20 +62,24 @@ export function unitOf(course: Course, playableId: string): string | null {
 }
 
 /** True if a whole unit needs Pro. */
-export const unitNeedsPro = (unitId: string): boolean => !FREE_UNITS.includes(unitId);
+export const unitNeedsPro = (unitId: string): boolean => proEnabled() && !FREE_UNITS.includes(unitId);
 
 /**
  * True if what a lesson link opens (a lesson, a unit test, a practice round or the review
  * round) needs Pro. Anything unknown is left to the lesson player to turn away.
  */
 export function needsPro(course: Course, playableId: string): boolean {
+  if (!proEnabled()) return false;
   if (playableId === REVIEW_ID) return REVIEW_NEEDS_PRO;
   const unit = unitOf(course, playableId);
   return unit !== null && unitNeedsPro(unit);
 }
 
 /** True if a mini game needs Pro, by its ID in the games catalogue. */
-export const gameNeedsPro = (gameId: string): boolean => !FREE_GAMES.includes(gameId);
+export const gameNeedsPro = (gameId: string): boolean => proEnabled() && !FREE_GAMES.includes(gameId);
+
+/** True if the Practice review round needs Pro. */
+export const reviewNeedsPro = (): boolean => proEnabled() && REVIEW_NEEDS_PRO;
 
 /**
  * GUESS: the store listings need a privacy policy and terms of use, linked from the paywall.

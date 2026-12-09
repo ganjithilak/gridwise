@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import { GAMES } from '@/game/catalogue';
 import { lessonIdOf, isPracticeId } from '@/progress/mastery';
 import { REVIEW_ID } from '@/progress/finish';
 import type { Plan, PlanId } from '@/pro/offer';
-import { LEGAL } from '@/pro/plan';
+import { LEGAL, proEnabled } from '@/pro/plan';
 import { useIsPro, useProStore } from '@/pro/store';
 import { space, type as typography, useTheme } from '@/theme';
 import { display, GOLD, GoldButton, GoldLink, tagStyle } from '@/world/ui/Gold';
@@ -53,6 +53,12 @@ const BENEFITS: { mark: string; title: string; detail: string }[] = [
  * world's own look: dusk sky, gold edges, the display face, Cell cheering.
  */
 export default function PaywallScreen() {
+  // Version 1 ships free: with Pro switched off there is no paywall to show.
+  if (!proEnabled()) return <Redirect href="/" />;
+  return <Paywall />;
+}
+
+function Paywall() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();

@@ -12,6 +12,7 @@ import { GAMES } from '@/game/catalogue';
 import { clockTime } from '@/game/records';
 import { GAME_LEVELS } from '@/game/speedTrial';
 import { dayKey, shiftClock } from '@/lib/clock';
+import { proEnabled } from '@/pro/plan';
 import { useIsPro, useProStore } from '@/pro/store';
 import { levelFor } from '@/progress/level';
 import { allBadges } from '@/progress/badges';
@@ -198,8 +199,12 @@ export default function ProfileScreen() {
           })}
         </View>
 
-        <SectionLabel>Gridwise Pro</SectionLabel>
-        <ProCard onOpen={() => router.push('/paywall')} />
+        {proEnabled() ? (
+          <>
+            <SectionLabel>Gridwise Pro</SectionLabel>
+            <ProCard onOpen={() => router.push('/paywall')} />
+          </>
+        ) : null}
 
         <SectionLabel>Settings</SectionLabel>
         <Panel style={styles.setting}>

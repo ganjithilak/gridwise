@@ -10,7 +10,7 @@ import { gameStatuses } from '@/game/catalogue';
 import { GRID_LEVELS } from '@/game/gridMaster';
 import { dayKey } from '@/lib/clock';
 import { REVIEW_ID } from '@/progress/finish';
-import { gameNeedsPro, REVIEW_NEEDS_PRO } from '@/pro/plan';
+import { gameNeedsPro, reviewNeedsPro } from '@/pro/plan';
 import { useIsPro } from '@/pro/store';
 import { reviewSession } from '@/progress/playable';
 import { dueSkills } from '@/progress/srs';
@@ -123,7 +123,7 @@ export default function PracticeScreen() {
             </View>
             <Button
               testID="start-practice"
-              label={REVIEW_NEEDS_PRO && !pro ? 'Unlock practice with Pro' : inProgress ? 'Continue' : 'Start practice'}
+              label={reviewNeedsPro() && !pro ? 'Unlock practice with Pro' : inProgress ? 'Continue' : 'Start practice'}
               onPress={start}
             />
           </>
