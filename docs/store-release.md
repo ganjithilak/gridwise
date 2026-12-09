@@ -13,7 +13,7 @@ Do these in order. The first two cost money and can take a day or two to be appr
 
 | # | What | Cost | Needed for | Notes |
 |---|------|------|------------|-------|
-| 1 | **Expo account** that owns the project (`tulascan`) | Free plan is enough to start | Every build | Already exists. The free plan has a limited number of low-priority cloud builds each month; when they run out, builds wait for the next month or a paid plan. |
+| 1 | **Expo organization** that owns the project (`gridwise-app`) | Free plan is enough to start | Every build | Already exists. Sign in with an account that is a member of it. The free plan has a limited number of low-priority cloud builds each month; when they run out, builds wait for the next month or a paid plan. |
 | 2 | **Apple Developer Program** membership | US$99 a year | Any iOS build, TestFlight, App Store | Enroll at developer.apple.com/programs with an Apple ID that has two-factor authentication on. As an individual, the seller name shown on the App Store is your legal name. As a company you need a D-U-N-S number first. |
 | 3 | **Google Play Console** developer account | US$25 once | Any Play Store track | Sign up at play.google.com/console. Google checks your identity. A new *personal* account must run a closed test with at least 12 testers opted in for 14 days in a row before it can ask for production access. An *organization* account skips that but needs a D-U-N-S number. |
 | 4 | **App Store Connect app record** | Free | TestFlight | `eas submit` can create it for you the first time. The app name must be free on the App Store; "Gridwise" may already be taken, so have a second choice ready. |
