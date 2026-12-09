@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/analytics';
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
 import { defaultCourse } from '@/content';
@@ -99,11 +100,23 @@ function Play({ found, computer }: { found: Resolved; computer: Computer }) {
   const setSheetSide = useProgress((s) => s.setSheetSide);
   const { playable } = found;
   const [resume] = useState(() => useProgress.getState().runs[playable.id] ?? null);
+  useEffect(() => {
+    track('lesson_start', { lesson_id: playable.id, kind: found.kind, resumed: resume !== null });
+  }, [playable.id, found.kind, resume]);
 
   const onFinish = useCallback(
     (summary: Summary) => {
       const today = dayKey();
       const result = finish(defaultCourse, { id: playable.id, summary, now: now(), today });
+      track('lesson_complete', {
+        lesson_id: playable.id,
+        kind: found.kind,
+        first_try: summary.firstTry,
+        scored: summary.scored,
+        seconds: summary.seconds,
+        xp: result.xp,
+        ...(found.kind === 'test' ? { passed_test: result.passedTest === true } : {}),
+      });
       const say = (text: string) => forComputer(text, computer);
       setResult({
         id: playable.id,

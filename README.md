@@ -39,7 +39,7 @@ npm run lint
 
 The app is developed on Windows with no paid Apple Developer account, so **Expo Go is the only way to run it on an iPhone**. That means:
 
-- Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg.
+- Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg, and pure-JavaScript libraries such as `@supabase/supabase-js`.
 - Nothing that needs a custom native build.
 - Install Expo packages with `npx expo install <name>` so the version matches the SDK.
 - Expo Go on the phone follows the newest Expo SDK. If a new SDK ships and Expo Go updates, upgrade the project to match.
@@ -146,3 +146,7 @@ node scripts/make-sounds.js
 ```bash
 node scripts/make-icon.js
 ```
+
+## Accounts, sync and analytics
+
+Optional sign-in (email code, Apple, Google) with cloud sync of progress, plus product analytics, all through Supabase. The app runs as before, fully on the device, until `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set in `.env.local`. Setup steps: [docs/accounts-setup.md](docs/accounts-setup.md).

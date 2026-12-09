@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { initAuth } from '@/cloud/auth';
 import { setFeedbackEnabled } from '@/lib/feedback';
 import { useProgress } from '@/progress/store';
 import { useTheme } from '@/theme';
@@ -9,6 +10,8 @@ import { GridTransition } from '@/world/transition/GridTransition';
 
 export default function RootLayout() {
   const c = useTheme();
+  // Picks up a saved sign-in, which starts cloud sync. Does nothing when no Supabase project is set.
+  useEffect(() => initAuth(), []);
   // One switch in Profile turns sound and vibration on or off everywhere.
   const feedback = useProgress((s) => s.profile.feedback);
   useEffect(() => setFeedbackEnabled(feedback), [feedback]);
