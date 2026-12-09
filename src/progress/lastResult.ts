@@ -37,3 +37,8 @@ export const useLastResult = create<{ result: LastResult | null; set: (result: L
   result: null,
   set: (result) => set({ result }),
 }));
+
+if (__DEV__ && typeof window !== 'undefined') {
+  // For checking the results screen in a browser without playing a lesson through.
+  (window as unknown as { gridwiseLastResult?: typeof useLastResult }).gridwiseLastResult = useLastResult;
+}

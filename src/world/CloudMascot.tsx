@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import { CELL_COLOURS } from '@/components/Mascot';
+import { CELL_COLOURS } from '@/components/cellColours';
 import { useProgress } from '@/progress/store';
 
 import { useAmbient, type AmbientEvent } from './env/ambient';
@@ -100,6 +100,8 @@ const PUFFS: [number, number, number][] = [
  */
 export function CloudMascot({ mood = 'neutral', effect = 'none', size = 120, onPress, accessibilityLabel, alive = true }: Props) {
   const colour = useProgress((s) => s.profile.colour);
+  // Each cloud on a screen gets its own gradient, so two moods never share one colour.
+  const glowId = `cellGlow${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const tone = toneFor(colour, mood, effect);
   // Refined: a softer rim, deeper form shading and smaller, finer features.
   const refined = usePrefs((s) => s.theme) !== 'classic';
@@ -247,7 +249,7 @@ export function CloudMascot({ mood = 'neutral', effect = 'none', size = 120, onP
       <Animated.View style={{ width: size, height: h, transform: [{ translateY }, { scaleY: anim.squash }, { scaleX: Animated.divide(1, anim.squash) }], transformOrigin: 'bottom' }}>
         <Svg width={size} height={h} viewBox="0 0 120 90">
           <Defs>
-            <RadialGradient id="cellGlow" cx="40%" cy="28%" r="75%">
+            <RadialGradient id={glowId} cx="40%" cy="28%" r="75%">
               <Stop offset="0" stopColor={tone.light} stopOpacity={1} />
               <Stop offset="0.6" stopColor={tone.body} stopOpacity={1} />
               <Stop offset="1" stopColor={refined ? tone.shade : tone.body} stopOpacity={1} />
@@ -266,7 +268,7 @@ export function CloudMascot({ mood = 'neutral', effect = 'none', size = 120, onP
             ))}
           </G>
           {/* Body, lit from above-left. */}
-          <G fill="url(#cellGlow)">
+          <G fill={`url(#${glowId})`}>
             {PUFFS.map(([x, y, r], i) => (
               <Circle key={`b${i}`} cx={x - 1} cy={y - 4} r={r - 2} />
             ))}

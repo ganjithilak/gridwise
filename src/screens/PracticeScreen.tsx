@@ -81,19 +81,24 @@ export default function PracticeScreen() {
           })}
         </View>
 
-        {/* The Advanced Arcade: larger arcade games, locked while they are developed further. */}
-        <SectionLabel>Advanced Arcade</SectionLabel>
-        <Panel
-          testID="advanced-arcade"
-          dashed
-          accessibilityLabel={`Advanced Arcade, locked. Grid Master, ${arcadeDone} of ${GRID_LEVELS.length} levels done, is being developed further.`}
-          style={styles.arcade}
-        >
-          <Text style={[typography.bodyStrong, { color: c.ink }]}>Grid Master and more · locked</Text>
-          <Text style={[typography.small, { color: c.inkSoft }]}>
-            Arcade challenges built on your spreadsheet skills. Being developed further; the core games come first.
-          </Text>
-        </Panel>
+        {/* The Advanced Arcade: larger arcade games, locked while they are developed further.
+            Shown only in development: a released app does not advertise unfinished work. */}
+        {__DEV__ ? (
+          <>
+            <SectionLabel>Advanced Arcade</SectionLabel>
+            <Panel
+              testID="advanced-arcade"
+              dashed
+              accessibilityLabel={`Advanced Arcade, locked. Grid Master, ${arcadeDone} of ${GRID_LEVELS.length} levels done, is being developed further.`}
+              style={styles.arcade}
+            >
+              <Text style={[typography.bodyStrong, { color: c.ink }]}>Grid Master and more · locked</Text>
+              <Text style={[typography.small, { color: c.inkSoft }]}>
+                Arcade challenges built on your spreadsheet skills. Being developed further; the core games come first.
+              </Text>
+            </Panel>
+          </>
+        ) : null}
 
         <SectionLabel>Practice</SectionLabel>
         {session || inProgress ? (

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { BadgeMedal } from '@/components/BadgeMedal';
 import { defaultCourse } from '@/content';
 import { badgeName } from '@/progress/badges';
 import { QUEST_BONUS } from '@/progress/engage';
@@ -17,9 +18,14 @@ export function Rewards({ levelUp, questsDone, newBadges }: Engagement) {
   return (
     <View style={styles.list} testID="rewards">
       {levelUp ? (
-        <View style={[styles.note, { backgroundColor: c.accentSoft, borderColor: c.accent }]} testID="reward-level">
-          <Text style={[styles.big, { color: c.accent }]}>New level</Text>
-          <Text style={[typography.small, { color: c.ink }]}>You have reached level {levelUp}.</Text>
+        <View style={[styles.note, styles.row, { backgroundColor: c.accentSoft, borderColor: c.accent }]} testID="reward-level">
+          <View style={[styles.level, { borderColor: c.spark }]}>
+            <Text style={[styles.levelText, { color: c.spark }]}>{levelUp}</Text>
+          </View>
+          <View style={styles.words}>
+            <Text style={[styles.big, { color: c.accent }]}>New level</Text>
+            <Text style={[typography.small, { color: c.ink }]}>You have reached level {levelUp}.</Text>
+          </View>
         </View>
       ) : null}
       {questsDone ? (
@@ -31,7 +37,12 @@ export function Rewards({ levelUp, questsDone, newBadges }: Engagement) {
       {newBadges.length > 0 ? (
         <View style={[styles.note, { backgroundColor: c.sparkSoft, borderColor: c.spark }]} testID="new-badges">
           <Text style={[styles.big, { color: c.hint }]}>{newBadges.length === 1 ? 'New badge' : 'New badges'}</Text>
-          <Text style={[typography.small, { color: c.ink }]}>{newBadges.map((id) => badgeName(defaultCourse, id)).join(', ')}</Text>
+          {newBadges.map((id) => (
+            <View key={id} style={styles.row}>
+              <BadgeMedal id={id} earned size={36} />
+              <Text style={[typography.bodyStrong, styles.words, { color: c.ink }]}>{badgeName(defaultCourse, id)}</Text>
+            </View>
+          ))}
         </View>
       ) : null}
     </View>
@@ -42,4 +53,8 @@ const styles = StyleSheet.create({
   list: { alignSelf: 'stretch', gap: space.sm },
   note: { borderWidth: 1.5, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 1 },
   big: { fontSize: 16, fontWeight: '800' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  words: { flex: 1, gap: 1 },
+  level: { width: 40, height: 40, borderRadius: 20, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  levelText: { fontSize: 18, fontWeight: '900' },
 });

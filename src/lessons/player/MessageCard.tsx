@@ -61,7 +61,7 @@ export function MessageCard({ mood, tone, text, height, lines, onPress, action }
         onPress={onPress}
         style={styles.main}
       >
-        <Mascot expression={mood} size={34} />
+        <Mascot expression={mood} size={40} />
         <Text
           testID="message-text"
           numberOfLines={tight ? 3 : lines}

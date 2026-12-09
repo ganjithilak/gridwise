@@ -73,7 +73,7 @@ export default function WelcomeScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.hero}>
-            <Mascot expression="happy" size={72} />
+            <Mascot expression="happy" size={88} />
             <Text style={[typography.title, styles.centre, { color: c.ink }]}>Welcome to Gridwise</Text>
             <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>
               Gridwise teaches you spreadsheets in short lessons. You do every step yourself, in a real working sheet.
@@ -100,7 +100,7 @@ export default function WelcomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
-          <Mascot expression="happy" size={72} />
+          <Mascot expression="happy" size={88} />
           <Text style={[typography.title, styles.centre, { color: c.ink }]}>One question first</Text>
           <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>So the first lesson starts in the right place for you.</Text>
         </View>

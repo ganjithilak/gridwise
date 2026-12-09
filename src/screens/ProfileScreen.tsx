@@ -1,8 +1,10 @@
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BadgeMedal } from '@/components/BadgeMedal';
 import { Button } from '@/components/Button';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { CELL_BLUE, CELL_COLOURS, Mascot } from '@/components/Mascot';
@@ -187,7 +189,7 @@ export default function ProfileScreen() {
                 dashed={!earned}
                 style={[styles.badge, !earned && styles.unearned]}
               >
-                <View style={[styles.medal, { backgroundColor: earned ? c.spark : c.sunken }]} />
+                <BadgeMedal id={badge.id} earned={earned} size={40} />
                 <View style={styles.words}>
                   <Text style={[typography.bodyStrong, { color: earned ? c.ink : c.inkSoft }]}>{badge.name}</Text>
                   <Text style={[typography.small, { color: c.inkSoft }]}>{earned ? 'Earned' : badge.how}</Text>
@@ -271,6 +273,14 @@ export default function ProfileScreen() {
 
         <Button testID="profile-tour" kind="secondary" label="Take the tour of the app again" onPress={() => router.push('/tour')} />
 
+        <SectionLabel>About</SectionLabel>
+        <Panel style={styles.about}>
+          <Text style={[typography.small, { color: c.inkSoft }]}>
+            Gridwise {Constants.expoConfig?.version ?? ''}. Everything you do here stays on this phone: no account, no ads, no tracking.
+          </Text>
+          <Button testID="profile-privacy" kind="quiet" label="Privacy policy" onPress={() => router.push('/privacy')} />
+        </Panel>
+
         {confirming ? (
           <View style={[styles.confirm, { backgroundColor: c.badSoft }]}>
             <Text style={[typography.body, { color: c.ink }]}>
@@ -338,6 +348,7 @@ function Choice({ testID, options }: ChoiceProps) {
 }
 
 const styles = StyleSheet.create({
+  about: { padding: space.md, gap: space.sm },
   screen: { flex: 1, alignItems: 'center' },
   scroll: { flex: 1, width: '100%' },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: space.lg, paddingBottom: space.xl, gap: space.md },
@@ -347,7 +358,6 @@ const styles = StyleSheet.create({
   badges: { gap: space.sm },
   badge: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   unearned: { opacity: 0.78 },
-  medal: { width: 22, height: 22, borderRadius: 6, transform: [{ rotate: '45deg' }] },
   words: { flex: 1, gap: 1 },
   card: { padding: space.md, gap: space.sm },
   who: { flexDirection: 'row', alignItems: 'center', gap: space.md },
