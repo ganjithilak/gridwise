@@ -15,6 +15,7 @@ import { TokenTray } from '@/spreadsheet/TokenTray';
 import { useSheet } from '@/spreadsheet/useSheet';
 import { Workbench } from '@/spreadsheet/Workbench';
 import { mono, space, type as typography, useTheme } from '@/theme';
+import { proGame } from '@/pro/gate';
 
 function BuildQuestion({ ch, onDone, onMiss }: { ch: BuildChallenge; onDone: () => void; onMiss: () => void }) {
   const c = useTheme();
@@ -115,7 +116,7 @@ function BuildQuestion({ ch, onDone, onMiss }: { ch: BuildChallenge; onDone: () 
  * Formula Builder: put a formula together from its pieces for a question about the farm's
  * records. At the top tier some goes ask which of three formulas works.
  */
-export default function FormulaBuilderScreen() {
+function FormulaBuilderScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('builder');
@@ -152,3 +153,6 @@ const styles = StyleSheet.create({
   built: { flex: 1, alignSelf: 'center', fontSize: 16, fontWeight: '700', paddingRight: 8 },
   choices: { gap: space.sm },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('builder', FormulaBuilderScreen);

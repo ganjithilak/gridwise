@@ -16,6 +16,7 @@ import { KeyCaps } from '@/spreadsheet/KeyCaps';
 import { useSheet } from '@/spreadsheet/useSheet';
 import { Workbench } from '@/spreadsheet/Workbench';
 import { space, type as typography, useTheme } from '@/theme';
+import { proGame } from '@/pro/gate';
 
 const SKILLS = ['xl.cell.address', 'xl.select.column', 'xl.select.row', 'xl.select.extend', 'xl.select.range', 'xl.keys.move'];
 
@@ -138,7 +139,7 @@ function HuntQuestion({ task, computer, onDone, onMiss }: { task: HuntTask; comp
  * that is lit. Tasks come only from what the lessons have taught, and the sheet changes
  * shape from one task to the next.
  */
-export default function CellHuntScreen() {
+function CellHuntScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('hunt');
@@ -182,3 +183,5 @@ const styles = StyleSheet.create({
   option: { flex: 1 },
 });
 
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('hunt', CellHuntScreen);

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { setFeedbackEnabled } from '@/lib/feedback';
+import { useProStore } from '@/pro/store';
 import { useProgress } from '@/progress/store';
 import { useTheme } from '@/theme';
 import { GridTransition } from '@/world/transition/GridTransition';
@@ -12,6 +13,10 @@ export default function RootLayout() {
   // One switch in Profile turns sound and vibration on or off everywhere.
   const feedback = useProgress((s) => s.profile.feedback);
   useEffect(() => setFeedbackEnabled(feedback), [feedback]);
+  // Billing starts once: it reads whether the learner has Pro and loads the store's prices.
+  useEffect(() => {
+    void useProStore.getState().start();
+  }, []);
   // The clock and battery at the top have to stay readable on whichever look is chosen.
   const look = useProgress((s) => s.profile.look);
 
@@ -25,7 +30,9 @@ export default function RootLayout() {
           animation: 'fade',
           animationDuration: 180,
         }}
-      />
+      >
+        <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+      </Stack>
       {/* The spreadsheet-sky transition into and out of lessons, drawn over everything. */}
       <GridTransition />
     </>

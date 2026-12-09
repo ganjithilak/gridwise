@@ -29,6 +29,7 @@ import { now } from '@/lib/clock';
 import { buzz } from '@/lib/feedback';
 import type { PressKey } from '@/spreadsheet/shortcuts';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
+import { proGame } from '@/pro/gate';
 
 type Mode = 'practice' | 'timed';
 
@@ -68,7 +69,7 @@ function Caps({ keys }: { keys: string[] }) {
  * (keys are shown; name the action). Practice has no clock; Timed keeps a best time. Stars
  * are for accuracy only. Levels open with the lessons that teach their keys.
  */
-export default function SpeedTrialScreen() {
+function SpeedTrialScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const { height } = useWindowDimensions();
@@ -366,3 +367,6 @@ const styles = StyleSheet.create({
   levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   levelStars: { fontSize: 16, letterSpacing: 2 },
 });
+
+/** Mini games are part of Gridwise Pro (see src/pro/plan.ts). */
+export default proGame('trial', SpeedTrialScreen);

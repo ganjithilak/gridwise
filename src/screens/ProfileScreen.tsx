@@ -12,6 +12,8 @@ import { GAMES } from '@/game/catalogue';
 import { clockTime } from '@/game/records';
 import { GAME_LEVELS } from '@/game/speedTrial';
 import { dayKey, shiftClock } from '@/lib/clock';
+import { proEnabled } from '@/pro/plan';
+import { useIsPro, useProStore } from '@/pro/store';
 import { levelFor } from '@/progress/level';
 import { allBadges } from '@/progress/badges';
 import { NAME_LENGTH, PROFILE_COLOURS } from '@/progress/saved';
@@ -198,6 +200,13 @@ export default function ProfileScreen() {
           })}
         </View>
 
+        {proEnabled() ? (
+          <>
+            <SectionLabel>Gridwise Pro</SectionLabel>
+            <ProCard onOpen={() => router.push('/paywall')} />
+          </>
+        ) : null}
+
         <SectionLabel>Settings</SectionLabel>
         <Panel style={styles.setting}>
           <View style={styles.words}>
@@ -329,6 +338,30 @@ function Choice({ testID, options }: ChoiceProps) {
         </Pressable>
       ))}
     </View>
+  );
+}
+
+/** Whether Pro is on, and the way to get it, manage it or restore it. */
+function ProCard({ onOpen }: { onOpen: () => void }) {
+  const c = useTheme();
+  const pro = useIsPro();
+  const state = useProStore((s) => s.pro);
+  const ends = state.expires ? new Date(state.expires).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+  const detail = !pro
+    ? 'Start Here and First Formulas are free. Pro opens every unit, all the games and practice rounds.'
+    : state.trial && ends
+      ? `Free trial until ${ends}.`
+      : ends
+        ? `Renews or ends on ${ends}.`
+        : 'Every unit, game and practice round is open.';
+  return (
+    <Panel testID="profile-pro" glow={!pro} onPress={onOpen} accessibilityLabel={`Gridwise Pro. ${pro ? 'On' : 'Off'}. ${detail}`} style={styles.setting}>
+      <View style={styles.words}>
+        <Text style={[typography.bodyStrong, { color: c.ink }]}>{pro ? 'Gridwise Pro is on' : 'Get Gridwise Pro'}</Text>
+        <Text style={[typography.small, { color: c.inkSoft }]}>{detail}</Text>
+      </View>
+      <Text style={[typography.bodyStrong, { color: c.spark }]}>{pro ? 'Manage ▸' : 'See plans ▸'}</Text>
+    </Panel>
   );
 }
 

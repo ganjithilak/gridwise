@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { create } from 'zustand';
 
+import { lockedNow } from '@/pro/gate';
+
 import type { Pt } from '../geometry';
 import { usePrefs } from '../prefs';
 
@@ -87,6 +89,12 @@ export function useLessonNav() {
   };
   return {
     openLesson: (lessonId: string, route: Pt[] | null = null) => {
+      // Pro lessons, unit tests and the review round open the paywall instead, without the
+      // transition: the learner stays on the farm behind it.
+      if (lockedNow(lessonId)) {
+        router.push({ pathname: '/paywall', params: { from: lessonId } });
+        return;
+      }
       lastRoute = route;
       go('in', () => router.push({ pathname: '/lesson/[lessonId]', params: { lessonId } }), route);
     },
