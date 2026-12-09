@@ -12,6 +12,8 @@ import Svg, {
 import { useTheme } from "@/theme";
 
 import { SkyDome } from "../env/SkyDome";
+import { seeded } from "../geometry";
+import { LOOKS } from "../looks";
 import { usePrefs } from "../prefs";
 
 interface Props {
@@ -34,8 +36,11 @@ export function ScreenSky({ variant = "open" }: Props) {
   const theme = usePrefs((s) => s.theme);
   const [size, setSize] = useState({ w: 0, h: 0 });
   if (theme === "classic") return null;
+  const look = LOOKS[theme];
   const light = c.bg.toUpperCase() === "#F6F4EF";
-  const top = light ? "#D7E6F3" : "#1F3D5A";
+  // Each painted theme tints the sky with its own light: dusk blue, ember, moonlit indigo, frost...
+  const top = light ? look.screenSky.light : look.screenSky.dark;
+  const glow = look.screenSky.glow;
   const quiet = variant === "quiet";
   const { w, h } = size;
   // The horizon sits lower for open screens; quiet ones only show the top of the dome.
@@ -62,10 +67,10 @@ export function ScreenSky({ variant = "open" }: Props) {
             <RadialGradient id={`ss-glow-${variant}`} cx="50%" cy="50%" r="50%">
               <Stop
                 offset="0"
-                stopColor="#F2C14E"
+                stopColor={glow}
                 stopOpacity={light ? 0.18 : 0.12}
               />
-              <Stop offset="1" stopColor="#F2C14E" stopOpacity={0} />
+              <Stop offset="1" stopColor={glow} stopOpacity={0} />
             </RadialGradient>
           </Defs>
           <Rect x={0} y={0} width={w} height={h} fill={`url(#ss-${variant})`} />
@@ -76,6 +81,9 @@ export function ScreenSky({ variant = "open" }: Props) {
               r={Math.max(w, h) * 0.5}
               fill={`url(#ss-glow-${variant})`}
             />
+          ) : null}
+          {look.weather !== "none" && !light ? (
+            <Specks kind={look.weather} w={w} h={quiet ? h * 0.22 : h * 0.6} />
           ) : null}
           <SkyDome
             id={`ss-dome-${variant}`}
@@ -90,5 +98,26 @@ export function ScreenSky({ variant = "open" }: Props) {
         </Svg>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * A few of the theme's own specks in the sky behind a screen: stars, snow, petals or leaves.
+ * Kept sparse and faint, so text over them stays easy to read.
+ */
+function Specks({ kind, w, h }: { kind: string; w: number; h: number }) {
+  const rand = seeded(11);
+  const n = Math.round((w * h) / (kind === "stars" ? 2400 : 7000));
+  const colour = kind === "petals" ? "#FFC2D6" : kind === "leaves" ? "#E9A04A" : "#FFFFFF";
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const y = Math.pow(rand(), 1.4) * h;
+        const x = rand() * w;
+        const r = kind === "stars" ? (rand() > 0.9 ? 1.3 : 0.6 + rand() * 0.5) : 1 + rand() * 1.4;
+        const o = (kind === "stars" ? 0.3 + rand() * 0.6 : 0.18 + rand() * 0.25) * (1 - y / h);
+        return <Circle key={i} cx={x} cy={y} r={r} fill={colour} opacity={o} />;
+      })}
+    </>
   );
 }

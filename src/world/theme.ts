@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react';
 
 import { FarmBackdrop, FarmForeground } from './env/Farm';
+import { LOOKS, PAINTED_LOOKS, type PaintedLookId } from './looks';
 import { usePrefs, type WorldThemeId } from './prefs';
 import { RefinedFarmBackdrop } from './refined/Farmland';
 import { RefinedFarmForeground } from './refined/Foreground';
+import { applyScene } from './refined/paint';
 import { RefinedCloudShape, RefinedSkyBackdrop } from './refined/Sky';
 import { CloudShape, SkyBackdrop } from './Scenery';
 
@@ -27,17 +29,20 @@ export interface WorldArt {
   FarmForeground: ComponentType<{ width: number; ground: number; lip: number }>;
 }
 
+/** Every painted theme draws with the Refined art and its own paint box. */
+const painted = (id: PaintedLookId): WorldArt => ({
+  id,
+  name: LOOKS[id].name,
+  about: LOOKS[id].about,
+  refined: true,
+  SkyBackdrop: RefinedSkyBackdrop,
+  CloudShape: RefinedCloudShape,
+  FarmBackdrop: RefinedFarmBackdrop,
+  FarmForeground: RefinedFarmForeground,
+});
+
 export const WORLD_ART: Record<WorldThemeId, WorldArt> = {
-  refined: {
-    id: 'refined',
-    name: 'Refined',
-    about: 'Natural light and colour, farmland in perspective, painted without outlines.',
-    refined: true,
-    SkyBackdrop: RefinedSkyBackdrop,
-    CloudShape: RefinedCloudShape,
-    FarmBackdrop: RefinedFarmBackdrop,
-    FarmForeground: RefinedFarmForeground,
-  },
+  ...(Object.fromEntries(PAINTED_LOOKS.map((id) => [id, painted(id)])) as Record<PaintedLookId, WorldArt>),
   classic: {
     id: 'classic',
     name: 'Classic Farm',
@@ -50,4 +55,17 @@ export const WORLD_ART: Record<WorldThemeId, WorldArt> = {
   },
 };
 
-export const useWorldArt = (): WorldArt => WORLD_ART[usePrefs((s) => s.theme)];
+/** Fills the painted themes' paint box for a theme. Classic Farm has its own colours and leaves it alone. */
+export function paintFor(id: WorldThemeId) {
+  if (id !== 'classic') applyScene(id, { ...LOOKS[id].scene, weather: LOOKS[id].weather === 'none' ? '' : LOOKS[id].weather });
+}
+
+/**
+ * The art for the chosen theme. The paint box is filled here, before anything is drawn, so
+ * the drawings (keyed by the theme where they are placed) come out in the theme's colours.
+ */
+export function useWorldArt(): WorldArt {
+  const id = usePrefs((s) => s.theme);
+  paintFor(id);
+  return WORLD_ART[id];
+}

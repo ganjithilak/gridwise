@@ -1,6 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { defaultCourse } from '@/content';
@@ -230,12 +231,12 @@ export function World() {
           <View style={{ width: w, height: h, overflow: 'hidden' }} testID="world-centre">
             <Animated.View style={{ width: w, height: ground + soilH, transform: [{ translateY: cam.y }] }}>
               <View style={[styles.abs, { top: 0, width: w, height: ground }]}>
-                <art.SkyBackdrop width={w} height={ground} skyPanel={h} horizon={h + farmH * 0.6} />
+                <art.SkyBackdrop key={art.id} width={w} height={ground} skyPanel={h} horizon={h + farmH * 0.6} />
               </View>
-              <DriftingCloud y={h * 0.62} size={Math.min(w * 0.42, 200)} width={w} seconds={110} start={0.55} Shape={art.CloudShape} />
-              <DriftingCloud y={h * 0.16} size={Math.min(w * 0.3, 150)} width={w} seconds={140} start={0.05} Shape={art.CloudShape} />
-              <DriftingCloud y={h + h * 0.33} size={Math.min(w * 0.34, 170)} width={w} seconds={95} start={0.62} Shape={art.CloudShape} />
-              <DriftingCloud y={h + h * 0.46} size={Math.min(w * 0.22, 110)} width={w} seconds={150} start={0.12} Shape={art.CloudShape} />
+              <DriftingCloud y={h * 0.62} size={Math.min(w * 0.42, 200)} width={w} seconds={110} start={0.55} Shape={art.CloudShape} key={`c1-${art.id}`} />
+              <DriftingCloud y={h * 0.16} size={Math.min(w * 0.3, 150)} width={w} seconds={140} start={0.05} Shape={art.CloudShape} key={`c2-${art.id}`} />
+              <DriftingCloud y={h + h * 0.33} size={Math.min(w * 0.34, 170)} width={w} seconds={95} start={0.62} Shape={art.CloudShape} key={`c3-${art.id}`} />
+              <DriftingCloud y={h + h * 0.46} size={Math.min(w * 0.22, 110)} width={w} seconds={150} start={0.12} Shape={art.CloudShape} key={`c4-${art.id}`} />
 
               {/* Above: Cell's sky. */}
               <Animated.View style={[styles.abs, styles.sky, { top: 0, width: w, height: h, paddingTop: insets.top + 24, opacity: skyPanel }]} testID="world-sky">
@@ -291,10 +292,12 @@ export function World() {
 
               {/* The farm: hills behind, the scarecrow and its birds, the fence and field in front. */}
               <View pointerEvents="none" style={[styles.abs, { top: h, width: w, height: farmH + 20 }]}>
-                <art.FarmBackdrop width={w} ground={farmH} />
-                <ScarecrowScene width={w} ground={farmH} at={geo.scarecrow} active={onFarm} refined={art.refined}>
+                <art.FarmBackdrop key={`fb-${art.id}`} width={w} ground={farmH} />
+                <ScarecrowScene key={`sc-${art.id}`} width={w} ground={farmH} at={geo.scarecrow} active={onFarm} refined={art.refined}>
                   <art.FarmForeground width={w} ground={farmH} lip={20} />
                 </ScarecrowScene>
+                {/* Night: moonlight over the whole farm, scarecrow and stall included. The plant stays bright above it. */}
+                {art.refined && Number(R.shadeStrength) > 0 ? <NightVeil key={`nv-${art.id}`} width={w} height={farmH + 20} /> : null}
               </View>
               <PlantOnGround stage={growth.stage} ripe={growth.ripe} ground={ground} w={w} h={h} refined={art.refined} />
               <Earthworm x={w / 2 + plantW * 0.33} ground={ground} active={onFarm} scale={Math.min(1.2, h / 700)} refined={art.refined} />
@@ -513,3 +516,19 @@ const styles = StyleSheet.create({
   nextTag: { color: GOLD.tag },
   nextTitle: { color: GOLD.onDark, fontSize: 17, lineHeight: 21, marginTop: 1 },
 });
+
+/** Moonlight over the farm: clear at the horizon, where it meets the night sky, deepening towards the viewer. */
+function NightVeil({ width, height }: { width: number; height: number }) {
+  return (
+    <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="night-veil" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={R.shade} stopOpacity={0} />
+          <Stop offset="0.4" stopColor={R.shade} stopOpacity={Number(R.shadeStrength) * 0.7} />
+          <Stop offset="1" stopColor={R.shade} stopOpacity={Number(R.shadeStrength)} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={0} width={width} height={height} fill="url(#night-veil)" />
+    </Svg>
+  );
+}
