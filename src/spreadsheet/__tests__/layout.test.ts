@@ -31,6 +31,21 @@ describe('layoutSheet', () => {
     expect(layout.colW.length).toBe(3);
   });
 
+  it('cuts words short before dates or numbers when the sheet is too wide', () => {
+    const crops = [
+      ['Crop', 'Tomatoes', 'Carrots', 'Potatoes'],
+      ['Planted', '6 Oct 2025', '3 Nov 2025', '15 Sep 2025'],
+      ['Picked', '12 Jan 2026', '26 Jan 2026', '5 Jan 2026'],
+      ['Days', '98', '84', '112'],
+    ];
+    const plain = layoutSheet(343, 300, crops, 4);
+    const careful = layoutSheet(343, 300, crops, 4, [true, false, false, false]);
+    // The dates keep the width they need; the crop names give way.
+    expect(careful.colW[2]).toBeGreaterThan(plain.colW[2]);
+    expect(careful.colW[0]).toBeLessThan(plain.colW[0]);
+    expect(careful.colW.slice(0, 4).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(343 - ROW_HEADER_W + 0.01);
+  });
+
   it('keeps rows between the smallest comfortable size and 44 pt', () => {
     expect(layoutSheet(343, 2000, stock, 4).rowH).toBe(MAX_ROW_H);
     expect(layoutSheet(343, 100, stock, 7).rowH).toBe(MIN_ROW_H);

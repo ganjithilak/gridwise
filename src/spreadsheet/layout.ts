@@ -50,17 +50,47 @@ export function fittedWidth(texts: readonly string[], fontSize: number): number 
  * Lays out a sheet in a box of `width` by `height`. `columns` holds each data column's
  * texts (its heading and values as they are shown), used to size it.
  */
-export function layoutSheet(width: number, height: number, columns: readonly (readonly string[])[], dataRows: number): SheetLayout {
+export function layoutSheet(
+  width: number,
+  height: number,
+  columns: readonly (readonly string[])[],
+  dataRows: number,
+  /**
+   * Columns whose text can be cut short without losing anything that matters (words,
+   * not numbers). When the sheet is too wide these give up their room first, because a
+   * number or date that does not fit turns into ####, as in Excel.
+   */
+  clippable: readonly boolean[] = [],
+): SheetLayout {
   const rowH = Math.max(MIN_ROW_H, Math.min(MAX_ROW_H, Math.floor((height - COL_HEADER_H) / Math.max(1, dataRows))));
-  const fontSize = rowH >= 40 ? 15 : 13;
   const room = Math.max(0, width - ROW_HEADER_W);
+  const widthsAt = (size: number) => columns.map((texts) => fittedWidth(texts, size));
+  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
-  const fitted = columns.map((texts) => fittedWidth(texts, fontSize));
-  const total = fitted.reduce((a, b) => a + b, 0);
-  // Too wide: everything shrinks in proportion and long text is clipped, as before.
-  // Room to spare: columns relax a little, then empty columns fill the rest.
-  const scale = total > room ? room / total : Math.min(MAX_GROW, room / Math.max(1, total));
-  const colW = fitted.map((w) => w * scale);
+  // Tall rows get the larger text, unless that makes the sheet too wide to show in full:
+  // then the smaller text, so less has to be cut short.
+  let fontSize = rowH >= 40 ? 15 : 13;
+  let fitted = widthsAt(fontSize);
+  if (fontSize === 15 && sum(fitted) > room) {
+    fontSize = 13;
+    fitted = widthsAt(fontSize);
+  }
+  const total = sum(fitted);
+  let colW: number[];
+  if (total > room) {
+    // Too wide. Words give up their room first, down to the narrowest column; then, if
+    // that is not enough, every column shrinks in proportion and long text is clipped.
+    const spare = fitted.map((w, i) => (clippable[i] ? Math.max(0, w - MIN_COL_W) : 0));
+    const spareTotal = spare.reduce((a, b) => a + b, 0);
+    const take = Math.min(1, (total - room) / Math.max(1, spareTotal));
+    const squeezed = fitted.map((w, i) => w - spare[i] * take);
+    const after = squeezed.reduce((a, b) => a + b, 0);
+    colW = after > room ? squeezed.map((w) => (w * room) / after) : squeezed;
+  } else {
+    // Room to spare: columns relax a little, then empty columns fill the rest.
+    const scale = Math.min(MAX_GROW, room / Math.max(1, total));
+    colW = fitted.map((w) => w * scale);
+  }
 
   let used = colW.reduce((a, b) => a + b, 0);
   while (used < room - 1 && colW.length < MAX_COLS) {
