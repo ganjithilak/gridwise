@@ -33,7 +33,7 @@ npm run lint
 - A split layout when the screen is wider than it is tall: sheet on one half, lesson on the other.
 - A formula engine with 24 functions, checked against real Excel.
 - A mini spreadsheet: select, fill, AutoSum, formats, sort, undo, copy and paste, shortcuts.
-- Progress kept on the device: XP and levels, streak, review schedule, badges, and three daily quests with a bonus. No account, no server.
+- Progress kept on the device: XP and levels, streak, review schedule, badges, and three daily quests with a bonus. Optional account (email, Apple or Google) syncs it to the cloud.
 
 ## Library rule: Expo Go for daily work, EAS for store builds
 
@@ -41,7 +41,7 @@ The app is developed on Windows. Day to day it still runs in **Expo Go**: `npx e
 
 Because Expo Go is still how the app is worked on:
 
-- Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg.
+- Only add libraries that run inside Expo Go: Expo SDK modules, AsyncStorage, Zustand, react-native-svg, and pure-JavaScript libraries such as `@supabase/supabase-js`.
 - A library that needs its own native code (for example RevenueCat for subscriptions) is now possible, because store builds are real native builds. But adding one means the app no longer runs in Expo Go, and daily work moves to a development build (`expo-dev-client`, a `development` profile in `eas.json`, and a paid Apple Developer account to install it on an iPhone). Make that switch on purpose, in its own change, not as a side effect.
 - The exception is `react-native-purchases` (RevenueCat): it has native code, but inside Expo Go it switches itself to a Preview API mode with mock purchases, so it does not force that switch. Real purchases need a store build. See [docs/subscriptions.md](docs/subscriptions.md).
 - Install Expo packages with `npx expo install <name>` so the version matches the SDK.
@@ -153,3 +153,7 @@ node scripts/make-sounds.js
 ```bash
 node scripts/make-icon.js
 ```
+
+## Accounts, sync and analytics
+
+Optional sign-in (email code, Apple, Google) with cloud sync of progress, plus product analytics, all through Supabase. The project's Supabase address and publishable key are in `.env`; with them removed, the app runs fully on the device as before. Setup steps: [docs/accounts-setup.md](docs/accounts-setup.md).

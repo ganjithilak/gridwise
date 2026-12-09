@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/analytics';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { defaultCourse } from '@/content';
@@ -67,6 +68,11 @@ function Paywall() {
   const { offer, canBuy, status, error, devPro, start, buy, restore, setDevPro, pro: state } = useProStore();
   const [chosen, setChosen] = useState<PlanId>('yearly');
 
+  const source = from ?? 'direct';
+  useEffect(() => {
+    track('paywall_view', { source });
+  }, [source]);
+
   // Prices may have failed to load at launch (offline); ask again when the paywall opens.
   useEffect(() => {
     if (!offer.live) void start();
@@ -87,11 +93,20 @@ function Paywall() {
   const cta = !canBuy ? 'Coming soon' : status === 'buying' ? 'Opening the store…' : trial ? `Start my ${trial}-day free trial` : `Get Pro for ${plan.priceLabel} ${per}`;
 
   const onBuy = async () => {
+    const product_id = (plan.pkg as { product?: { identifier?: string } } | null)?.product?.identifier ?? chosen;
+    track('purchase_start', { product_id, source });
     const result = await buy(chosen);
-    if (result === 'bought') carryOn();
+    if (result === 'bought') {
+      track('purchase_complete', { product_id, source, price: plan.price, trial: trial !== null });
+      carryOn();
+    } else {
+      track('purchase_fail', { product_id, source, reason: result === 'cancelled' ? 'cancelled' : 'error', message: useProStore.getState().error ?? undefined });
+    }
   };
   const onRestore = async () => {
-    if (await restore()) carryOn();
+    const restored = await restore();
+    track('purchase_restore', { restored });
+    if (restored) carryOn();
   };
 
   return (

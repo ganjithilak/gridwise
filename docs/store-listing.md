@@ -52,7 +52,7 @@ SIX QUICK GAMES
 Match Pairs, Cell Hunt, Speed Trial, Find the Error, Formula Builder and Predict the Result, each on what you have already learned.
 
 PRIVATE BY DESIGN
-No account, no ads, no tracking. Your progress is saved on your phone and nowhere else.
+No ads and no tracking. No account needed: your progress is saved on your phone. Sign in, if you like, to keep it safe and take it to another phone.
 
 The formulas behave as they do in Microsoft Excel: Gridwise's answers are checked against Excel's own. Gridwise is not made by or affiliated with Microsoft.
 
@@ -79,12 +79,12 @@ excel,spreadsheet,formulas,learn,sheets,vlookup,sum,office,course,training,lesso
 | Field | Answer |
 |---|---|
 | Privacy policy URL | https://gridwise.expo.app/privacy (the app's own Privacy screen, live once the web version is redeployed; see README "Update the web version"). The same text is in the app under Profile → About → Privacy policy. |
-| Apple App Privacy | **Data Not Collected** |
-| Google Play data safety | Data collected: **No**. Data shared: **No**. (Progress is stored only on the device, so it is neither "collected" nor "shared" under Google's definitions.) |
+| Apple App Privacy | **Data Linked to You**: Contact Info → Email Address (App Functionality; only when signed in). Identifiers → User ID (App Functionality, Analytics). User Content → Other User Content, i.e. learning progress (App Functionality). **Data Not Linked to You**: Usage Data → Product Interaction (Analytics), Identifiers → Device ID (Analytics; a random install ID, not the advertising ID). **Tracking: No** (nothing is used for ads or shared with data brokers). |
+| Google Play data safety | Data collected: **Yes**. Data shared: **No**. Personal info → Email address (optional, account management). App activity → App interactions and Other user-generated content (progress) (app functionality, analytics). Device or other IDs (analytics). Encrypted in transit: **Yes**. Users can request deletion: **Yes** (in-app: Account → Delete my account). Account creation is optional. |
+| Account deletion URL (Google Play) | Needed by Google because the app has accounts. In-app deletion exists; a public page explaining it (or an email address to ask) is still **needed from the owner**. |
 
-If accounts, sync or analytics are switched on in a later version, the policy screen
-(`app/privacy.tsx`), these answers, and both store forms must change before that version is
-submitted.
+The policy screen (`app/privacy.tsx`) and these answers describe accounts, cloud sync and
+analytics (Supabase, ap-south-1). Change all three together if what is collected changes.
 
 ## Contact
 
@@ -114,4 +114,4 @@ missing. Apple accepts that; retaking them on a real iPhone later would look mor
 
 ## App Review notes (App Store)
 
-> Gridwise needs no account or sign-in. All content is available from first launch. To reach a formula lesson quickly, answer "A little" to "Have you used a spreadsheet before?".
+> Signing in is optional (Profile → Save your progress) and only keeps progress in sync between devices; all content is available without it from first launch. Account deletion is under Account → Delete my account. To reach a formula lesson quickly, answer "A little" to "Have you used a spreadsheet before?".

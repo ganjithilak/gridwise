@@ -1,0 +1,75 @@
+# Accounts, cloud sync and analytics
+
+Signing in is optional. Without it the app is exactly as before: progress lives on the
+device (AsyncStorage). With an account, a copy is kept in Supabase so progress survives a
+reinstall and follows the learner to another phone. Analytics events are sent for everyone,
+tied to an anonymous install ID (and the account ID when signed in).
+
+Everything here runs inside Expo Go: no custom native build is needed.
+
+## How it works
+
+| Piece | File | Notes |
+| --- | --- | --- |
+| Supabase client | `src/cloud/client.ts` | Off when the two env vars are empty. |
+| Sign-in | `src/cloud/auth.ts`, `app/account.tsx`, `app/auth/callback.tsx` | Email code, Apple (system sheet on iPhone, web elsewhere), Google (web). Sign out, delete account. |
+| Sync | `src/cloud/sync.ts`, `src/cloud/merge.ts` | Device copy stays the source the app reads. Merges, never overwrites. |
+| Analytics | `src/analytics/index.ts` | Typed events, queued on the device, sent in batches. |
+| Database | `supabase/migrations/20261209000000_accounts_sync_analytics.sql` | Tables, row level security, `delete_my_account()`. |
+
+**Sync rules.** It syncs on sign-in, when the app comes back to the front, and 3 seconds
+after any change. Earned things are kept from both sides (lessons finished, tests passed,
+badges, best scores, the higher XP, each day's XP). The profile and owed practice come from
+the phone being used. A revision number on the row stops two phones overwriting each other.
+Starting over from Profile clears the account too, and other phones follow. A different
+account signing in on the same phone never inherits the previous account's progress.
+
+**Events.** `lesson_start`, `lesson_complete` (wired into the lesson screen),
+`paywall_view`, `purchase_start`, `purchase_complete`, `purchase_fail`, `purchase_restore`
+(ready for the paywall, which does not exist yet), `sign_in`, `sign_out`. Call
+`track('paywall_view', { source: 'locked-lesson' })` and so on; TypeScript checks the fields.
+To add an event, add it to `Events` in `src/analytics/index.ts` and to the `check` list in a
+new migration.
+
+## One-time setup
+
+1. **Supabase project.** Done: `gridwise` (ref `zrvlpjgilxipifonlerh`, region ap-south-1,
+   free plan). For a fresh project, run the migration in the SQL editor or with `supabase db push`.
+2. **Env vars.** Done: `.env` holds the project URL and publishable key (both are public by
+   design). EAS builds read `.env` too. To use another project, put its values in `.env.local`.
+3. **Redirect URLs** (Authentication > URL Configuration > Redirect URLs), for Apple and Google:
+   - `gridwise://**` (installed builds)
+   - `exp://**` (Expo Go while developing)
+   - your web address, e.g. `https://gridwise.expo.app/**`, and `http://localhost:8081/**`
+4. **Email code.** Authentication > Emails > Magic Link template: include `{{ .Token }}` so the
+   email carries the 6-digit code, e.g. "Your Gridwise code is {{ .Token }}". Set up custom
+   SMTP before launch; Supabase's built-in sender is rate-limited and for testing only.
+5. **Google** (Authentication > Providers > Google): create a *Web application* OAuth client
+   in Google Cloud, add `https://<project>.supabase.co/auth/v1/callback` as its redirect URI,
+   paste the client ID and secret into Supabase.
+6. **Apple** (Authentication > Providers > Apple): needs the paid Apple Developer account.
+   - For the iPhone sheet, add the app's bundle ID to "Client IDs" (and `host.exp.Exponent`
+     to test in Expo Go).
+   - For Android and web, also create a Services ID and key in Apple Developer, and paste the
+     Services ID and generated secret into Supabase. The secret expires every 6 months.
+   - Until Apple is set up, the Apple button shows Supabase's "provider not enabled" message.
+     App Store rules require Sign in with Apple whenever Google sign-in is offered on iOS.
+
+## Querying analytics
+
+Events are write-only through the API. Read them in the SQL editor, for example:
+
+```sql
+-- Lesson funnel for the last 7 days
+select props->>'lesson_id' as lesson,
+       count(*) filter (where name = 'lesson_start')    as started,
+       count(*) filter (where name = 'lesson_complete') as completed
+from events
+where at > now() - interval '7 days' and name in ('lesson_start', 'lesson_complete')
+group by 1 order by 2 desc;
+
+-- Paywall conversion
+select count(distinct device_id) filter (where name = 'paywall_view')      as saw_paywall,
+       count(distinct device_id) filter (where name = 'purchase_complete') as bought
+from events where at > now() - interval '30 days';
+```

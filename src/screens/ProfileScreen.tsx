@@ -8,6 +8,8 @@ import { BadgeMedal } from '@/components/BadgeMedal';
 import { Button } from '@/components/Button';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { CELL_BLUE, CELL_COLOURS, Mascot } from '@/components/Mascot';
+import { useAccount } from '@/cloud/auth';
+import { startOver, useSyncStatus } from '@/cloud/sync';
 import { defaultCourse } from '@/content';
 import { GRID_LEVELS } from '@/game/gridMaster';
 import { GAMES } from '@/game/catalogue';
@@ -43,6 +45,8 @@ export default function ProfileScreen() {
   const data = dataOf(store);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const account = useAccount();
+  const syncState = useSyncStatus((s) => s.state);
   /** The name as it is being typed. It is kept when the box is left, so spaces can be typed on the way. */
   const [draft, setDraft] = useState(data.profile.name);
   const [draftFor, setDraftFor] = useState(data.profile.name);
@@ -122,6 +126,21 @@ export default function ProfileScreen() {
             })}
           </View>
         </Panel>
+
+        {account.status === 'signedOut' || account.status === 'signedIn' ? (
+          <Panel style={styles.setting} testID="account-panel" onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Account">
+            <View style={styles.words}>
+              <Text style={[typography.bodyStrong, { color: c.ink }]}>{account.status === 'signedIn' ? (account.email ?? 'Signed in') : 'Save your progress'}</Text>
+              <Text style={[typography.small, { color: c.inkSoft }]}>
+                {account.status === 'signedIn'
+                  ? syncState === 'offline'
+                    ? 'Offline. Saved on this phone for now.'
+                    : 'Saved to your account, on every phone you sign in on.'
+                  : 'Sign in so a new phone, or a reinstall, never loses your farm.'}
+              </Text>
+            </View>
+          </Panel>
+        ) : null}
 
         <View style={styles.stats}>
           {stats.map((stat) => (
@@ -280,7 +299,7 @@ export default function ProfileScreen() {
         <SectionLabel>About</SectionLabel>
         <Panel style={styles.about}>
           <Text style={[typography.small, { color: c.inkSoft }]}>
-            Gridwise {Constants.expoConfig?.version ?? ''}. Everything you do here stays on this phone: no account, no ads, no tracking.
+            Gridwise {Constants.expoConfig?.version ?? ''}. No ads and no tracking. An account is optional: without one, your progress stays on this phone.
           </Text>
           <Button testID="profile-privacy" kind="quiet" label="Privacy policy" onPress={() => router.push('/privacy')} />
         </Panel>
@@ -288,7 +307,8 @@ export default function ProfileScreen() {
         {confirming ? (
           <View style={[styles.confirm, { backgroundColor: c.badSoft }]}>
             <Text style={[typography.body, { color: c.ink }]}>
-              This clears every lesson, your XP, your streak and your badges. It cannot be undone.
+              This clears every lesson, your XP, your streak and your badges{account.status === 'signedIn' ? ', on every phone signed in to your account' : ''}. It cannot be
+              undone.
             </Text>
             <View style={styles.confirmButtons}>
               <Button kind="secondary" label="Keep my progress" onPress={() => setConfirming(false)} style={styles.half} />
@@ -296,7 +316,7 @@ export default function ProfileScreen() {
                 testID="reset-confirm"
                 label="Clear it all"
                 onPress={() => {
-                  store.reset();
+                  void startOver();
                   setConfirming(false);
                 }}
                 style={styles.half}
