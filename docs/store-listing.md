@@ -83,8 +83,8 @@ excel,spreadsheet,formulas,learn,sheets,vlookup,sum,office,course,training,lesso
 |---|---|
 | Privacy policy URL | https://gridwise.expo.app/privacy (the app's own Privacy screen, live once the web version is redeployed; see README "Update the web version"). The same text is in the app under Profile → About → Privacy policy. |
 | Apple App Privacy | **Data Linked to You**: Contact Info → Email Address (App Functionality; only when signed in). Identifiers → User ID (App Functionality, Analytics). User Content → Other User Content, i.e. learning progress (App Functionality). **Data Not Linked to You**: Usage Data → Product Interaction (Analytics), Identifiers → Device ID (Analytics; a random install ID, not the advertising ID). **Tracking: No** (nothing is used for ads or shared with data brokers). |
-| Google Play data safety | Data collected: **Yes**. Data shared: **No**. Personal info → Email address (optional, account management). App activity → App interactions and Other user-generated content (progress) (app functionality, analytics). Device or other IDs (analytics). Encrypted in transit: **Yes**. Users can request deletion: **Yes** (in-app: Account → Delete my account). Account creation is optional. |
-| Account deletion URL (Google Play) | Needed by Google because the app has accounts. In-app deletion exists; a public page explaining it (or an email address to ask) is still **needed from the owner**. |
+| Google Play data safety | Data collected: **Yes**. Data shared: **No**. Personal info → Email address (optional, account management). App activity → App interactions and Other user-generated content (progress) (app functionality, analytics). Device or other IDs (analytics). Encrypted in transit: **Yes**. Users can request deletion: **Yes** (in-app: Account → Delete my account; on the web: https://gridwise.expo.app/delete-account). Account creation is optional. |
+| Account deletion URL (Google Play) | https://gridwise.expo.app/delete-account (`app/delete-account.tsx`, live once the web version is redeployed). In-app steps, the web way without the app, what is deleted and what is kept. |
 
 The policy screen (`app/privacy.tsx`) and these answers describe accounts, cloud sync and
 analytics (Supabase, ap-south-1). Change all three together if what is collected changes.
@@ -93,8 +93,8 @@ analytics (Supabase, ap-south-1). Change all three together if what is collected
 
 | Field | Text |
 |---|---|
-| Support URL | Needed by Apple. A simple page or the GitHub repository's README is enough to start; must be public. **Needs the owner.** |
-| Support email | **Needs the owner.** Shown publicly on Google Play. |
+| Support URL | https://gridwise.expo.app/support (`app/support.tsx`, live once the web version is redeployed). The same page is in the app under Profile → About → Help and support. |
+| Support email | **Needs the owner.** Shown publicly on Google Play. Once chosen, set `SUPPORT_EMAIL` in `src/support.ts` so the Support and Delete your account pages show it, and redeploy the web version. |
 | Copyright (App Store) | 2026 + the developer's legal name. **Needs the owner.** |
 
 ## Screenshots

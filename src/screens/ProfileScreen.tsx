@@ -301,6 +301,7 @@ export default function ProfileScreen() {
           <Text style={[typography.small, { color: c.inkSoft }]}>
             Gridwise {Constants.expoConfig?.version ?? ''}. No ads and no tracking. An account is optional: without one, your progress stays on this phone.
           </Text>
+          <Button testID="profile-support" kind="quiet" label="Help and support" onPress={() => router.push('/support')} />
           <Button testID="profile-privacy" kind="quiet" label="Privacy policy" onPress={() => router.push('/privacy')} />
         </Panel>
 
