@@ -79,11 +79,15 @@ const signedIn = (method: SignInMethod): AuthResult => {
   return { ok: true };
 };
 
-/** Emails a 6-digit code. A new email address makes a new account. */
+/**
+ * Emails a sign-in link, and a 6-digit code too once the project's email template includes
+ * one (that needs custom SMTP: see docs/accounts-setup.md). A new address makes a new account.
+ * The link comes back to /auth/callback on this device, which finishes signing in.
+ */
 export async function sendEmailCode(email: string): Promise<AuthResult> {
   const db = cloud();
   if (!db) return failed('Accounts are not set up in this build.');
-  const { error } = await db.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+  const { error } = await db.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: redirectUrl() } });
   return error ? failed(error.message) : { ok: true };
 }
 
@@ -117,7 +121,28 @@ async function webSignIn(provider: 'google' | 'apple'): Promise<AuthResult> {
   const code = urlParam(result.url, 'code');
   if (!code) return failed('Signing in did not finish. Please try again.');
   const { error: exchangeError } = await db.auth.exchangeCodeForSession(code);
-  return exchangeError ? failed(exchangeError.message) : signedIn(provider);
+  if (exchangeError) {
+    // On Android the same link can also open /auth/callback, which may have finished signing in first.
+    const { data: now } = await db.auth.getSession();
+    return now.session ? signedIn(provider) : failed(exchangeError.message);
+  }
+  return signedIn(provider);
+}
+
+/**
+ * Finishes a sign-in from a link that opened the app (the email link). Does nothing if
+ * already signed in, or if the link has no code. Returns whether it signed in.
+ */
+export async function finishFromLink(url: string): Promise<boolean> {
+  const db = cloud();
+  const code = urlParam(url, 'code');
+  if (!db || !code) return false;
+  const { data } = await db.auth.getSession();
+  if (data.session) return false;
+  const { error } = await db.auth.exchangeCodeForSession(code);
+  if (error) return false;
+  track('sign_in', { method: 'email' });
+  return true;
 }
 
 export const signInWithGoogle = (): Promise<AuthResult> => webSignIn('google');

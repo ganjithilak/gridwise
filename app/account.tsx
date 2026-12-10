@@ -120,7 +120,9 @@ function SignIn() {
         />
         {codeSent ? (
           <>
-            <Text style={[typography.small, { color: c.inkSoft }]}>We emailed a 6-digit code to {email.trim()}. Type it here.</Text>
+            <Text style={[typography.small, { color: c.inkSoft }]}>
+              We emailed {email.trim()}. Open the sign-in link in it on this device, or type the 6-digit code if the email has one.
+            </Text>
             <TextInput
               testID="email-code"
               accessibilityLabel="Code from the email"
@@ -135,12 +137,12 @@ function SignIn() {
               style={[styles.input, styles.code, { color: c.ink, borderColor: c.outline, backgroundColor: c.bg }]}
             />
             <Button testID="verify-code" label="Sign in" disabled={busy || code.length < 6} onPress={() => void run(() => verifyEmailCode(email, code), done)} />
-            <Button kind="quiet" label="Send a new code" disabled={busy} onPress={() => void run(() => sendEmailCode(email))} />
+            <Button kind="quiet" label="Send another email" disabled={busy} onPress={() => void run(() => sendEmailCode(email))} />
           </>
         ) : (
           <Button
             testID="send-code"
-            label="Email me a code"
+            label="Email me a sign-in link"
             disabled={busy || !EMAIL.test(email.trim())}
             onPress={() => void run(() => sendEmailCode(email), () => setCodeSent(true))}
           />
