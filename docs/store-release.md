@@ -80,7 +80,7 @@ npx eas-cli@latest submit --platform android --latest
 
 That sends them to the **internal** track as a **draft** (set in `eas.json`); open Play Console to roll the draft out. Internal testing allows up to 100 testers by email list, and they install from a Play Store link.
 
-To reach production with a personal account, also start a **closed test** (Testing, Closed testing) with 12 or more testers and keep them opted in for 14 days.
+To reach production with a personal account, also start a **closed test** (Testing, Closed testing) with 12 or more testers and keep them opted in for 14 days. Send builds to it with `npx eas-cli@latest submit --platform android --latest --profile closed`. The whole Play path, from account sign-up to the production release, is in [google-play.md](google-play.md).
 
 ## 5. Quick test builds without the stores
 
