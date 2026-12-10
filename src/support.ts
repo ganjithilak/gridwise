@@ -4,11 +4,10 @@
  */
 
 /**
- * PLACEHOLDER: the support email is not chosen yet. Put the real address here before sending a
- * build for review or redeploying the web version for the stores. While it is empty, the Support
- * and Delete your account pages leave every email line out and point to the in-app ways only.
+ * The shared business address, shown publicly on the store listings and on the Support and Delete
+ * your account pages. If it is ever emptied, those pages leave every email line out.
  */
-export const SUPPORT_EMAIL: string = '';
+export const SUPPORT_EMAIL: string = 'gridwise.app.team@gmail.com';
 
 /** The web version, on Expo's hosting. The pages below are screens of the app served from it. */
 export const WEB_URL = 'https://gridwise.expo.app';

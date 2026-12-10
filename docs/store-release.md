@@ -25,7 +25,7 @@ Do these in order. The first two cost money and can take a day or two to be appr
 | 10 | **Privacy policy URL** | Free | Store listings on both stores | https://gridwise.expo.app/privacy, the in-app Privacy screen (`app/privacy.tsx`) served by the web version. Needed before an App Store review and for the Play data safety form. |
 | 11 | **Support URL** | Free | App Store (required), Google Play (optional website field) | https://gridwise.expo.app/support, the in-app Help and support screen (`app/support.tsx`). |
 | 12 | **Account deletion URL** | Free | Google Play (Data safety, "Delete account URL") | https://gridwise.expo.app/delete-account (`app/delete-account.tsx`). Gives the in-app steps, the web way for people who no longer have the app, and what is deleted and kept. |
-| 13 | **Support email** | Free | Google Play (shown publicly), the Support and Delete your account pages | **Not chosen yet.** Set `SUPPORT_EMAIL` in `src/support.ts`, then redeploy the web version (README, "As a web link"). Until then both pages leave every email line out. |
+| 13 | **Support email** | Free | Google Play (shown publicly), the Support and Delete your account pages | gridwise.app.team@gmail.com, set as `SUPPORT_EMAIL` in `src/support.ts`. Redeploy the web version (README, "As a web link") so both pages show it. |
 
 All three pages are screens of the app, so they go live only when the web version is redeployed (`npx expo export --platform web`, then `npx eas-cli@latest deploy --prod`). Open each link in a private browser window afterwards to check it is public.
 
@@ -101,7 +101,7 @@ Not needed for TestFlight internal testing or Play internal testing, but needed 
 
 - Screenshots for each required phone size, a short and a long description, and the support URL (step 11).
 - The privacy policy URL (step 10), Apple's App Privacy answers and Play's data safety form (both written out in `docs/store-listing.md`), and the account deletion URL (step 12).
-- The support email (step 13), set in `src/support.ts` and redeployed.
+- The web version redeployed, so the pages show the support email (step 13).
 - Age rating questionnaires on both stores, and Play's content rating and target audience forms.
 - A final app name.
 

@@ -94,7 +94,7 @@ analytics (Supabase, ap-south-1). Change all three together if what is collected
 | Field | Text |
 |---|---|
 | Support URL | https://gridwise.expo.app/support (`app/support.tsx`, live once the web version is redeployed). The same page is in the app under Profile → About → Help and support. |
-| Support email | **Needs the owner.** Shown publicly on Google Play. Once chosen, set `SUPPORT_EMAIL` in `src/support.ts` so the Support and Delete your account pages show it, and redeploy the web version. |
+| Support email | gridwise.app.team@gmail.com (the partners' shared address). Shown publicly on Google Play and on the Support and Delete your account pages (`SUPPORT_EMAIL` in `src/support.ts`); redeploy the web version for the pages to show it. |
 | Copyright (App Store) | 2026 + the developer's legal name. **Needs the owner.** |
 
 ## Screenshots

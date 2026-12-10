@@ -19,7 +19,7 @@ Rough timeline for a new **personal** account:
 
 ## 1. Accounts
 
-1. **Shared Gmail** for the business (also used by Tren for the Apple Developer account).
+1. **Shared Gmail** for the business, gridwise.app.team@gmail.com (also used by Tren for the Apple Developer account).
    Turn on 2-Step Verification. Add both partners' phones, so either can get in.
 2. **Play Console** at play.google.com/console/signup, signed in with that Gmail.
    - Account type: **Yourself** (personal). An organisation account skips the closed test
@@ -34,7 +34,7 @@ Rough timeline for a new **personal** account:
 
 ## 2. Before the app record: make the public pages live
 
-Google checks these links. Set `SUPPORT_EMAIL` in `src/support.ts`, then redeploy the web
+Google checks these links. The support email is set in `src/support.ts`; redeploy the web
 version (README, "As a web link") and open each link in a private window:
 
 - https://gridwise.expo.app/privacy
@@ -105,7 +105,7 @@ financial info, crash logs) is collected.
 | Phone screenshots | project files `store-screenshots/android-phone/1-farm.png` to `6-welcome.png`, in that order |
 | Tablet screenshots | Leave empty: the app is phone-only |
 | Category | Education. Tags: Education, Productivity (Store settings) |
-| Contact email | The shared Gmail (shown publicly) |
+| Contact email | gridwise.app.team@gmail.com (shown publicly) |
 | Website | https://gridwise.expo.app/support |
 | Countries | Store settings → All countries, or start with Australia, NZ, UK, US, Canada and India |
 
