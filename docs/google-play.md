@@ -1,8 +1,7 @@
 # Google Play: from new account to public release
 
-The Android side of the launch, in the order it happens. Tren signs up and pays for the
-Play Console account (and the Apple Developer account) under their own ID, then adds THILAK as
-an admin. THILAK does the day-to-day Android work. Build and submit commands are in
+The Android side of the launch, in the order it happens. THILAK owns the Play Console account
+and runs Android; Tren runs iOS. Build and submit commands are in
 [store-release.md](store-release.md), and every text and answer to paste is in
 [store-listing.md](store-listing.md). This page says where each one goes.
 
@@ -20,22 +19,18 @@ Rough timeline for a new **personal** account:
 
 ## 1. Accounts
 
-1. **Shared Gmail** for the business, gridwise.app.team@gmail.com (also used for the Apple Developer account).
+1. **Shared Gmail** for the business, gridwise.app.team@gmail.com (also used by Tren for the Apple Developer account).
    Turn on 2-Step Verification. Add both partners' phones, so either can get in.
 2. **Play Console** at play.google.com/console/signup, signed in with that Gmail.
    - Account type: **Yourself** (personal). An organisation account skips the closed test
      but needs a D-U-N-S number; you can move to one later without losing the app.
    - Developer name: **Gridwise**. While the app is free, the store shows the developer
      name and country. Once it sells subscriptions, it also shows the legal name and address.
-   - Contact email: the shared Gmail. Phone: Tren's.
+   - Contact email: the shared Gmail. Phone: THILAK's.
    - Pay US$25, upload a driver's licence or passport (name and address must match exactly),
-     and verify an Android phone through the Play Console app. The ID and card are Tren's,
-     so the legal name on the account is Tren's. Any Android phone works for the device check
-     (THILAK's is fine): install the Play Console app and sign in with the shared Gmail.
-3. **Add THILAK as admin**: Users and permissions → Invite new users → THILAK's own Google
-   account → Account permissions → **Admin (all permissions)**. THILAK accepts the email
-   invite and can then do everything below without the shared password. Only the account
-   owner (Tren) can do identity checks, the payments profile and closing the account.
+     and verify an Android phone through the Play Console app.
+3. **Give Tren access** (optional, later): Users and permissions → Invite new users, with
+   Tren's own Google account, so nobody has to share a password.
 
 ## 2. Before the app record: make the public pages live
 
