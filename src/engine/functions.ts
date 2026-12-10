@@ -591,6 +591,43 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
     },
   }),
 
+  SUBTOTAL: define({
+    name: 'SUBTOTAL',
+    min: 2,
+    max: Infinity,
+    signature: 'SUBTOTAL(function_number, range1, ...)',
+    summary: 'Adds up (9), averages (1), counts (2, 3), or finds the biggest (4) or smallest (5) of what a filter leaves showing.',
+    run([which, ...ranges], env) {
+      const code = numberArg(which);
+      if (isError(code)) return code;
+      const fn = Math.trunc(code) % 100;
+      if (![1, 2, 3, 4, 5, 9].includes(fn) || Math.trunc(code) < 1 || (Math.trunc(code) > 11 && Math.trunc(code) < 101) || Math.trunc(code) > 111) {
+        return err('#VALUE!', 'SUBTOTAL starts with a number for the job: 9 adds up, 1 averages, 2 and 3 count, 4 and 5 find the biggest and smallest.');
+      }
+      // Rows a filter hides are left out, which is the point of SUBTOTAL.
+      const shown: Scalar[] = [];
+      for (const arg of ranges) {
+        if (!isRange(arg)) {
+          shown.push(arg);
+          continue;
+        }
+        arg.rows.forEach((row, i) => {
+          if (env.isHidden?.(arg.addr.start.row + i)) return;
+          shown.push(...row);
+        });
+      }
+      for (const v of shown) if (isError(v)) return v;
+      const numbers = shown.filter((v): v is number => typeof v === 'number');
+      if (fn === 2) return numbers.length;
+      if (fn === 3) return shown.filter((v) => v !== null && v !== '').length;
+      if (fn === 9) return numbers.reduce((a, b) => a + b, 0);
+      if (numbers.length === 0) return fn === 1 ? err('#DIV/0!', 'There are no numbers showing to average.') : 0;
+      if (fn === 1) return numbers.reduce((a, b) => a + b, 0) / numbers.length;
+      if (fn === 4) return Math.max(...numbers);
+      return Math.min(...numbers);
+    },
+  }),
+
   TODAY: define({
     name: 'TODAY',
     min: 0,

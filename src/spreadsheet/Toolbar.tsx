@@ -27,6 +27,13 @@ const FACE: Partial<Record<ToolId, { label: string; spoken: string; bold?: boole
   copy: { label: 'Copy', spoken: 'Copy' },
   cut: { label: 'Cut', spoken: 'Cut' },
   paste: { label: 'Paste', spoken: 'Paste' },
+  filter: { label: 'Filter', spoken: 'Filter' },
+  clearFilter: { label: 'Clear', spoken: 'Clear the filter' },
+  highlight: { label: 'Highlight', spoken: 'Highlight cells with a rule' },
+  validate: { label: 'List', spoken: 'Add a drop-down list' },
+  chart: { label: 'Chart', spoken: 'Insert a chart' },
+  pivot: { label: 'Pivot', spoken: 'Insert a pivot table' },
+  refresh: { label: 'Refresh', spoken: 'Refresh the pivot table' },
 };
 
 /** The row of buttons above the keyboard: AutoSum, Bold, Sort and the like. */

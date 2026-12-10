@@ -1,8 +1,26 @@
 import {
+  allowed,
   cellsInRange,
   checkFormula,
+  cloneExtras,
   closeBrackets,
+  colToLetters,
+  computePivot,
+  distinctValues,
   FUNCTIONS,
+  headingsOf,
+  lettersToCol,
+  listItems,
+  pivotCells,
+  validationAt,
+  type AutoFilter,
+  type ChartType,
+  type Op,
+  type Pivot,
+  type PivotFn,
+  type Rule,
+  type RuleColour,
+  type SheetExtras,
   inRange,
   isFormulaText,
   normalizeRange,
@@ -37,8 +55,54 @@ export type KeyId =
   | 'enter';
 
 /** The buttons a task can put above the keyboard. `fill` is the handle on the selection's corner. */
-export const TOOL_IDS = ['undo', 'autosum', 'bold', 'currency', 'percent', 'sortAsc', 'sortDesc', 'copy', 'cut', 'paste', 'fill'] as const;
+export const TOOL_IDS = [
+  'undo',
+  'autosum',
+  'bold',
+  'currency',
+  'percent',
+  'sortAsc',
+  'sortDesc',
+  'copy',
+  'cut',
+  'paste',
+  'fill',
+  'filter',
+  'clearFilter',
+  'highlight',
+  'validate',
+  'chart',
+  'pivot',
+  'refresh',
+] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
+
+/**
+ * A tool that needs a few choices before it does anything: the filter, a highlight rule,
+ * a drop-down list, a chart or a pivot table. Opening one puts a small form in the place
+ * of the keyboard; the choices are made there and Apply does the work. `dropdown` is the
+ * list on a cell: choosing an entry writes it into the cell straight away.
+ */
+export type BuilderKind = 'filter' | 'highlight' | 'validate' | 'chart' | 'pivot' | 'dropdown';
+
+export type BuilderField = 'column' | 'values' | 'op' | 'value' | 'colour' | 'source' | 'type' | 'rows' | 'field' | 'fn' | 'item';
+
+export interface BuilderState {
+  kind: BuilderKind;
+  /** The block the tool works on: the table for a filter or a pivot, the selected cells otherwise. */
+  range: string;
+  /** What has been chosen so far, by field. */
+  picks: Partial<Record<BuilderField, string>>;
+  /** The filter's ticked values, when it filters by ticking. */
+  ticked: string[];
+  /** The field whose choices are on show. */
+  field: BuilderField;
+  /** Why Apply did nothing, in plain words. */
+  error: string | null;
+}
+
+/** Which heading of the builder's table a choice names: the column letter of `heading`, or null. */
+export const FILTER_BY_TICKING = 'Choose';
 
 /** Things a keyboard shortcut can do. */
 export const SHORTCUT_IDS = [
@@ -84,6 +148,8 @@ export interface SheetViewState {
   /** What has been copied or cut and not yet dropped, shown with a moving dashed outline. */
   clipboard: { range: RangeAddr; cut: boolean } | null;
   canUndo: boolean;
+  /** A tool's form, open in the place of the keyboard. */
+  builder: BuilderState | null;
 }
 
 /**
@@ -100,6 +166,8 @@ export interface SheetCapture {
   range?: string;
   /** Cells whose bold or number format the learner changed. */
   formats?: Record<string, CellFormat>;
+  /** The filter, rules, lists, charts and pivot tables, when they differ from the sheet the exercise opened with. */
+  extras?: SheetExtras;
 }
 
 const POINTABLE_AFTER = '=+-*/^&(,:<>';
@@ -110,9 +178,12 @@ const UNDO_LIMIT = 50;
 
 interface Remembered {
   cells: SheetSnapshot;
+  extras: SheetExtras;
   selection: CellAddr;
   range: RangeAddr;
 }
+
+const sameExtras = (a: SheetExtras, b: SheetExtras): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 const sameFormat = (a: CellFormat, b: CellFormat): boolean =>
   !!a.bold === !!b.bold && (a.numFmt ?? 'general') === (b.numFmt ?? 'general');
@@ -211,6 +282,7 @@ export class SheetController {
     const out: SheetCapture = { cells, selection: toA1(selection), editing: editing?.text ?? null };
     if (!sameRange(range, singleCell(selection))) out.range = rangeToA1(range);
     if (Object.keys(formats).length > 0) out.formats = formats;
+    if (!sameExtras(this.sheet.getExtras(), start.getExtras())) out.extras = cloneExtras(this.sheet.getExtras());
     return out;
   }
 
@@ -224,6 +296,16 @@ export class SheetController {
     for (const [key, format] of Object.entries(capture.formats ?? {})) {
       const addr = parseA1(key);
       if (addr && sheet.inBounds(addr) && format && typeof format === 'object') sheet.replaceFormat(addr, format);
+    }
+    if (capture.extras && typeof capture.extras === 'object') {
+      const x = capture.extras;
+      sheet.setExtras({
+        autofilter: x.autofilter ?? null,
+        rules: Array.isArray(x.rules) ? x.rules : [],
+        validations: Array.isArray(x.validations) ? x.validations : [],
+        charts: Array.isArray(x.charts) ? x.charts : [],
+        pivots: Array.isArray(x.pivots) ? x.pivots : [],
+      });
     }
     const wanted = parseA1(capture.selection);
     const selection = wanted && sheet.inBounds(wanted) ? wanted : a1(this.select);
@@ -241,11 +323,20 @@ export class SheetController {
   /** A tap on a cell: select it, start typing in it, or point a formula at it. */
   tapCell(addr: CellAddr): void {
     if (!this.sheet.inBounds(addr)) return;
-    const { editing, selection, range } = this.state;
+    const { editing, selection, range, builder } = this.state;
+    // While a list's source is being chosen, taps on the sheet choose it.
+    if (builder?.kind === 'validate' && builder.field === 'source') {
+      this.choose('source', toA1(addr));
+      return;
+    }
+    if (builder) this.cancelBuilder();
     if (!editing) {
       const alone = sameRange(range, singleCell(selection));
-      if (sameCell(addr, selection) && alone) this.startEdit();
-      else this.set({ ...this.state, selection: addr, range: singleCell(addr) });
+      if (sameCell(addr, selection) && alone) {
+        // A second tap on a cell with a list opens the list, as the arrow does in Excel.
+        if (validationAt(this.sheet.getExtras().validations, addr)) this.openDropdown(addr);
+        else this.startEdit();
+      } else this.set({ ...this.state, selection: addr, range: singleCell(addr) });
       return;
     }
     if (sameCell(addr, selection)) return;
@@ -262,8 +353,13 @@ export class SheetController {
    */
   drag(from: CellAddr, to: CellAddr): void {
     if (!this.sheet.inBounds(from) || !this.sheet.inBounds(to)) return;
-    const { editing, selection } = this.state;
+    const { editing, selection, builder } = this.state;
     const area = normalizeRange(from, to);
+    if (builder?.kind === 'validate' && builder.field === 'source') {
+      this.choose('source', rangeToA1(area));
+      return;
+    }
+    if (builder) this.cancelBuilder();
     if (!editing) {
       if (sameCell(from, selection) && sameRange(area, this.state.range)) return;
       this.set({ ...this.state, selection: from, range: area });
@@ -331,12 +427,18 @@ export class SheetController {
     const { selection } = this.state;
     this.set({
       ...this.state,
+      builder: null,
       range: singleCell(selection),
       editing: { text: this.sheet.getRaw(selection), pointed: null, error: null },
     });
   }
 
   pressKey(key: KeyId): void {
+    if (this.state.builder) {
+      // The number pad on a tool's form.
+      if (this.state.builder.kind !== 'dropdown') this.builderKey(key);
+      return;
+    }
     if (key === 'enter') {
       if (this.state.editing) this.commit();
       return;
@@ -381,6 +483,17 @@ export class SheetController {
       const check = checkFormula(text);
       if (!check.ok) {
         this.set({ ...this.state, editing: { ...editing, text, pointed: null, error: check.message } });
+        return false;
+      }
+    } else {
+      // A cell with a drop-down list takes only what is on the list, as in Excel.
+      const list = validationAt(this.sheet.getExtras().validations, selection);
+      if (list && !allowed(list, this.sheet, text)) {
+        this.done.push('refused');
+        this.set({
+          ...this.state,
+          editing: { ...editing, pointed: null, error: `“${text}” isn't on this cell's list. Select one of: ${listItems(list, this.sheet).join(', ')}.` },
+        });
         return false;
       }
     }
@@ -501,6 +614,7 @@ export class SheetController {
     if (!last) return false;
     this.done.push('undo');
     this.sheet.restore(last.cells);
+    this.sheet.setExtras(last.extras);
     this.set({
       version: this.state.version + 1,
       selection: last.selection,
@@ -508,6 +622,7 @@ export class SheetController {
       editing: null,
       clipboard: null,
       canUndo: this.history.length > 0,
+      builder: null,
     });
     return true;
   }
@@ -564,6 +679,273 @@ export class SheetController {
     else if (tool === 'copy') this.copy();
     else if (tool === 'cut') this.cut();
     else if (tool === 'paste') this.paste();
+    else if (tool === 'clearFilter') this.clearFilter();
+    else if (tool === 'refresh') this.refreshPivots();
+    else if (tool !== 'fill') this.openTool(tool);
+  }
+
+  // ---- the tools with a form: filter, highlight, list, chart, pivot table -------------------
+
+  /** Opens a tool's form over the keyboard, with sensible first choices already made. */
+  openTool(kind: Exclude<BuilderKind, 'dropdown'>): void {
+    if (this.state.editing) return;
+    const { selection, range } = this.state;
+    let builder: BuilderState;
+    if (kind === 'filter' || kind === 'pivot') {
+      const table = this.tableAround(selection);
+      const headings = headingsOf(this.sheet, table);
+      if (kind === 'filter') {
+        const inTable = inRange(selection, table) && selection.row > table.start.row ? selection.col : table.start.col;
+        const current = this.sheet.getExtras().autofilter;
+        const col = current?.col ?? colToLetters(inTable);
+        const picks: BuilderState['picks'] = { column: col, op: current?.op ?? FILTER_BY_TICKING, value: current?.value ?? '' };
+        const all = distinctValues(this.sheet, table, lettersToCol(col));
+        // A column of numbers opens on the choice of how to filter (tick values, or a
+        // condition such as > 30); a column of words goes straight to its values.
+        const numeric = typeof this.sheet.getValue({ col: lettersToCol(col), row: table.start.row + 1 }) === 'number';
+        const field: BuilderField = current?.op ? 'value' : numeric ? 'op' : 'values';
+        builder = { kind, range: rangeToA1(table), picks, ticked: current?.show ? [...current.show] : all, field, error: null };
+        // Turning the filter on puts the buttons on the headings straight away, as in Excel.
+        if (!current) this.sheet.setAutoFilter({ table: rangeToA1(table) });
+      } else {
+        const numeric = headings.find((_, i) => typeof this.sheet.getValue({ col: table.start.col + i, row: table.start.row + 1 }) === 'number');
+        builder = {
+          kind,
+          range: rangeToA1(table),
+          picks: { rows: headings[0] ?? '', field: numeric ?? headings[1] ?? '', fn: 'sum' },
+          ticked: [],
+          field: 'rows',
+          error: null,
+        };
+      }
+    } else if (kind === 'highlight') {
+      builder = { kind, range: rangeToA1(range), picks: { op: '>', value: '', colour: 'red' }, ticked: [], field: 'op', error: null };
+    } else if (kind === 'validate') {
+      builder = { kind, range: rangeToA1(range), picks: { source: '' }, ticked: [], field: 'source', error: null };
+    } else {
+      builder = { kind, range: rangeToA1(range), picks: { type: 'column' }, ticked: [], field: 'type', error: null };
+    }
+    this.set({ ...this.state, builder, version: this.state.version + 1 });
+  }
+
+  /** The list on a cell, opened to choose from. */
+  private openDropdown(addr: CellAddr): void {
+    this.set({ ...this.state, builder: { kind: 'dropdown', range: toA1(addr), picks: {}, ticked: [], field: 'item', error: null } });
+  }
+
+  /** The entries the open list offers. */
+  dropdownItems(): string[] {
+    const { builder } = this.state;
+    if (!builder || builder.kind !== 'dropdown') return [];
+    const list = validationAt(this.sheet.getExtras().validations, a1(builder.range));
+    return list ? listItems(list, this.sheet) : [];
+  }
+
+  /** Shows a field's choices. */
+  focusField(field: BuilderField): void {
+    const { builder } = this.state;
+    if (!builder) return;
+    this.set({ ...this.state, builder: { ...builder, field, error: null } });
+  }
+
+  /**
+   * Makes a choice on the open form. Ticking a value toggles it. Choosing an entry from a
+   * cell's list writes it into the cell and closes the list, as in Excel.
+   */
+  choose(field: BuilderField, value: string): void {
+    const { builder } = this.state;
+    if (!builder) return;
+    if (builder.kind === 'dropdown') {
+      if (field !== 'item' || !this.dropdownItems().some((item) => item.toUpperCase() === value.toUpperCase())) return;
+      const cell = a1(builder.range);
+      this.remember();
+      this.sheet.setRaw(cell, value);
+      this.done.push('apply:dropdown');
+      this.changed({ builder: null, range: singleCell(cell) });
+      return;
+    }
+    let { picks, ticked, field: shown } = builder;
+    if (field === 'values') {
+      ticked = ticked.some((v) => v.toUpperCase() === value.toUpperCase()) ? ticked.filter((v) => v.toUpperCase() !== value.toUpperCase()) : [...ticked, value];
+    } else {
+      picks = { ...picks, [field]: value };
+      if (field === 'column' && builder.kind === 'filter') {
+        ticked = distinctValues(this.sheet, rangeOf(builder.range), lettersToCol(value));
+        shown = 'values';
+      } else if (field === 'op' && builder.kind === 'filter') {
+        shown = value === FILTER_BY_TICKING ? 'values' : 'value';
+      } else if (field === 'op' && builder.kind === 'highlight') {
+        shown = 'value';
+      } else if (field === 'rows') {
+        shown = 'field';
+      } else if (field === 'field') {
+        shown = 'fn';
+      }
+    }
+    this.set({ ...this.state, builder: { ...builder, picks, ticked, field: shown, error: null } });
+  }
+
+  /** A key pressed on the small number pad, for the value in a rule or a number filter. */
+  builderKey(key: KeyId): void {
+    const { builder } = this.state;
+    if (!builder) return;
+    if (key === 'enter') {
+      this.applyBuilder();
+      return;
+    }
+    const text = builder.picks.value ?? '';
+    const next = key === 'backspace' ? text.slice(0, -1) : text + key;
+    this.set({ ...this.state, builder: { ...builder, picks: { ...builder.picks, value: next }, field: 'value', error: null } });
+  }
+
+  /** Every value ticked, or every value cleared, in a filter by ticking. */
+  tickAll(on: boolean): void {
+    const { builder } = this.state;
+    if (!builder || builder.kind !== 'filter') return;
+    const column = builder.picks.column ?? 'A';
+    const ticked = on ? distinctValues(this.sheet, rangeOf(builder.range), lettersToCol(column)) : [];
+    this.set({ ...this.state, builder: { ...builder, ticked, field: 'values', error: null } });
+  }
+
+  /** Apply: does what the form describes. False, with the reason on the form, if a choice is missing. */
+  applyBuilder(): boolean {
+    const { builder } = this.state;
+    if (!builder || builder.kind === 'dropdown') return false;
+    const fail = (error: string, field: BuilderField = builder.field) => {
+      this.set({ ...this.state, builder: { ...builder, error, field } });
+      return false;
+    };
+    const { picks } = builder;
+    if (builder.kind === 'filter') {
+      const column = picks.column;
+      if (!column) return fail('Choose a column first.', 'column');
+      const filter: AutoFilter = { table: builder.range, col: column };
+      if (picks.op === FILTER_BY_TICKING || !picks.op) {
+        const all = distinctValues(this.sheet, rangeOf(builder.range), lettersToCol(column));
+        if (builder.ticked.length === 0) return fail('Tick at least one value to show.', 'values');
+        // Every value ticked is no filter at all on that column.
+        if (builder.ticked.length < all.length) filter.show = [...builder.ticked];
+        else {
+          delete filter.col;
+        }
+      } else {
+        if (!picks.value?.trim()) return fail('Type the number to compare with.', 'value');
+        filter.op = picks.op as Op;
+        filter.value = picks.value.trim();
+      }
+      this.remember();
+      this.sheet.setAutoFilter(filter);
+      this.done.push('apply:filter');
+      this.settleSelection(rangeOf(builder.range));
+    } else if (builder.kind === 'highlight') {
+      if (!picks.value?.trim()) return fail('Type or choose the value to compare with.', 'value');
+      const rule: Rule = { range: builder.range, op: (picks.op ?? '>') as Op, value: picks.value.trim(), colour: (picks.colour ?? 'red') as RuleColour };
+      this.remember();
+      this.sheet.addRule(rule);
+      this.done.push('apply:highlight');
+    } else if (builder.kind === 'validate') {
+      if (!picks.source?.trim()) return fail('Tap or drag across the cells that hold the list.', 'source');
+      this.remember();
+      this.sheet.addValidation({ range: builder.range, source: picks.source.trim() });
+      this.done.push('apply:validate');
+    } else if (builder.kind === 'chart') {
+      const area = rangeOf(builder.range);
+      if (area.end.row === area.start.row || area.end.col === area.start.col) {
+        return fail('Select the labels and their numbers first: at least two columns and two rows.', 'type');
+      }
+      this.remember();
+      this.sheet.addChart({ type: (picks.type ?? 'column') as ChartType, range: builder.range });
+      this.done.push('apply:chart');
+    } else {
+      if (!picks.rows || !picks.field) return fail('Choose a heading for the rows and one for the values.');
+      const pivot: Pivot = { table: builder.range, rows: picks.rows, values: picks.field, fn: (picks.fn ?? 'sum') as PivotFn, at: this.pivotPlace(rangeOf(builder.range)) };
+      const result = computePivot(pivot, this.sheet);
+      if (!result) return fail('Those headings are not in the table.');
+      this.remember();
+      this.sheet.addPivot(pivot);
+      this.writePivot(pivot);
+      this.done.push('apply:pivot');
+    }
+    this.changed({ builder: null });
+    return true;
+  }
+
+  /** A filter has just hidden the active cell: the selection moves to the first row of the table still showing. */
+  private settleSelection(table: RangeAddr): void {
+    const hidden = this.sheet.hiddenRows();
+    const { selection } = this.state;
+    if (!hidden.has(selection.row)) return;
+    let row = table.start.row;
+    for (let r = table.start.row + 1; r <= table.end.row; r++) {
+      if (!hidden.has(r)) {
+        row = r;
+        break;
+      }
+    }
+    const cell = { col: selection.col, row };
+    this.state = { ...this.state, selection: cell, range: singleCell(cell) };
+  }
+
+  cancelBuilder(): void {
+    if (this.state.builder) this.set({ ...this.state, builder: null });
+  }
+
+  /** Takes the condition off the filter. The buttons stay on the headings, as in Excel. */
+  clearFilter(): void {
+    const current = this.sheet.getExtras().autofilter;
+    if (!current || this.state.editing) return;
+    this.remember();
+    this.sheet.setAutoFilter({ table: current.table });
+    this.done.push('clearFilter');
+    this.changed({});
+  }
+
+  /** Works every pivot table out again from the table as it is now. Pivot tables never update by themselves. */
+  refreshPivots(): void {
+    const { pivots } = this.sheet.getExtras();
+    if (pivots.length === 0 || this.state.editing) return;
+    this.remember();
+    for (const pivot of pivots) this.writePivot(pivot);
+    this.done.push('refresh');
+    this.changed({});
+  }
+
+  /** Where a new pivot table goes: a column clear of the table on its right, or under it if the sheet is too narrow. */
+  private pivotPlace(table: RangeAddr): string {
+    const right = { col: table.end.col + 2, row: table.start.row };
+    if (right.col + 1 < this.sheet.cols) return toA1(right);
+    return toA1({ col: table.start.col, row: Math.min(this.sheet.rows - 1, table.end.row + 2) });
+  }
+
+  /** Writes a pivot's summary into the sheet, over whatever an earlier one left there. */
+  private writePivot(pivot: Pivot): void {
+    const result = computePivot(pivot, this.sheet);
+    if (!result) return;
+    const start = a1(pivot.at);
+    for (let row = start.row; row < this.sheet.rows; row++) {
+      for (let col = start.col; col <= start.col + 1 && col < this.sheet.cols; col++) {
+        this.sheet.setRaw({ col, row }, '');
+        this.sheet.replaceFormat({ col, row }, {});
+      }
+    }
+    const cells = pivotCells(pivot, result);
+    for (const [key, text] of Object.entries(cells)) {
+      const addr = a1(key);
+      if (!this.sheet.inBounds(addr)) continue;
+      this.sheet.setRaw(addr, text);
+      const heading = addr.row === start.row;
+      const total = addr.row === start.row + result.rows.length + 1;
+      if (heading || total) this.sheet.replaceFormat(addr, { bold: true });
+    }
+  }
+
+  /** The table a filter or pivot works on: the one the lesson names, or the block around the cell. */
+  private tableAround(addr: CellAddr): RangeAddr {
+    const pinned = this.spec.table ? rangeOf(this.spec.table) : null;
+    if (pinned && inRange(addr, pinned)) return pinned;
+    const current = this.sheet.getExtras().autofilter;
+    if (current && inRange(addr, rangeOf(current.table))) return rangeOf(current.table);
+    return this.regionAround(addr);
   }
 
   /** A keyboard shortcut, from the key caps on screen or a real keyboard. */
@@ -607,17 +989,17 @@ export class SheetController {
   // ---- inside ------------------------------------------------------------------------
 
   private fresh(version: number, selection: CellAddr): SheetViewState {
-    return { version, selection, range: singleCell(selection), editing: null, clipboard: null, canUndo: false };
+    return { version, selection, range: singleCell(selection), editing: null, clipboard: null, canUndo: false, builder: null };
   }
 
   private type(text: string): void {
     const { selection } = this.state;
-    this.set({ ...this.state, range: singleCell(selection), editing: { text, pointed: null, error: null } });
+    this.set({ ...this.state, builder: null, range: singleCell(selection), editing: { text, pointed: null, error: null } });
   }
 
   /** Keeps the sheet as it is now, so the next change can be undone. */
   private remember(): void {
-    this.history.push({ cells: this.sheet.snapshot(), selection: this.state.selection, range: this.state.range });
+    this.history.push({ cells: this.sheet.snapshot(), extras: cloneExtras(this.sheet.getExtras()), selection: this.state.selection, range: this.state.range });
     if (this.history.length > UNDO_LIMIT) this.history.shift();
   }
 

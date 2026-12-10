@@ -36,7 +36,18 @@ export type MistakeCode =
   | 'not-sorted'
   | 'shortcut-not-used'
   | 'not-undone'
-  | 'wrong-choice';
+  | 'wrong-choice'
+  | 'no-filter'
+  | 'wrong-filter'
+  | 'no-rule'
+  | 'wrong-rule'
+  | 'no-list'
+  | 'wrong-list'
+  | 'no-chart'
+  | 'wrong-chart'
+  | 'no-pivot'
+  | 'wrong-pivot'
+  | 'stale-pivot';
 
 export interface Mistake {
   code: MistakeCode;
@@ -136,7 +147,15 @@ const DOES: Record<string, string> = {
   COUNTA: 'counts the cells that are not empty',
   COUNTIF: 'counts the ones that match',
   SUMIF: 'adds up the ones that match',
+  SUBTOTAL: 'works on the rows a filter leaves showing',
 };
+
+/** SUM over the range where SUBTOTAL was wanted: the rows the filter hides were added in too. */
+function sumNotSubtotal(mine: Node, wanted: Node): Mistake | null {
+  if (mine.type !== 'call' || wanted.type !== 'call' || wanted.name !== 'SUBTOTAL' || mine.name !== 'SUM') return null;
+  if (wanted.args.length !== 2 || mine.args.length !== 1 || printNode(mine.args[0]) !== printNode(wanted.args[1])) return null;
+  return { code: 'wrong-function', message: 'SUM adds every row, hidden ones too. SUBTOTAL adds only the rows the filter leaves showing.' };
+}
 
 /** The right cells handed to the wrong function: AVERAGE where SUM was wanted. */
 function wrongFunction(mine: Node, wanted: Node): Mistake | null {
@@ -161,6 +180,7 @@ export function diagnose(learnerRaw: string, referenceRaw: string, sheet: Sheet)
     wrongRowOrColumn(myRefs, wantedRefs, sheet) ??
     wrongRangeLength(myRefs, wantedRefs) ??
     wrongOperation(mine, wanted) ??
+    sumNotSubtotal(mine, wanted) ??
     wrongFunction(mine, wanted)
   );
 }

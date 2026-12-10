@@ -5,6 +5,8 @@ import type { Expression } from '@/components/Mascot';
 import { a1, parseRange, toA1 } from '@/engine';
 import { buzz } from '@/lib/feedback';
 import type { Side } from '@/progress/saved';
+import { Builder } from '@/spreadsheet/Builder';
+import { ChartView } from '@/spreadsheet/ChartView';
 import { SheetController, type KeyId, type ShortcutId } from '@/spreadsheet/controller';
 import { FormulaBar } from '@/spreadsheet/FormulaBar';
 import { FormulaKeyboard, keyboardHeight } from '@/spreadsheet/FormulaKeyboard';
@@ -508,7 +510,10 @@ export function GridExercise({
   // While typing, Check sits under the keys, so the space under the sheet has to hold both.
   const keysWithCheck = typesValues && doing && top === null && !tray;
   let bottom;
-  if (editing && tray) {
+  if (state.builder) {
+    // A tool's form (filter, highlight, list, chart, pivot table) is open in the keyboard's place.
+    bottom = <Builder controller={controller} builder={state.builder} flash={player.flashKey} locked={locked} keyHeight={metrics.keyHeight} />;
+  } else if (editing && tray) {
     bottom = (
       <TokenTray
         tokens={tray}
@@ -624,6 +629,9 @@ export function GridExercise({
       celebrate={phase === 'correct' ? celebrate : null}
     />
   );
+  // A chart sits under its table, inside the sheet's window, and redraws as cells change.
+  const charts = controller.sheet.getExtras().charts;
+  const chartViews = charts.length > 0 ? <View style={styles.charts}>{charts.map((chart, i) => <ChartView key={`${chart.type}:${chart.range}:${i}`} chart={chart} sheet={controller.sheet} height={metrics.cardHeight >= 76 ? 150 : 124} />)}</View> : null;
   // While the app is demonstrating, a tap anywhere on the sheet is Next too: easier to
   // reach with a thumb than the button on the card.
   const nextAnywhere = player.playing ? (
@@ -639,6 +647,7 @@ export function GridExercise({
         sheet={
           <Workbench bar={barView}>
             {gridView}
+            {chartViews}
             {nextAnywhere}
           </Workbench>
         }
@@ -657,6 +666,7 @@ export function GridExercise({
       {cardView}
       <Workbench bar={barView}>
         {gridView}
+        {chartViews}
         {nextAnywhere}
       </Workbench>
       <View style={{ height: keyboardHeight(metrics.keyHeight, chips.length > 0) + (keysWithCheck ? CHECK_ROW : 0) }}>{bottom}</View>
@@ -671,4 +681,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1, gap: space.sm },
   // Beside the sheet, the keys or the result sit at the bottom of their half, under the card.
   under: { flex: 1, justifyContent: 'flex-end' },
+  charts: { gap: 1 },
 });

@@ -32,9 +32,16 @@ import { joinText } from './unit-06-words-and-dates/lesson-01-join-text';
 import { partOfTheText } from './unit-06-words-and-dates/lesson-02-part-of-the-text';
 import { tidyText } from './unit-06-words-and-dates/lesson-03-tidy-text';
 import { daysAndDates } from './unit-06-words-and-dates/lesson-04-days-and-dates';
+import { filterTheTable } from './unit-07-data-tools/lesson-01-filter-the-table';
+import { highlightWhatMatters } from './unit-07-data-tools/lesson-02-highlight-what-matters';
+import { dropDownLists } from './unit-07-data-tools/lesson-03-drop-down-lists';
+import { pivotTables } from './unit-07-data-tools/lesson-04-pivot-tables';
+import { charts } from './unit-07-data-tools/lesson-05-charts';
+import { unit7Test } from './unit-07-data-tools/checkpoint';
 import { cafeWeek } from './unit-04-put-it-to-work/lesson-01-cafe-week';
 import { markTheClass } from './unit-04-put-it-to-work/lesson-02-mark-the-class';
 import { seasonReport } from './unit-04-put-it-to-work/lesson-03-season-report';
+import { harvestBoard } from './unit-04-put-it-to-work/lesson-04-harvest-board';
 
 /**
  * Every lesson goes Teach, Lesson, Apply. A lesson that does not say which of its tasks
@@ -96,6 +103,12 @@ export const excelCourse: Course = {
     { id: 'xl.case', name: 'UPPER and LOWER' },
     { id: 'xl.dates', name: 'Working with dates' },
     { id: 'xl.today', name: 'TODAY' },
+    { id: 'xl.filter', name: 'Filtering a table' },
+    { id: 'xl.subtotal', name: 'SUBTOTAL' },
+    { id: 'xl.highlight', name: 'Highlight rules' },
+    { id: 'xl.dropdown', name: 'Drop-down lists' },
+    { id: 'xl.pivot', name: 'Pivot tables' },
+    { id: 'xl.chart', name: 'Charts' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -150,11 +163,19 @@ export const excelCourse: Course = {
       checkpoint: unit6Test,
     },
     {
+      id: 'xl.u7',
+      title: 'Data Tools',
+      summary: 'Filter, highlight, list, summarise and chart the farm’s records.',
+      stage: 'branches',
+      lessons: lessons(filterTheTable, highlightWhatMatters, dropDownLists, pivotTables, charts),
+      checkpoint: unit7Test,
+    },
+    {
       id: 'xl.u4',
       title: 'Put It to Work',
-      summary: 'Two projects away from the farm, then the farm’s own season report.',
+      summary: 'Two projects away from the farm, then the farm’s season report and harvest board.',
       stage: 'fruit',
-      lessons: lessons(cafeWeek, markTheClass, seasonReport),
+      lessons: lessons(cafeWeek, markTheClass, seasonReport, harvestBoard),
     },
   ],
 };

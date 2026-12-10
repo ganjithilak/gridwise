@@ -1,6 +1,7 @@
 import { fixedContext, type EngineContext } from './context';
 import { err, FormulaSyntaxError, isError, type Scalar } from './errors';
 import { evaluate } from './evaluator';
+import { cloneExtras, hiddenRows, NO_EXTRAS, type AutoFilter, type Chart, type Pivot, type Rule, type SheetExtras, type Validation } from './extras';
 import { formatScalar, type NumFmt } from './format';
 import { parseBody, type Node } from './parser';
 import { a1, cellsInRange, range as parseRangeStrict, shiftFormula, toA1, type CellAddr, type RangeAddr } from './refs';
@@ -32,6 +33,14 @@ export interface SheetSpec {
    * the block of filled cells around the selected one, as Excel does.
    */
   table?: string;
+  /** Filter buttons already on a table, with or without a condition. */
+  autofilter?: AutoFilter;
+  /** Highlight rules already in place. */
+  rules?: Rule[];
+  /** Drop-down lists already in place. */
+  validations?: Validation[];
+  charts?: Chart[];
+  pivots?: Pivot[];
 }
 
 export type SheetSnapshot = ReadonlyMap<string, CellData>;
@@ -105,6 +114,9 @@ export class Sheet {
   private cache = new Map<string, Scalar>();
   private visiting = new Set<string>();
   private readonly env: EvalEnv;
+  /** The filter, rules, lists, charts and pivot tables on this sheet. */
+  private extras: SheetExtras = cloneExtras(NO_EXTRAS);
+  private hidden: Set<number> | null = null;
 
   constructor(cols: number, rows: number, context: EngineContext = fixedContext) {
     this.cols = cols;
@@ -115,6 +127,7 @@ export class Sheet {
       rows,
       context,
       getCell: (addr) => (this.inBounds(addr) ? this.getValue(addr) : null),
+      isHidden: (row) => this.hiddenRows().has(row),
     };
   }
 
@@ -127,13 +140,81 @@ export class Sheet {
     for (const [key, format] of Object.entries(spec.formats ?? {})) {
       sheet.setFormat(parseRangeStrict(key), format);
     }
+    sheet.setExtras({
+      autofilter: spec.autofilter ?? null,
+      rules: spec.rules ?? [],
+      validations: spec.validations ?? [],
+      charts: spec.charts ?? [],
+      pivots: spec.pivots ?? [],
+    });
     return sheet;
   }
 
   clone(): Sheet {
     const copy = new Sheet(this.cols, this.rows, this.context);
     copy.cells = new Map(this.cells);
+    copy.extras = cloneExtras(this.extras);
     return copy;
+  }
+
+  // ---- the filter, rules, lists, charts and pivot tables -----------------------------------
+
+  getExtras(): SheetExtras {
+    return this.extras;
+  }
+
+  /** Replaces everything that isn't a cell. The sheet keeps its own copy. */
+  setExtras(extras: SheetExtras): void {
+    this.extras = cloneExtras(extras);
+    this.changedExtras();
+  }
+
+  setAutoFilter(filter: AutoFilter | null): void {
+    this.extras.autofilter = filter ? { ...filter } : null;
+    this.changedExtras();
+  }
+
+  addRule(rule: Rule): void {
+    this.extras.rules = [...this.extras.rules, { ...rule }];
+    this.changedExtras();
+  }
+
+  /** Removes every rule on exactly this range. */
+  clearRules(range: string): void {
+    this.extras.rules = this.extras.rules.filter((rule) => rule.range !== range);
+    this.changedExtras();
+  }
+
+  addValidation(validation: Validation): void {
+    this.extras.validations = [...this.extras.validations.filter((v) => v.range !== validation.range), { ...validation }];
+    this.changedExtras();
+  }
+
+  /** Adds a chart. Drawing another from the same cells replaces it, so a change of mind doesn't stack two. */
+  addChart(chart: Chart): void {
+    this.extras.charts = [...this.extras.charts.filter((c) => c.range !== chart.range), { ...chart }];
+    this.changedExtras();
+  }
+
+  removeCharts(): void {
+    this.extras.charts = [];
+    this.changedExtras();
+  }
+
+  addPivot(pivot: Pivot): void {
+    this.extras.pivots = [...this.extras.pivots.filter((p) => p.at !== pivot.at), { ...pivot }];
+    this.changedExtras();
+  }
+
+  /** The rows the filter hides right now. Worked out once per change. */
+  hiddenRows(): Set<number> {
+    if (!this.hidden) this.hidden = hiddenRows(this.extras.autofilter, this);
+    return this.hidden;
+  }
+
+  private changedExtras(): void {
+    this.hidden = null;
+    this.cache.clear();
   }
 
   snapshot(): SheetSnapshot {
@@ -142,6 +223,7 @@ export class Sheet {
 
   restore(snapshot: SheetSnapshot): void {
     this.cells = new Map(snapshot);
+    this.hidden = null;
     this.cache.clear();
   }
 
@@ -172,6 +254,7 @@ export class Sheet {
     if (implied && !format?.numFmt) format = { ...format, numFmt: implied };
     if (raw === '' && !format) this.cells.delete(key);
     else this.cells.set(key, { raw, format });
+    this.hidden = null;
     this.cache.clear();
   }
 
@@ -245,6 +328,7 @@ export class Sheet {
         else this.cells.set(key, { ...cell, raw: shiftFormula(cell.raw, 0, row - line.from) });
       });
     });
+    this.hidden = null;
     this.cache.clear();
   }
 

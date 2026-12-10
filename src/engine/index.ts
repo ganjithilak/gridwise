@@ -5,6 +5,7 @@ import { isFormulaText, parseFormula } from './sheet';
 
 export * from './context';
 export * from './errors';
+export * from './extras';
 export * from './format';
 export * from './functions';
 export * from './parser';

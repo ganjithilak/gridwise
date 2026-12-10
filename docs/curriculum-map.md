@@ -3,7 +3,8 @@
 What each lesson introduces (I), reinforces (R) and requires (Q), how it fits the Golden
 Apples Farm story, and which games reinforce it. Skill ids are those in
 `src/content/excel/course.ts`. Status: every unit is now **rewritten** to the editorial standards
-(Roots in Stage 2, the rest in Stage 8).
+(Roots in Stage 2, the rest in Stage 8); Sharper Formulas, Words and Dates and Data Tools were
+written to them from the start (9 Dec 2026).
 
 ## Narrative arc
 
@@ -13,7 +14,7 @@ The learner has been entrusted with running Golden Apples Farm for a growing sea
 |---|---|---|
 | Roots: foundations | Recording produce, stock and prices; reading and correcting the records | Start here |
 | Trunk: developing the business | Totals, averages, stock left, revenue and profit with formulas | First formulas |
-| Branches: improving operations | Comparing crops, suppliers and customers; categorising; working faster | Make it think; Getting around faster (side) |
+| Branches: improving operations | Comparing crops, suppliers and customers; categorising; working faster; filtering, highlighting, summarising and charting the records | Make it think; Getting around faster (side); Sharper formulas; Words and dates; Data tools |
 | Fruit: applying knowledge | Independent projects, including beyond the farm | Put it to work |
 
 ## Roots — Start here (rewritten)
@@ -90,6 +91,18 @@ Grocer, plus Bay Deli. The games use the same customers and the same produce lis
 | Tidy Text | TRIM; UPPER and LOWER | LEN, XLOOKUP | Names typed on the stall's tablet; codes and emails in the wrong capitals; a lookup broken by a stray space |
 | Days and Dates | date arithmetic; TODAY | arithmetic | Days from planting to picking; cool-room sell-by dates; days until each delivery; days since a field was watered |
 
+## Branches — Data Tools (new, 9 Dec 2026)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Filter the Table | filter (tick values; one > or < condition; Clear filter); SUBTOTAL | SUM, ranges | The stall's sales log by produce and by day; sales over 30 kg; boxes of apples and Ana's bins totalled under a filter; the van's Hill route |
+| Highlight What Matters | colour rules (greater than, less than, equal to; red, amber or green) | comparisons | Prices over $5; the 50 kg picking target; pears for the cool room; carrot stock that stops being red; days left in the cool room |
+| Drop-down Lists | drop-down lists (make one from a range; choose from it; what it refuses) | select range | Grading bins Top, Good or Jam; which driver takes each order; a typed name that matches the list, and one that does not |
+| Pivot Tables | pivot table (rows and values; sum, count or average; Refresh) | SUM, COUNT, AVERAGE | The harvest log: kg per crop and per day; bins and the average bin per picker; Monday's apples re-weighed |
+| Charts | charts (column, bar, line, pie; a chart follows its numbers) | select range | The season's kg per crop; takings through the week; each crop's share of the boxes; a plum typo fixed on the chart; apples against pears week by week |
+
+The tools are checked by the sheet's state, not the taps, so any route to the right filter, rule, list, pivot or chart passes. The unit test (8 questions) mixes all five tools with SUBTOTAL.
+
 Exercises always see 16 Mar 2026 as today. Crop names in the dates sheets are short (Leeks, Garlic) so three dates fit a small phone.
 
 ## Fruit — Put It to Work (reviewed, Stage 8)
@@ -98,7 +111,7 @@ Two projects with no new skills: a cafe's week (unit 1 skills) and marking a cla
 skills). They intentionally leave the farm, to show the skills transfer to work and home; each
 summary now says so ("Away from the farm"). A third project, The Season Report (added 9 Dec
 2026), returns to the farm: total kg, price per kg with ROUND, keep or review with IF and AND,
-COUNTIF over the plans, a report line joined with &, and the season's length in days.
+COUNTIF over the plans, a report line joined with &, and the season's length in days. A fourth, The Harvest Board (9 Dec 2026), is the packing shed's season board: the log filtered to one crop, a SUBTOTAL that follows the filter, a colour rule for the big crops, kg per picker in a pivot table, each crop against its target in a column chart, a drop-down list for where each crop goes, and the last four market weeks as a line chart.
 
 ## Game-to-curriculum map
 

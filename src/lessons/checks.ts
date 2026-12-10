@@ -1,19 +1,33 @@
 import {
   a1,
   cellsInRange,
+  colourOf,
+  computePivot,
   explainError,
   formatScalar,
+  hiddenRows,
+  inRange,
   inputToRaw,
   isError,
+  listItems,
   parseLiteral,
+  passes,
+  pivotCells,
   range as rangeOf,
   rangeToA1,
   sameCell,
   sameRange,
+  sameText,
   shiftFormula,
   toA1,
+  validationAt,
+  type AutoFilter,
   type CellAddr,
+  type ChartType,
+  type Op,
+  type PivotFn,
   type RangeAddr,
+  type RuleColour,
   type Scalar,
   type Sheet,
 } from '@/engine';
@@ -305,7 +319,138 @@ function runOne(check: Check, sheet: Sheet, view: CheckView | undefined): CheckO
     case 'undid':
       if (view?.actions.includes('undo')) return PASS;
       return fail('not-undone', 'Nothing has been undone yet. Make the change first, then take it back with Undo.');
+    case 'filtered':
+      return checkFiltered(sheet, check.filter);
+    case 'highlights':
+      return checkHighlights(sheet, check.range, check.op, check.value, check.colour);
+    case 'listOffers':
+      return checkList(sheet, check.range, check.items);
+    case 'chartOf':
+      return checkChart(sheet, check.range, check.chartType);
+    case 'pivotOf':
+      return checkPivot(sheet, check.rows, check.values, check.fn ?? 'sum');
   }
+}
+
+// ---- the data tools: filter, highlight rules, lists, charts, pivot tables ------------
+
+/** "row 4 (Pears)": a row named by its number and by what its first cell says. */
+function rowName(sheet: Sheet, table: RangeAddr, row: number): string {
+  const label = sheet.getDisplay({ col: table.start.col, row });
+  return label ? `Row ${row + 1} (${label})` : `Row ${row + 1}`;
+}
+
+/** The rows on show must be exactly the ones the wanted filter shows. */
+function checkFiltered(sheet: Sheet, wanted: AutoFilter): CheckOutcome {
+  const table = rangeOf(wanted.table);
+  const should = hiddenRows(wanted, sheet);
+  const have = sheet.hiddenRows();
+  if (should.size === 0 && have.size > 0) {
+    return fail('wrong-filter', `${have.size === 1 ? 'One row is' : `${have.size} rows are`} still hidden. Clear the filter so every row shows again.`);
+  }
+  if (should.size > 0 && have.size === 0) {
+    return fail('no-filter', 'Every row is still showing. Use the Filter button to show only the rows asked for.');
+  }
+  for (let row = table.start.row + 1; row <= table.end.row; row++) {
+    if (should.has(row) === have.has(row)) continue;
+    const name = rowName(sheet, table, row);
+    return fail('wrong-filter', have.has(row) ? `${name} is hidden, but it should show. Check what the filter lets through.` : `${name} is still showing. Check what the filter lets through.`);
+  }
+  return PASS;
+}
+
+const COLOUR_NAME: Record<RuleColour, string> = { red: 'red', amber: 'amber', green: 'green' };
+
+/** The coloured cells must be exactly the ones the wanted rule colours, in the wanted colour. */
+function checkHighlights(sheet: Sheet, rangeText: string, op: Op, value: string, colour?: RuleColour): CheckOutcome {
+  const { rules } = sheet.getExtras();
+  const area = rangeOf(rangeText);
+  if (rules.length === 0) return fail('no-rule', `Nothing is highlighted yet. Select ${rangeToA1(area)}, then use Highlight.`);
+  const show = (addr: CellAddr) => formatScalar(sheet.getValue(addr), sheet.getFormat(addr).numFmt);
+  for (const addr of cellsInRange(area)) {
+    const want = passes(sheet.getValue(addr), op, value);
+    const got = colourOf(rules, sheet, addr);
+    if (want && !got) return fail('wrong-rule', `${toA1(addr)} shows ${show(addr)} and should be coloured. Check the sign and the value in your rule.`);
+    if (!want && got) {
+      const covering = rules.filter((rule) => inRange(addr, rangeOf(rule.range))).length;
+      const fix = covering > 1 ? 'Undo the rule that coloured it, then make a new one.' : 'Check the sign and the value.';
+      return fail('wrong-rule', `${toA1(addr)} is coloured, but ${show(addr)} doesn't fit the rule. ${fix}`);
+    }
+    if (want && colour && got !== colour) return fail('wrong-rule', `${toA1(addr)} is ${COLOUR_NAME[got!]}. This one asks for ${COLOUR_NAME[colour]}.`);
+  }
+  // A heading or a total caught by a rule that was meant for the numbers between them:
+  // the same columns above or below a column of cells, the same rows beside a row of cells.
+  const tall = area.end.row > area.start.row || area.end.col === area.start.col;
+  const wide = area.end.col > area.start.col || area.end.row === area.start.row;
+  for (let row = 0; row < sheet.rows; row++) {
+    for (let col = 0; col < sheet.cols; col++) {
+      const addr = { col, row };
+      if (inRange(addr, area)) continue;
+      const sameCols = col >= area.start.col && col <= area.end.col;
+      const sameRows = row >= area.start.row && row <= area.end.row;
+      if (!((tall && sameCols) || (wide && sameRows))) continue;
+      if (colourOf(rules, sheet, addr)) return fail('wrong-rule', `${toA1(addr)} is coloured too. The rule should cover only ${rangeToA1(area)}.`);
+    }
+  }
+  return PASS;
+}
+
+const sameItems = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((item, i) => sameText(item, b[i]));
+
+/** Every cell of the range has a list, and the list offers exactly the wanted entries. */
+function checkList(sheet: Sheet, rangeText: string, items: readonly string[]): CheckOutcome {
+  const { validations } = sheet.getExtras();
+  const area = rangeOf(rangeText);
+  const cells = cellsInRange(area);
+  if (validations.length === 0) return fail('no-list', `${rangeToA1(area)} has no drop-down list yet. Select those cells, then use Drop-down list.`);
+  for (const addr of cells) {
+    const list = validationAt(validations, addr);
+    if (!list) return fail('no-list', `${toA1(addr)} has no list. The list should cover all of ${rangeToA1(area)}.`);
+    const offers = listItems(list, sheet);
+    if (offers.length === 0) return fail('wrong-list', `The list on ${toA1(addr)} is empty. Point it at the cells that hold the entries.`);
+    if (!sameItems(offers, items)) return fail('wrong-list', `The list on ${toA1(addr)} offers ${offers.join(', ')}. It should offer ${items.join(', ')}.`);
+  }
+  return PASS;
+}
+
+const CHART_NAME: Record<ChartType, string> = { column: 'column', bar: 'bar', line: 'line', pie: 'pie' };
+
+/** A chart drawn from exactly the wanted cells, of the wanted kind. */
+function checkChart(sheet: Sheet, rangeText: string, type?: ChartType): CheckOutcome {
+  const { charts } = sheet.getExtras();
+  const wanted = rangeOf(rangeText);
+  if (charts.length === 0) return fail('no-chart', 'No chart yet. Select the labels and their numbers, then press Chart.');
+  const match = charts.find((chart) => sameRange(rangeOf(chart.range), wanted));
+  if (!match) {
+    const last = charts[charts.length - 1];
+    return fail('wrong-chart', `The chart is drawn from ${last.range}. This one should be drawn from ${rangeToA1(wanted)}.`);
+  }
+  if (type && match.type !== type) return fail('wrong-chart', `That is a ${CHART_NAME[match.type]} chart. This one asks for a ${CHART_NAME[type]} chart.`);
+  return PASS;
+}
+
+const FN_NAME: Record<PivotFn, string> = { sum: 'total', count: 'count', average: 'average' };
+
+/** A pivot table grouped and summarised as wanted, and showing what the table holds right now. */
+function checkPivot(sheet: Sheet, rows: string, values: string, fn: PivotFn): CheckOutcome {
+  const { pivots } = sheet.getExtras();
+  if (pivots.length === 0) return fail('no-pivot', 'No pivot table yet. Tap a cell in the table, then press Pivot.');
+  const match = pivots.find((p) => sameText(p.rows, rows) && sameText(p.values, values) && p.fn === fn);
+  if (!match) {
+    const p = pivots[pivots.length - 1];
+    if (!sameText(p.rows, rows)) return fail('wrong-pivot', `The pivot table has one line per ${p.rows}. This one needs one line per ${rows}.`);
+    if (!sameText(p.values, values)) return fail('wrong-pivot', `It summarises ${p.values}. This one is about ${values}.`);
+    return fail('wrong-pivot', `It works out the ${FN_NAME[p.fn]}. This one needs the ${FN_NAME[fn]}.`);
+  }
+  const result = computePivot(match, sheet);
+  if (!result) return fail('wrong-pivot', 'The pivot table points at headings the table no longer has.');
+  for (const [key, text] of Object.entries(pivotCells(match, result))) {
+    const addr = a1(key);
+    if (!sheet.inBounds(addr)) continue;
+    if (valuesEqual(sheet.getValue(addr), parseLiteral(text).value)) continue;
+    return fail('stale-pivot', 'The pivot table is out of date: the table changed after it was made. Press Refresh.');
+  }
+  return PASS;
 }
 
 /**

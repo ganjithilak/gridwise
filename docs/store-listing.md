@@ -39,6 +39,7 @@ WHAT YOU WILL LEARN
 • Reading and fixing error values such as #DIV/0! and #N/A
 • Tidier figures and sharper tests: ROUND, AND, OR and COUNTA
 • Text and dates: join, split and tidy text, and count the days between dates
+• Data tools: filter a table, colour rules, drop-down lists, pivot tables and charts
 • Real projects that put it all together
 
 BUILT TO BE FAIR TO YOUR TIME
