@@ -1,6 +1,7 @@
 import type { Course } from '@/lessons/types';
 import { REVIEW_ID } from '@/progress/finish';
 import { isPracticeId, lessonIdOf } from '@/progress/mastery';
+import { PAGES, WEB_URL } from '@/support';
 
 /**
  * Gridwise Pro: what is free, what needs Pro, and what Pro costs.
@@ -82,10 +83,10 @@ export const gameNeedsPro = (gameId: string): boolean => proEnabled() && !FREE_G
 export const reviewNeedsPro = (): boolean => proEnabled() && REVIEW_NEEDS_PRO;
 
 /**
- * GUESS: the store listings need a privacy policy and terms of use, linked from the paywall.
- * These pages do not exist yet. Put the real addresses here before sending a build for review.
+ * The privacy policy and terms of use, linked from the paywall. The privacy page exists
+ * (src/support.ts). GUESS: the terms page does not exist yet; it is only needed once Pro is on.
  */
 export const LEGAL = {
-  terms: 'https://gridwise.expo.app/terms',
-  privacy: 'https://gridwise.expo.app/privacy',
+  terms: `${WEB_URL}/terms`,
+  privacy: PAGES.privacy,
 } as const;

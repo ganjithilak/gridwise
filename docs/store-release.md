@@ -22,7 +22,12 @@ Do these in order. The first two cost money and can take a day or two to be appr
 | 7 | **Android upload keystore** | Free | Signing Android builds | EAS creates it on the first Android build. Download a backup once with `npx eas-cli@latest credentials` and keep it somewhere safe, outside the repo. |
 | 8 | **Google Play app record** | Free | Play testing | Create it by hand in Play Console (Create app). Package name: `app.gridwise.mobile`. |
 | 9 | **Google Cloud service account JSON** with access to the Play app | Free | `eas submit` for Android | Follow Expo's guide "Creating a Google Service Account Key for Play Store submissions". Save the file as `secrets/google-play-service-account.json`. The `secrets/` folder is ignored by git; never commit it. |
-| 10 | **Privacy policy URL** | Free | Store listings on both stores | A public web page with the app's privacy policy (the in-app Privacy screen, `app/privacy.tsx`). Needed before an App Store review and for the Play data safety form. |
+| 10 | **Privacy policy URL** | Free | Store listings on both stores | https://gridwise.expo.app/privacy, the in-app Privacy screen (`app/privacy.tsx`) served by the web version. Needed before an App Store review and for the Play data safety form. |
+| 11 | **Support URL** | Free | App Store (required), Google Play (optional website field) | https://gridwise.expo.app/support, the in-app Help and support screen (`app/support.tsx`). |
+| 12 | **Account deletion URL** | Free | Google Play (Data safety, "Delete account URL") | https://gridwise.expo.app/delete-account (`app/delete-account.tsx`). Gives the in-app steps, the web way for people who no longer have the app, and what is deleted and kept. |
+| 13 | **Support email** | Free | Google Play (shown publicly), the Support and Delete your account pages | **Not chosen yet.** Set `SUPPORT_EMAIL` in `src/support.ts`, then redeploy the web version (README, "As a web link"). Until then both pages leave every email line out. |
+
+All three pages are screens of the app, so they go live only when the web version is redeployed (`npx expo export --platform web`, then `npx eas-cli@latest deploy --prod`). Open each link in a private browser window afterwards to check it is public.
 
 Only for paid subscriptions, later: the **Paid Apps agreement, bank and tax details** in App Store Connect, and a **payments profile** in Play Console. Neither is needed for testing.
 
@@ -94,8 +99,9 @@ This makes an `.apk` that anyone can install from a link on an Android phone. Th
 
 Not needed for TestFlight internal testing or Play internal testing, but needed before a store review:
 
-- Screenshots for each required phone size, a short and a long description, and a support URL.
-- The privacy policy URL (step 10), Apple's App Privacy answers ("Data not collected"), and Play's data safety form.
+- Screenshots for each required phone size, a short and a long description, and the support URL (step 11).
+- The privacy policy URL (step 10), Apple's App Privacy answers and Play's data safety form (both written out in `docs/store-listing.md`), and the account deletion URL (step 12).
+- The support email (step 13), set in `src/support.ts` and redeployed.
 - Age rating questionnaires on both stores, and Play's content rating and target audience forms.
 - A final app name.
 

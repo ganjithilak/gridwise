@@ -59,6 +59,23 @@ new migration.
    - Until Apple is set up, the Apple button shows Supabase's "provider not enabled" message.
      App Store rules require Sign in with Apple whenever Google sign-in is offered on iOS.
 
+## Account deletion
+
+Learners delete their own account on the Account screen ("Delete my account", then "Delete it"),
+which calls `delete_my_account()`. That removes the `auth.users` row; the `progress` row goes with
+it (cascade) and past `events` rows stay with `user_id` set to null. Apple requires this in-app
+path for any app with accounts.
+
+Google Play also asks for a public web page: **https://gridwise.expo.app/delete-account**
+(`app/delete-account.tsx`). It gives the in-app steps, the same steps on the web version
+(https://gridwise.expo.app/account, for people who no longer have the app), and an email
+request once `SUPPORT_EMAIL` in `src/support.ts` is set. If an email request comes in, check it
+comes from the account's address, then delete the user in Authentication > Users; the cascade
+does the rest. The page promises it within 7 days and a reply to confirm.
+
+If what deletion removes ever changes, change the migration, this page, `app/privacy.tsx` and the
+Data safety answers in `docs/store-listing.md` together.
+
 ## Querying analytics
 
 Events are write-only through the API. Read them in the SQL editor, for example:

@@ -1,19 +1,14 @@
-import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-
-import { Panel, SectionLabel } from '@/components/Panel';
-import { GameFrame, GameTop } from '@/game/ui/GameParts';
-import { space, type as typography, useTheme } from '@/theme';
+import { InfoPage, type InfoSection } from '@/screens/InfoPage';
 
 /** When this policy last changed. Update it with every change to the text below. */
-export const PRIVACY_UPDATED = '9 December 2026';
+export const PRIVACY_UPDATED = '10 December 2026';
 
 /**
  * The privacy policy, the same words as the page linked from the App Store and Google Play
  * listings (docs/store/privacy-policy.md). Both stores ask for it to be reachable in the app.
  * Keep the two in step.
  */
-const SECTIONS: { heading: string; body: string[] }[] = [
+const SECTIONS: InfoSection[] = [
   {
     heading: 'The short version',
     body: [
@@ -31,7 +26,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     heading: 'If you sign in',
     body: [
       'Signing in is optional. If you sign in with your email, Apple or Google, we keep your email address and a copy of your progress, name and settings with your account, so they survive a new phone or a reinstall and appear on any phone you sign in on. If you use Apple’s “Hide My Email”, we only see the private address Apple gives us.',
-      'You can sign out at any time, and delete your account on the Account screen (Profile → Save your progress). Deleting it removes your email address and the saved copy of your progress straight away.',
+      'You can sign out at any time, and delete your account on the Account screen (Profile → Save your progress), in the app or in the web version at gridwise.expo.app/account. Deleting it removes your email address and the saved copy of your progress straight away. gridwise.expo.app/delete-account explains every way to do it.',
     ],
   },
   {
@@ -68,36 +63,5 @@ const SECTIONS: { heading: string; body: string[] }[] = [
 ];
 
 export default function PrivacyScreen() {
-  const c = useTheme();
-  const router = useRouter();
-  const leave = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
-  return (
-    <GameFrame testID="privacy">
-      <GameTop onClose={leave} closeLabel="Close the privacy policy" />
-      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-        <Text style={[typography.title, { color: c.ink }]} accessibilityRole="header">
-          Privacy
-        </Text>
-        <Text style={[typography.small, { color: c.inkSoft }]}>Last updated {PRIVACY_UPDATED}</Text>
-        {SECTIONS.map((section) => (
-          <View key={section.heading} style={styles.section}>
-            <SectionLabel>{section.heading}</SectionLabel>
-            <Panel style={styles.panel}>
-              {section.body.map((line) => (
-                <Text key={line.slice(0, 24)} style={[typography.body, { color: c.ink }]}>
-                  {line}
-                </Text>
-              ))}
-            </Panel>
-          </View>
-        ))}
-      </ScrollView>
-    </GameFrame>
-  );
+  return <InfoPage testID="privacy" title="Privacy" subtitle={`Last updated ${PRIVACY_UPDATED}`} sections={SECTIONS} closeLabel="Close the privacy policy" />;
 }
-
-const styles = StyleSheet.create({
-  body: { gap: space.md, paddingBottom: space.xl },
-  section: { gap: space.xs },
-  panel: { padding: space.md, gap: space.sm },
-});
