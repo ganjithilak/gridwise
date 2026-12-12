@@ -1862,6 +1862,193 @@
           "note": "maxifs ranges of different sizes"
         }
       ]
+    },
+    {
+      "name": "find",
+      "data": [
+        [
+          "Code",
+          "Produce",
+          "Price",
+          "Kg",
+          "Band",
+          "Rate"
+        ],
+        [
+          "APL",
+          "Apples",
+          4.5,
+          120,
+          0,
+          0
+        ],
+        [
+          "PER",
+          "Pears",
+          3.75,
+          80,
+          50,
+          0.05
+        ],
+        [
+          "PLM",
+          "Plums",
+          6,
+          45,
+          100,
+          0.1
+        ],
+        [
+          "TOM",
+          "Tomatoes",
+          5.25,
+          200,
+          200,
+          0.15
+        ],
+        [
+          "CAR",
+          "Carrots",
+          2.5,
+          150,
+          500,
+          0.2
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "Pears",
+          90,
+          3,
+          null,
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "f": "=MATCH(\"Pears\",B2:B6,0)",
+          "note": "exact match"
+        },
+        {
+          "f": "=MATCH(\"pears\",B2:B6,0)",
+          "note": "exact ignores case"
+        },
+        {
+          "f": "=MATCH(\"Figs\",B2:B6,0)",
+          "note": "exact, not there"
+        },
+        {
+          "f": "=MATCH(\"P*\",B2:B6,0)",
+          "note": "wildcard, first of two"
+        },
+        {
+          "f": "=MATCH(120,E2:E6,1)",
+          "note": "approximate, between steps"
+        },
+        {
+          "f": "=MATCH(120,E2:E6)",
+          "note": "approximate is the default"
+        },
+        {
+          "f": "=MATCH(100,E2:E6,1)",
+          "note": "approximate, exact hit"
+        },
+        {
+          "f": "=MATCH(-1,E2:E6,1)",
+          "note": "approximate, below the first"
+        },
+        {
+          "f": "=MATCH(900,E2:E6,1)",
+          "note": "approximate, above the last"
+        },
+        {
+          "f": "=MATCH(\"Price\",A1:F1,0)",
+          "note": "along a row"
+        },
+        {
+          "f": "=MATCH(\"Apples\",A2:B6,0)",
+          "note": "a block is not a list"
+        },
+        {
+          "f": "=MATCH(A8,B2:B6,0)",
+          "note": "value from a cell"
+        },
+        {
+          "f": "=INDEX(C2:C6,3)",
+          "note": "index down a column"
+        },
+        {
+          "f": "=INDEX(A2:F6,2,3)",
+          "note": "row and column of a block"
+        },
+        {
+          "f": "=INDEX(A1:F1,3)",
+          "note": "one number along a row"
+        },
+        {
+          "f": "=INDEX(C2:C6,6)",
+          "note": "row past the end"
+        },
+        {
+          "f": "=INDEX(A2:F6,1,7)",
+          "note": "column past the end"
+        },
+        {
+          "f": "=INDEX(C2:C6,MATCH(\"Plums\",B2:B6,0))",
+          "note": "index and match"
+        },
+        {
+          "f": "=INDEX(A2:A6,MATCH(\"Tomatoes\",B2:B6,0))",
+          "note": "index and match look left"
+        },
+        {
+          "f": "=INDEX(C2:C6,MATCH(\"Figs\",B2:B6,0))",
+          "note": "index and match, not found"
+        },
+        {
+          "f": "=INDEX(F2:F6,MATCH(B8,E2:E6,1))",
+          "note": "rate band from a cell"
+        },
+        {
+          "f": "=INDEX(A2:F6,MATCH(\"Carrots\",B2:B6,0),MATCH(\"Kg\",A1:F1,0))",
+          "note": "two matches"
+        },
+        {
+          "f": "=IFS(D2>100,\"Big\",D2>50,\"Mid\",TRUE,\"Small\")",
+          "note": "ifs first true"
+        },
+        {
+          "f": "=IFS(D3>100,\"Big\",D3>50,\"Mid\",TRUE,\"Small\")",
+          "note": "ifs second true"
+        },
+        {
+          "f": "=IFS(D4>100,\"Big\",D4>50,\"Mid\",TRUE,\"Small\")",
+          "note": "ifs catch-all"
+        },
+        {
+          "f": "=IFS(D4>100,\"Big\",D4>50,\"Mid\")",
+          "note": "ifs nothing true"
+        },
+        {
+          "f": "=IFS(C8,\"yes\",TRUE,\"no\")",
+          "note": "ifs number as a test"
+        },
+        {
+          "f": "=IFS(B2,\"yes\",TRUE,\"no\")",
+          "note": "ifs text as a test"
+        },
+        {
+          "f": "=IFS(D5>=200,D5*C5,TRUE,0)",
+          "note": "ifs returns a calculation"
+        }
+      ]
     }
   ]
 }
