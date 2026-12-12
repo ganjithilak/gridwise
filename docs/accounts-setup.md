@@ -67,9 +67,33 @@ new migration.
    Apple and Google buttons stay hidden until `EXPO_PUBLIC_AUTH_APPLE=true` /
    `EXPO_PUBLIC_AUTH_GOOGLE=true` is set in `.env` (do that once the provider below works),
    so learners never tap a button that ends on an error page.
-5. **Google** (Authentication > Providers > Google): create a *Web application* OAuth client
-   in Google Cloud, add `https://<project>.supabase.co/auth/v1/callback` as its redirect URI,
-   paste the client ID and secret into Supabase.
+5. **Google** (Authentication > Providers > Google). Done in Google Cloud with the team account
+   gridwise.app.team@gmail.com. Android, iPhone and web all use the same *Web application*
+   client: the app opens Google's page in the in-app browser and Supabase finishes the sign-in,
+   so no Android client and no SHA-1 fingerprint are needed. (Those are only for Google's native
+   one-tap sheet, which would need a custom native module.)
+   1. https://console.cloud.google.com/projectcreate: project name `Gridwise`, no organisation.
+   2. https://console.cloud.google.com/auth/overview, Get started. App name `Gridwise`, support
+      email the team address, Audience **External**, contact email the team address. Leave the
+      logo empty: a logo makes Google ask for brand verification.
+   3. https://console.cloud.google.com/auth/clients, Create client, type **Web application**,
+      name `Gridwise Supabase`. Authorized redirect URI:
+      `https://zrvlpjgilxipifonlerh.supabase.co/auth/v1/callback`. Create, and keep the dialog
+      with the client ID and secret open.
+   4. https://supabase.com/dashboard/project/zrvlpjgilxipifonlerh/auth/providers, Google: turn it
+      on, paste the client ID and the secret, leave "Skip nonce check" off, Save.
+   5. https://console.cloud.google.com/auth/audience, **Publish app**, Confirm. While it says
+      "Testing" only listed test users can sign in. The app only asks for name, email and
+      picture, which Google does not review, so publishing is immediate.
+   6. Test without a build: open
+      `https://zrvlpjgilxipifonlerh.supabase.co/auth/v1/authorize?provider=google&redirect_to=https://gridwise.expo.app/`
+      in Chrome. Google's account chooser means it works; a JSON error names what is missing.
+   7. `EXPO_PUBLIC_AUTH_GOOGLE=true` in `.env` shows the button. On iPhone it stays hidden until
+      `EXPO_PUBLIC_AUTH_APPLE=true` too, because the App Store requires Sign in with Apple
+      alongside Google. Phones only get the button with a new build; the web after a redeploy.
+
+   Google's page says "to continue to zrvlpjgilxipifonlerh.supabase.co". Showing "Gridwise"
+   there needs a Supabase custom domain (paid plan); fine for launch.
 6. **Apple** (Authentication > Providers > Apple): needs the paid Apple Developer account.
    - For the iPhone sheet, add the app's bundle ID to "Client IDs" (and `host.exp.Exponent`
      to test in Expo Go).

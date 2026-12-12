@@ -152,7 +152,12 @@ export async function finishFromLink(url: string): Promise<boolean> {
  * EXPO_PUBLIC_AUTH_GOOGLE=true in .env once its provider works.
  */
 export const appleSignInEnabled = (): boolean => process.env.EXPO_PUBLIC_AUTH_APPLE === 'true';
-export const googleSignInEnabled = (): boolean => process.env.EXPO_PUBLIC_AUTH_GOOGLE === 'true';
+/**
+ * Google is offered on iPhone only alongside Apple: App Store rules require Sign in with Apple
+ * in any iOS app that offers Google sign-in, so Google waits on iOS until Apple is on too.
+ */
+export const googleSignInEnabled = (): boolean =>
+  process.env.EXPO_PUBLIC_AUTH_GOOGLE === 'true' && (Platform.OS !== 'ios' || appleSignInEnabled());
 
 export const signInWithGoogle = (): Promise<AuthResult> => webSignIn('google');
 
