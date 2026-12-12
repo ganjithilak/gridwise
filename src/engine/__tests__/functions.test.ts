@@ -35,7 +35,7 @@ describe('the function library', () => {
       [
         'AND', 'AVERAGE', 'CONCAT', 'COUNT', 'COUNTA', 'COUNTIF', 'IF', 'IFERROR', 'LEFT', 'LEN', 'LOWER', 'MAX',
         'MIN', 'NOT', 'OR', 'RIGHT', 'ROUND', 'SUBTOTAL', 'SUM', 'SUMIF', 'TODAY', 'TRIM', 'UPPER', 'VLOOKUP', 'XLOOKUP',
-        'AVERAGEIF', 'AVERAGEIFS', 'COUNTIFS', 'MAXIFS', 'MINIFS', 'SUMIFS',
+        'AVERAGEIF', 'AVERAGEIFS', 'COUNTIFS', 'MAXIFS', 'MINIFS', 'SUMIFS', 'IFS', 'INDEX', 'MATCH',
       ].sort(),
     );
   });
@@ -225,5 +225,76 @@ describe('COUNTIFS, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS and MINIFS', () => {
     expect(arityProblem('SUMIFS', 4)).toBe('SUMIFS needs each range followed by its rule: SUMIFS(sum_range, criteria_range1, criteria1, ...)');
     expect(arityProblem('SUMIFS', 5)).toBeNull();
     expect(checkFormula('=COUNTIFS(A2:A8,"Apples",B2:B8)')).toMatchObject({ ok: false });
+  });
+});
+
+/**
+ * MATCH, INDEX and IFS. Like the -IFS functions, these cases wait in the "find" sheet of
+ * parity-seed.json for a run through desktop Excel, and were checked in LibreOffice Calc
+ * meanwhile. Calc answers a block given to MATCH with its own error code; Excel's is #N/A.
+ */
+describe('MATCH, INDEX and IFS', () => {
+  const list: SheetSpec = {
+    cols: 7,
+    rows: 8,
+    grid: [
+      ['Code', 'Produce', 'Price', 'Kg', 'Band', 'Rate'],
+      ['APL', 'Apples', 4.5, 120, 0, 0],
+      ['PER', 'Pears', 3.75, 80, 50, 0.05],
+      ['PLM', 'Plums', 6, 45, 100, 0.1],
+      ['TOM', 'Tomatoes', 5.25, 200, 200, 0.15],
+      ['CAR', 'Carrots', 2.5, 150, 500, 0.2],
+      [],
+      ['Pears', 90, 3],
+    ],
+  };
+  const cases: [string, number | string][] = [
+    ['=MATCH("Pears",B2:B6,0)', 2],
+    ['=MATCH("pears",B2:B6,0)', 2],
+    ['=MATCH("Figs",B2:B6,0)', '#N/A'],
+    ['=MATCH("P*",B2:B6,0)', 2],
+    ['=MATCH(120,E2:E6,1)', 3],
+    ['=MATCH(120,E2:E6)', 3],
+    ['=MATCH(100,E2:E6,1)', 3],
+    ['=MATCH(-1,E2:E6,1)', '#N/A'],
+    ['=MATCH(900,E2:E6,1)', 5],
+    ['=MATCH("Price",A1:F1,0)', 3],
+    ['=MATCH("Apples",A2:B6,0)', '#N/A'],
+    ['=MATCH(A8,B2:B6,0)', 2],
+    ['=INDEX(C2:C6,3)', 6],
+    ['=INDEX(A2:F6,2,3)', 3.75],
+    ['=INDEX(A1:F1,3)', 'Price'],
+    ['=INDEX(C2:C6,6)', '#REF!'],
+    ['=INDEX(A2:F6,1,7)', '#REF!'],
+    ['=INDEX(C2:C6,MATCH("Plums",B2:B6,0))', 6],
+    ['=INDEX(A2:A6,MATCH("Tomatoes",B2:B6,0))', 'TOM'],
+    ['=INDEX(C2:C6,MATCH("Figs",B2:B6,0))', '#N/A'],
+    ['=INDEX(F2:F6,MATCH(B8,E2:E6,1))', 0.05],
+    ['=INDEX(A2:F6,MATCH("Carrots",B2:B6,0),MATCH("Kg",A1:F1,0))', 150],
+    ['=IFS(D2>100,"Big",D2>50,"Mid",TRUE,"Small")', 'Big'],
+    ['=IFS(D3>100,"Big",D3>50,"Mid",TRUE,"Small")', 'Mid'],
+    ['=IFS(D4>100,"Big",D4>50,"Mid",TRUE,"Small")', 'Small'],
+    ['=IFS(D4>100,"Big",D4>50,"Mid")', '#N/A'],
+    ['=IFS(C8,"yes",TRUE,"no")', 'yes'],
+    ['=IFS(B2,"yes",TRUE,"no")', '#VALUE!'],
+    ['=IFS(D5>=200,D5*C5,TRUE,0)', 1050],
+  ];
+
+  it.each(cases)('%s gives %p', (formula, expected) => {
+    const sheet = Sheet.fromSpec(list);
+    sheet.setRaw(a1('G1'), formula);
+    const value = sheet.getValue(a1('G1'));
+    const actual = isError(value) ? value.code : value;
+    if (typeof expected === 'number') expect(actual as number).toBeCloseTo(expected, 9);
+    else expect(actual).toBe(expected);
+  });
+
+  it('matches the cases waiting in the parity seed', () => {
+    const seed = require('../../../test/fixtures/parity-seed.json') as { sheets: { name: string; cases: { f: string }[] }[] };
+    expect(seed.sheets.find((s) => s.name === 'find')?.cases.map((c) => c.f)).toEqual(cases.map(([f]) => f));
+  });
+
+  it('wants each IFS test followed by its value', () => {
+    expect(arityProblem('IFS', 3)).toBe('IFS needs each test followed by its value: IFS(test1, value_if_true1, [test2, value_if_true2], ...)');
   });
 });

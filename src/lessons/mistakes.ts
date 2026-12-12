@@ -155,6 +155,8 @@ const DOES: Record<string, string> = {
   AVERAGEIFS: 'averages the rows that match every rule',
   MAXIFS: 'finds the biggest that matches',
   MINIFS: 'finds the smallest that matches',
+  MATCH: 'gives a position, not a value',
+  INDEX: 'fetches what sits at a position',
 };
 
 /** The -IFS functions that put the cells to work on first, before the ranges and rules. */

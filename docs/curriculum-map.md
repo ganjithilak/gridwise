@@ -124,6 +124,20 @@ The engine's COUNTIFS, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS and MINIFS are chec
 `src/engine/__tests__/functions.test.ts`; their cases also sit in the `ifs` sheet of
 `test/fixtures/parity-seed.json`, waiting for the next run of the parity script in desktop Excel.
 
+## Branches — Find Anything (new, 12 Dec 2026, Pro)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Where Is It? | MATCH (exact, with 0; down a column or along a row); INDEX (a place in a list, or a row and column of a block) | lookups | The stall's price list (Find in column D, answer in E); the picking queue; the customer list |
+| INDEX and MATCH | INDEX with MATCH inside (one skill) | MATCH, INDEX, IFERROR | Prices and stock by name; who is on orchard row 3 (looking left, which VLOOKUP cannot); figs shown as Not sold; kg by picker and day with two MATCHes |
+| In Which Band? | near-match lookups in band tables: VLOOKUP with TRUE, XLOOKUP with -1, MATCH with 1 | VLOOKUP, XLOOKUP, INDEX and MATCH | The wholesale discount by kg; delivery charges by km; bin grades by quality score; the pickers' bonus by bins |
+| Many Choices | IFS, ending with TRUE as a catch-all; strictest test first | IF, comparisons | The pickers' bonus (100 from 20 bins, 50 from 15); freight by boxes; stars for bin scores; late fees on invoices; pay per kg in three tiers |
+
+IFS answers are numbers in this lesson: a text answer for each of three outcomes would need
+more than the five ready-made pieces a task may show. The unit test uses the seed shed, a
+trailer's hire rates and the morning's milking. Engine cases for MATCH, INDEX and IFS are in
+`functions.test.ts` and the `find` sheet of `parity-seed.json`.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2

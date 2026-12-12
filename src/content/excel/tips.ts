@@ -86,6 +86,11 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.between': ['Between is two rules on the same column: ">=" and "<=".', '>= includes the number itself. > leaves it out.'],
   'xl.rulecell': ['& joins a sign to a cell: ">"&F1 is ">" and the number in F1.', 'Change the cell and the answer follows.'],
   'xl.maxifs': ['MAXIFS finds the biggest number where every rule matches.', 'MINIFS finds the smallest. With no match, both show 0.'],
+  'xl.match': ['MATCH gives a position in a list: 1 for the first cell.', 'End MATCH with 0 for an exact match.'],
+  'xl.index': ['INDEX fetches what sits at a position in a list.', 'Over a block, INDEX takes a row and then a column.'],
+  'xl.indexmatch': ['MATCH finds the place. INDEX fetches from that place.', 'INDEX and MATCH can fetch from any column, left or right.'],
+  'xl.bands': ['A band table lists where each band starts, smallest first.', 'VLOOKUP with TRUE, or XLOOKUP with -1, finds the band.'],
+  'xl.ifs': ['IFS stops at the first true test, so the strictest goes first.', 'End IFS with TRUE and a value to catch the rest.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 
