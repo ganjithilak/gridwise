@@ -36,6 +36,7 @@ describe('the function library', () => {
         'AND', 'AVERAGE', 'CONCAT', 'COUNT', 'COUNTA', 'COUNTIF', 'IF', 'IFERROR', 'LEFT', 'LEN', 'LOWER', 'MAX',
         'MIN', 'NOT', 'OR', 'RIGHT', 'ROUND', 'SUBTOTAL', 'SUM', 'SUMIF', 'TODAY', 'TRIM', 'UPPER', 'VLOOKUP', 'XLOOKUP',
         'AVERAGEIF', 'AVERAGEIFS', 'COUNTIFS', 'MAXIFS', 'MINIFS', 'SUMIFS', 'IFS', 'INDEX', 'MATCH',
+        'DATE', 'DAY', 'EDATE', 'EOMONTH', 'MONTH', 'NETWORKDAYS', 'PROPER', 'ROUNDDOWN', 'ROUNDUP', 'WEEKDAY', 'YEAR',
       ].sort(),
     );
   });
@@ -296,5 +297,92 @@ describe('MATCH, INDEX and IFS', () => {
 
   it('wants each IFS test followed by its value', () => {
     expect(arityProblem('IFS', 3)).toBe('IFS needs each test followed by its value: IFS(test1, value_if_true1, [test2, value_if_true2], ...)');
+  });
+});
+
+/**
+ * Dates, rounding up and down, and PROPER. These cases wait in the "dates" sheet of
+ * parity-seed.json for a run through desktop Excel, and were checked in LibreOffice Calc
+ * meanwhile. Calc reads DATE(26,3,1) as 2026; Excel adds 1900 to any year below 1900.
+ */
+describe('DATE, YEAR, MONTH, DAY, EDATE, EOMONTH, WEEKDAY, NETWORKDAYS, ROUNDUP, ROUNDDOWN and PROPER', () => {
+  const days: SheetSpec = {
+    cols: 7,
+    rows: 6,
+    grid: [
+      ['Date', 'Num', 'Text', 'Holiday'],
+      [46097, 2.341, 'golden apples farm', 46101],
+      [46053, -2.341, "o'neil's 2nd STALL", 46115],
+      [45351, 1.1, 'ana-lee'],
+      [46112, 0.5, 'mIXED cAse'],
+      [46102, 1234.5],
+    ],
+  };
+  const cases: [string, number | string][] = [
+    ['=DATE(2026,3,16)', 46097],
+    ['=DATE(2026,13,1)', 46388],
+    ['=DATE(2026,3,0)', 46081],
+    ['=DATE(2026,2,30)', 46083],
+    ['=DATE(26,3,1)', 9557],
+    ['=DATE(2026,-1,1)', 45962],
+    ['=YEAR(A2)', 2026],
+    ['=MONTH(A2)', 3],
+    ['=DAY(A2)', 16],
+    ['=MONTH(A3)', 1],
+    ['=DAY(A4)', 29],
+    ['=YEAR(B2)', 1900],
+    ['=EDATE(A2,1)', 46128],
+    ['=EDATE(A3,1)', 46081],
+    ['=EDATE(A4,12)', 45716],
+    ['=EDATE(A2,-3)', 46007],
+    ['=EDATE(A2,1.9)', 46128],
+    ['=EOMONTH(A2,0)', 46112],
+    ['=EOMONTH(A2,1)', 46142],
+    ['=EOMONTH(A3,-1)', 46022],
+    ['=EOMONTH(A4,0)', 45351],
+    ['=WEEKDAY(A2)', 2],
+    ['=WEEKDAY(A2,2)', 1],
+    ['=WEEKDAY(A2,3)', 0],
+    ['=WEEKDAY(A6)', 7],
+    ['=WEEKDAY(A6,2)', 6],
+    ['=WEEKDAY(A2,9)', '#NUM!'],
+    ['=NETWORKDAYS(A2,A5)', 12],
+    ['=NETWORKDAYS(A2,A5,D2:D3)', 11],
+    ['=NETWORKDAYS(A5,A2)', -12],
+    ['=NETWORKDAYS(A2,A2)', 1],
+    ['=NETWORKDAYS(A6,A6)', 0],
+    ['=ROUNDUP(B2,1)', 2.4],
+    ['=ROUNDUP(B3,1)', -2.4],
+    ['=ROUNDDOWN(B2,2)', 2.34],
+    ['=ROUNDDOWN(B3,1)', -2.3],
+    ['=ROUNDUP(B4,1)', 1.1],
+    ['=ROUNDUP(B6,-2)', 1300],
+    ['=ROUNDDOWN(B6,-1)', 1230],
+    ['=ROUNDUP(B5,0)', 1],
+    ['=ROUNDUP(2.3*100,0)', 230],
+    ['=PROPER(C2)', 'Golden Apples Farm'],
+    ['=PROPER(C3)', "O'Neil'S 2Nd Stall"],
+    ['=PROPER(C4)', 'Ana-Lee'],
+    ['=PROPER(C5)', 'Mixed Case'],
+  ];
+
+  it.each(cases)('%s gives %p', (formula, expected) => {
+    const sheet = Sheet.fromSpec(days);
+    sheet.setRaw(a1('G1'), formula);
+    const value = sheet.getValue(a1('G1'));
+    const actual = isError(value) ? value.code : value;
+    if (typeof expected === 'number') expect(actual as number).toBeCloseTo(expected, 9);
+    else expect(actual).toBe(expected);
+  });
+
+  it('matches the cases waiting in the parity seed', () => {
+    const seed = require('../../../test/fixtures/parity-seed.json') as { sheets: { name: string; cases: { f: string }[] }[] };
+    expect(seed.sheets.find((s) => s.name === 'dates')?.cases.map((c) => c.f)).toEqual(cases.map(([f]) => f));
+  });
+
+  it('shows what DATE makes as a date, like TODAY', () => {
+    const sheet = Sheet.fromSpec({ cols: 1, rows: 1 });
+    sheet.setRaw(a1('A1'), '=DATE(2026,3,16)');
+    expect(sheet.getDisplay(a1('A1'))).toBe('16 Mar 2026');
   });
 });
