@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
@@ -21,6 +21,8 @@ interface Props {
   children?: ReactNode;
   /** The Refined theme's scarecrow and birds (same events and perches). */
   refined?: boolean;
+  /** Another world's figure in the scarecrow's place: same box, same perches, its own hat. */
+  figure?: { Body: ComponentType; Hat: ComponentType };
 }
 
 const BIRDS = 6;
@@ -41,7 +43,7 @@ type Pt = { x: number; y: number };
  * Each event is an async script over plain Animated values on the native driver, so adding
  * one is a matter of writing another script. TEMPORARY ARTWORK.
  */
-export function ScarecrowScene({ width, ground, at, active, children, refined = false }: Props) {
+export function ScarecrowScene({ width, ground, at, active, children, refined = false, figure }: Props) {
   const S = Math.min(ground * 0.22, 140); // the scarecrow's height
   const k = S / VB_H;
   const left = at.x - (VB_W / 2) * k;
@@ -78,7 +80,7 @@ export function ScarecrowScene({ width, ground, at, active, children, refined = 
           {refined ? (
             <>
               <PaintDefs />
-              <RefinedScarecrowBody />
+              {figure ? <figure.Body /> : <RefinedScarecrowBody />}
             </>
           ) : (
             <ScarecrowBody />
@@ -103,7 +105,7 @@ export function ScarecrowScene({ width, ground, at, active, children, refined = 
         >
           <Svg width={hatW} height={hatH} viewBox="0 0 46 26">
             {refined ? (
-              <RefinedHat />
+              figure ? <figure.Hat /> : <RefinedHat />
             ) : (
               <G>
               <Ellipse cx={23} cy={20} rx={22} ry={4.6} fill="#E3AE36" stroke={W.ink} strokeWidth={1.2} />

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toldIn, useWorldId } from '@/worlds';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { toA1 } from '@/engine';
@@ -98,9 +99,10 @@ function FindTheErrorScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('errors');
+  const world = useWorldId();
   const play = useGo<ErrorPuzzle>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
-  const begin = () => play.start((seed) => errorRound(g.taught, g.newest, seed));
+  const begin = () => play.start((seed) => toldIn(world, errorRound(g.taught, g.newest, seed)));
   if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="errors" />;
   if (!play.go) {
     const open = ERROR_SKILLS.some((s) => g.taught.has(s));

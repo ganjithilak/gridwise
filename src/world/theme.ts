@@ -8,6 +8,8 @@ import { RefinedFarmForeground } from './refined/Foreground';
 import { applyScene } from './refined/paint';
 import { RefinedCloudShape, RefinedSkyBackdrop } from './refined/Sky';
 import { CloudShape, SkyBackdrop } from './Scenery';
+import { BuildBackdrop, BuildFigureBody, BuildFigureHat, BuildForeground } from './scenes/build';
+import type { WorldId } from '@/worlds/ids';
 
 /**
  * A world theme: the art that differs between looks. Everything else (the camera, the roots,
@@ -27,7 +29,22 @@ export interface WorldArt {
   CloudShape: ComponentType<{ w: number }>;
   FarmBackdrop: ComponentType<{ width: number; ground: number }>;
   FarmForeground: ComponentType<{ width: number; ground: number; lip: number }>;
+  /** Who stands behind the fence, where the farm has its scarecrow. Left out, it is the scarecrow. */
+  Figure?: { Body: ComponentType; Hat: ComponentType };
+  /** Changes whenever the drawings do, for keying what has to be redrawn. */
+  key: string;
 }
+
+/** The parts of the painting that belong to a world, not to a theme. The farm's are the theme's own. */
+export interface Scene {
+  Backdrop: WorldArt['FarmBackdrop'];
+  Foreground: WorldArt['FarmForeground'];
+  Figure: NonNullable<WorldArt['Figure']>;
+}
+
+export const SCENES: Record<Exclude<WorldId, 'farm'>, Scene> = {
+  build: { Backdrop: BuildBackdrop, Foreground: BuildForeground, Figure: { Body: BuildFigureBody, Hat: BuildFigureHat } },
+};
 
 /** Every painted theme draws with the Refined art and its own paint box. */
 const painted = (id: PaintedLookId): WorldArt => ({
@@ -39,6 +56,7 @@ const painted = (id: PaintedLookId): WorldArt => ({
   CloudShape: RefinedCloudShape,
   FarmBackdrop: RefinedFarmBackdrop,
   FarmForeground: RefinedFarmForeground,
+  key: id,
 });
 
 export const WORLD_ART: Record<WorldThemeId, WorldArt> = {
@@ -52,8 +70,18 @@ export const WORLD_ART: Record<WorldThemeId, WorldArt> = {
     CloudShape,
     FarmBackdrop,
     FarmForeground,
+    key: 'classic',
   },
 };
+
+/** The art for a theme in a world: the theme's sky and light, the world's own place. */
+export function artFor(theme: WorldThemeId, world: WorldId): WorldArt {
+  if (world === 'farm') return WORLD_ART[theme];
+  // Classic Farm is a drawing of the farm alone, so another world is always painted.
+  const base = WORLD_ART[theme === 'classic' ? 'refined' : theme];
+  const scene = SCENES[world];
+  return { ...base, FarmBackdrop: scene.Backdrop, FarmForeground: scene.Foreground, Figure: scene.Figure, key: `${base.id}-${world}` };
+}
 
 /** Fills the painted themes' paint box for a theme. Classic Farm has its own colours and leaves it alone. */
 export function paintFor(id: WorldThemeId) {
@@ -65,7 +93,9 @@ export function paintFor(id: WorldThemeId) {
  * the drawings (keyed by the theme where they are placed) come out in the theme's colours.
  */
 export function useWorldArt(): WorldArt {
-  const id = usePrefs((s) => s.theme);
-  paintFor(id);
-  return WORLD_ART[id];
+  const theme = usePrefs((s) => s.theme);
+  const world = usePrefs((s) => s.world);
+  const art = artFor(theme, world);
+  paintFor(art.id);
+  return art;
 }

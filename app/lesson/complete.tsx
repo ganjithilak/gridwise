@@ -7,7 +7,8 @@ import { Confetti } from '@/components/Confetti';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { Rewards } from '@/components/Rewards';
-import { defaultCourse, skillName } from '@/content';
+import { skillName } from '@/content';
+import { useCourse } from '@/worlds';
 import { LIMITS } from '@/lessons/types';
 import { useLastResult } from '@/progress/lastResult';
 import { lessonIdOf, practiceIdFor } from '@/progress/mastery';
@@ -29,6 +30,7 @@ const MASTERY = ['Just started', 'Learning', 'Getting there', 'Nearly there', 'M
  * those skills, before the next lesson opens.
  */
 export default function LessonCompleteScreen() {
+  const course = useCourse();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -43,7 +45,7 @@ export default function LessonCompleteScreen() {
   const flawless = summary.scored > 0 && summary.firstTry === summary.scored;
   const needsPractice = kind === 'lesson' && result.toPractise.length > 0;
   const data = dataOf(store);
-  const path = buildPath(defaultCourse, data);
+  const path = buildPath(course, data);
   const next = nextUp(path);
   const open = (id: string) => router.replace({ pathname: '/lesson/[lessonId]', params: { lessonId: id } });
   // A look at what the next lesson holds: the pull towards one more. After a practice round

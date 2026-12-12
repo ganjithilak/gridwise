@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { SectionLabel } from '@/components/Panel';
-import { defaultCourse } from '@/content';
+import { useCourse } from '@/worlds';
 import { parseRange } from '@/engine';
 import { availablePairs, buildBoards, CATEGORIES, categoryCounts, firstSkillOf, MIN_PAIRS, rightOrder, type CategoryId, type Face, type Pair } from '@/game/matchPairs';
 import { lessonTeaching } from '@/game/taught';
@@ -107,6 +107,7 @@ function Tile({ face, state, onPress, testID, tall }: { face: Face; state: 'idle
  * first tile chosen. Two boards a go.
  */
 function MatchPairsScreen() {
+  const course = useCourse();
   const c = useTheme();
   const { width, height } = useWindowDimensions();
   const leave = useLeaveGame();
@@ -165,7 +166,7 @@ function MatchPairsScreen() {
           {[{ id: 'mixed' as const, title: 'Mixed', about: '' }, ...CATEGORIES].map((x) => {
             const open = x.id === 'mixed' ? total >= MIN_PAIRS : playable(x.id);
             const on = category === x.id;
-            const opener = x.id === 'mixed' ? null : lessonTeaching(defaultCourse, firstSkillOf(x.id));
+            const opener = x.id === 'mixed' ? null : lessonTeaching(course, firstSkillOf(x.id));
             return (
               <Pressable
                 key={x.id}

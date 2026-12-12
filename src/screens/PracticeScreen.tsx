@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { Mascot } from '@/components/Mascot';
-import { defaultCourse, skillName } from '@/content';
+import { skillName } from '@/content';
+import { useCourse } from '@/worlds';
 import { gameStatuses } from '@/game/catalogue';
 import { GRID_LEVELS } from '@/game/gridMaster';
 import { dayKey } from '@/lib/clock';
@@ -21,6 +22,7 @@ import { useLessonNav } from '@/world/transition/nav';
 
 /** Practice: only what was missed, and what is due to be looked at again. Never padding. */
 export default function PracticeScreen() {
+  const course = useCourse();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -34,14 +36,14 @@ export default function PracticeScreen() {
   if (!hydrated) return <View style={[styles.screen, { backgroundColor: c.bg }]} />;
 
   const due = dueSkills(data.skills, today);
-  const session = reviewSession(defaultCourse, data, today);
+  const session = reviewSession(course, data, today);
   const inProgress = data.runs[REVIEW_ID] !== undefined;
   const start = () => openLesson(REVIEW_ID);
 
   // The core games. Grid Master lives in the locked Advanced Arcade below (its code and
   // route are kept; see docs/development-plan.md, Stage 6).
   const arcadeDone = GRID_LEVELS.filter((level) => data.game.levels[level.id] !== undefined).length;
-  const games = gameStatuses(defaultCourse, data);
+  const games = gameStatuses(course, data);
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg, paddingTop: insets.top + space.md }]}>

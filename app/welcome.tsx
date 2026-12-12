@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +11,8 @@ import type { Level } from '@/progress/saved';
 import { useProgress } from '@/progress/store';
 import { space, type as typography, useTheme } from '@/theme';
 import { ScreenSky } from '@/world/ui/ScreenSky';
+import { WORLD_IDS } from '@/worlds';
+import { WorldPicker } from '@/worlds/ui/WorldPicker';
 
 const intro = defaultCourse.units.find((unit) => unit.intro);
 const firstReal = defaultCourse.units.find((unit) => !unit.intro && !unit.optional);
@@ -29,8 +32,9 @@ const ANSWERS: { level: Level; title: string; detail: string; opens: string | un
 
 /**
  * The first screens. First what the app is and how its lessons work, with a tour of it
- * that can be taken or skipped. Then the one question the app asks before it starts;
- * each answer goes straight into a lesson, with no sign-up and no settings.
+ * that can be taken or skipped. Then where to learn: the farm, or a world closer to the
+ * learner's own work. Then the one question the app asks before it starts; each answer goes
+ * straight into a lesson, with no sign-up and no settings.
  */
 export default function WelcomeScreen() {
   const c = useTheme();
@@ -39,6 +43,8 @@ export default function WelcomeScreen() {
   const setLevel = useProgress((s) => s.setLevel);
   const tourSeen = useProgress((s) => s.profile.tourSeen);
   const setTourSeen = useProgress((s) => s.setTourSeen);
+  // The world is chosen once here; it can be changed at any time on Profile.
+  const [worldChosen, setWorldChosen] = useState(WORLD_IDS.length < 2);
 
   const choose = (answer: (typeof ANSWERS)[number]) => {
     setLevel(answer.level);
@@ -90,6 +96,29 @@ export default function WelcomeScreen() {
     );
   }
 
+  if (!worldChosen) {
+    return (
+      <View style={[styles.screen, { backgroundColor: c.bg }]}>
+        <ScreenSky />
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.column, styles.fromTop, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg }]}
+          showsVerticalScrollIndicator={false}
+          testID="choose-world"
+        >
+          <View style={styles.hero}>
+            <Text style={[typography.title, styles.centre, { color: c.ink }]}>Choose your world</Text>
+            <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>
+              Every lesson teaches the same skills. The world decides what the sheets are about. You can change it later.
+            </Text>
+          </View>
+          <WorldPicker />
+          <Button testID="world-continue" label="Continue" onPress={() => setWorldChosen(true)} />
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
       <ScreenSky />
@@ -123,6 +152,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: 'center' },
   scroll: { flex: 1, width: '100%' },
   column: { flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: space.lg, gap: space.lg },
+  fromTop: { justifyContent: 'flex-start' },
   hero: { alignItems: 'center', gap: space.sm },
   centre: { textAlign: 'center' },
   steps: { padding: space.md, gap: space.sm },

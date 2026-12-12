@@ -7,6 +7,7 @@ import { track } from '@/analytics';
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
 import { defaultCourse } from '@/content';
+import { currentCourse } from '@/worlds';
 import { dayKey, now } from '@/lib/clock';
 import { LessonPlayer } from '@/lessons/player/LessonPlayer';
 import type { Summary } from '@/lessons/session';
@@ -41,7 +42,7 @@ export default function LessonScreen() {
 function Opened({ id, onGone }: { id: string; onGone: () => void }) {
   const c = useTheme();
   // Read once as it opens: after that the player is what writes progress.
-  const [found] = useState<Resolved | null>(() => resolvePlayable(defaultCourse, id, dataOf(useProgress.getState()), dayKey()));
+  const [found] = useState<Resolved | null>(() => resolvePlayable(currentCourse(), id, dataOf(useProgress.getState()), dayKey()));
   const computer = useProgress((s) => s.profile.computer);
 
   if (!found) {
@@ -114,7 +115,7 @@ function Play({ found, computer }: { found: Resolved; computer: Computer }) {
   const onFinish = useCallback(
     (summary: Summary) => {
       const today = dayKey();
-      const result = finish(defaultCourse, { id: playable.id, summary, now: now(), today });
+      const result = finish(currentCourse(), { id: playable.id, summary, now: now(), today });
       track('lesson_complete', {
         lesson_id: playable.id,
         kind: found.kind,

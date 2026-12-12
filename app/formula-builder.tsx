@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toldIn, useWorldId } from '@/worlds';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BUILDER_SKILLS, buildRound, diagnose, diagnoseChoice, type BuildChallenge } from '@/game/formulaBuilder';
@@ -120,9 +121,10 @@ function FormulaBuilderScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('builder');
+  const world = useWorldId();
   const play = useGo<BuildChallenge>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
-  const begin = () => play.start((seed) => buildRound(g.taught, g.newest, g.tier, seed));
+  const begin = () => play.start((seed) => toldIn(world, buildRound(g.taught, g.newest, g.tier, seed)));
   if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="builder" />;
   if (!play.go) {
     const open = BUILDER_SKILLS.some((s) => g.taught.has(s));
