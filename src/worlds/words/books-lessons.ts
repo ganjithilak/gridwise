@@ -492,4 +492,73 @@ export const BOOKS_LESSONS: NonNullable<Vocabulary['lessons']> = {
       'weighed': 'held',
     },
   },
+  'xl.u9.l1': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+    },
+    lines: {
+      'Where to look: the produce...':
+        'Where to look: the products...',
+    },
+  },
+  'xl.u9.l2': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+    },
+    lines: {
+      '...in the produce...':
+        '...in the products...',
+      'INDEX the prices, with MATCH finding D2 in the produce.':
+        'INDEX the prices, with MATCH finding D2 in the products.',
+      'INDEX the prices, with MATCH finding D3 in the produce.':
+        'INDEX the prices, with MATCH finding D3 in the products.',
+    },
+  },
+  'xl.u9.l3': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'jam': 'seconds',
+    },
+    lines: {
+      'And a 250 kg order, past the last band? Use D4.':
+        'And a 250-unit order, past the last band? Use D4.',
+      'From kg':
+        'From qty',
+      'What discount does a 75 kg order get? Use D2.':
+        'What discount does a 75-unit order get? Use D2.',
+      'Your turn. What discount does a 60 kg order get? Use D3.':
+        'Your turn. What discount does a 60-unit order get? Use D3.',
+    },
+  },
+  'xl.u9.l4': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+    },
+    lines: {
+      '56 kg is at least 50, so Ana is paid 2 a kg: 112.':
+        '56 units is at least 50, so Ana is paid 2 a unit: 112.',
+      'Pay: 2 a kg from 50 kg, 1.5 a kg from 30 kg, else 1 a kg. Ana in C2.':
+        'Pay: 2 a unit from 50 units, 1.5 from 30 units, else 1 a unit. Ana in C2.',
+    },
+  },
+  'xl.u9.test': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+    },
+    lines: {
+      'Beans are 3rd on the list, and the 3rd shelf is A1.':
+        'Blue is 3rd on the list, and the 3rd shelf is A1.',
+      'E2 should show the packets of carrot, but shows its shelf. Correct it.':
+        'E2 should show the pots of black, but shows its shelf. Correct it.',
+      'Fetching from the packets gives the carrot’s 40.':
+        'Fetching from the pots gives the 40 pots of black.',
+      'Which shelf are the beans on? Look it up in E2.':
+        'Which shelf is the blue ink on? Look it up in E2.',
+    },
+  },
 };
