@@ -1,0 +1,54 @@
+# Puts the web version (gridwise.expo.app) online again whenever main changes, so the
+# Privacy, Support and Delete your account pages that the stores link to are never stale.
+#
+# Needs one repository secret, EXPO_TOKEN: an access token from an Expo account that can
+# deploy the gridwise project (expo.dev > Account settings > Access tokens). Without it
+# this workflow skips the deploy and says so, and nothing fails.
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Skip when EXPO_TOKEN is not set
+        if: env.EXPO_TOKEN == ''
+        run: echo "::notice::EXPO_TOKEN is not set, so the web version was not redeployed. See README, 'Letting someone else try it'."
+      - uses: actions/checkout@v4
+        if: env.EXPO_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.EXPO_TOKEN != ''
+        run: npm ci
+      - name: Build the web version
+        if: env.EXPO_TOKEN != ''
+        run: npx expo export --platform web
+      - name: Put it online
+        if: env.EXPO_TOKEN != ''
+        run: npx eas-cli@latest deploy --prod --non-interactive
+      - name: Check the store pages are public
+        if: env.EXPO_TOKEN != ''
+        run: |
+          sleep 20
+          for page in privacy support delete-account; do
+            code=$(curl -s -o page.html -w '%{http_code}' "https://gridwise.expo.app/$page")
+            if [ "$code" != "200" ] || grep -q 'Unmatched Route' page.html; then
+              echo "::error::https://gridwise.expo.app/$page is not live (HTTP $code)"
+              exit 1
+            fi
+            echo "$page: live"
+          done

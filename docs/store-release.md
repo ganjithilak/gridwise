@@ -105,6 +105,26 @@ Not needed for TestFlight internal testing or Play internal testing, but needed 
 - Age rating questionnaires on both stores, and Play's content rating and target audience forms.
 - A final app name.
 
+## 8. Making a store build you will release
+
+1. **Freeze features once the Google Play closed test starts.** From then until launch, main only
+   takes fixes, so the 14 days test the app that actually ships. New worlds, lessons and
+   features wait on their own branches and merge after launch.
+2. **Build only from a green main.** The Checks workflow (type check, lint, tests) must have
+   passed on the commit you build. Pull first: `git pull origin main`.
+3. **Tag the commit you build**, so every store build can be traced to its code:
+
+   ```bash
+   git tag -a android-1.0.0-3 -m "Play internal testing, versionCode 3"
+   git push origin android-1.0.0-3
+   ```
+
+   Use `android-<version>-<versionCode>` or `ios-<version>-<buildNumber>`; EAS prints the build
+   number when the build finishes. Build 1.0.0 (3) was made from `460d69c`.
+4. **Test it on a real phone** (internal testing track or the preview `.apk`) before sending it
+   to testers or reviewers: one lesson, one game, sign in, close and reopen, and the Android
+   back button.
+
 ## What is already set in `app.json` for the stores
 
 - Bundle id and package name `app.gridwise.mobile`. **These cannot change once the store records exist**, so change them before step 4 or 8 if you want a different one.

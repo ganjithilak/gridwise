@@ -108,7 +108,7 @@ If the engine disagrees with Excel, the test run fails. A function the installed
 
 On an iPhone, opening the link in Safari and choosing Share, then Add to Home Screen, makes it open full screen like an app, under the app's own icon.
 
-The link keeps showing the version that was last put online. After changing the app, build the web version and put it online again:
+The **Deploy web** GitHub workflow puts it online again on every change to main and then checks that /privacy, /support and /delete-account are public. It needs the repository secret `EXPO_TOKEN` (an access token from expo.dev, Account settings, Access tokens, for an account that can deploy the project); without it the workflow only leaves a note. To do it by hand, build the web version and put it online again:
 
 ```bash
 npx expo export --platform web
@@ -141,6 +141,10 @@ To look at the built web version on this computer first:
 ```bash
 npx expo serve
 ```
+
+## Automatic checks
+
+Every pull request and every push to main runs the **Checks** workflow (`.github/workflows/checks.yml`): type check, lint and all tests. Don't merge or build while it is red. The **Keep Supabase awake** workflow asks the database for one row every 3 days, because Supabase pauses a free project after 7 days without activity.
 
 ## Sounds and icon
 

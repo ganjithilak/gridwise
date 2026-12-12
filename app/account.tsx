@@ -13,6 +13,8 @@ import {
   sendEmailCode,
   signInWithApple,
   signInWithGoogle,
+  appleSignInEnabled,
+  googleSignInEnabled,
   signOut,
   useAccount,
   verifyEmailCode,
@@ -86,7 +88,7 @@ function SignIn() {
         </Text>
       </View>
 
-      {appleSheet ? (
+      {!appleSignInEnabled() ? null : appleSheet ? (
         <AppleAuthentication.AppleAuthenticationButton
           buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
           buttonStyle={c === light ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
@@ -97,9 +99,11 @@ function SignIn() {
       ) : (
         <Button testID="sign-in-apple" kind="secondary" label="Continue with Apple" disabled={busy} onPress={() => void run(signInWithApple, done)} />
       )}
-      <Button testID="sign-in-google" kind="secondary" label="Continue with Google" disabled={busy} onPress={() => void run(signInWithGoogle, done)} />
+      {googleSignInEnabled() ? (
+        <Button testID="sign-in-google" kind="secondary" label="Continue with Google" disabled={busy} onPress={() => void run(signInWithGoogle, done)} />
+      ) : null}
 
-      <SectionLabel>Or with your email</SectionLabel>
+      <SectionLabel>{appleSignInEnabled() || googleSignInEnabled() ? 'Or with your email' : 'With your email'}</SectionLabel>
       <Panel style={styles.card}>
         <TextInput
           testID="email"
