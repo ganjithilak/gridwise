@@ -55,6 +55,82 @@ export const BOOKS_LESSONS: NonNullable<Vocabulary['lessons']> = {
         'Income is units times the price in B3. Write B4, then fill across.',
     },
   },
+  'xl.u10.l1': {
+    words: {
+      'peas': 'lamps',
+      'beans': 'safes',
+      'corn': 'tills',
+      'tractor': 'van',
+      'mower': 'copier',
+      'pump': 'printer',
+      'shed': 'store',
+    },
+    lines: {
+      'North gets planted on the same day next year. Make that date in C2.':
+        'North orders on the same day next year. Make that date in C2.',
+      'River gets planted on the same day next year. Make that date in C3.':
+        'River orders on the same day next year. Make that date in C3.',
+    },
+  },
+  'xl.u10.l2': {
+    words: {
+      'tractor': 'van',
+      'mower': 'copier',
+      'pump': 'printer',
+      'shed': 'store',
+    },
+  },
+  'xl.u10.l3': {
+    words: {
+      'tractor': 'van',
+      'mower': 'copier',
+      'pump': 'printer',
+      'shed': 'store',
+    },
+  },
+  'xl.u10.l4': {
+    words: {
+      'tractor': 'van',
+      'mower': 'copier',
+      'pump': 'printer',
+      'shed': 'store',
+      'eggs': 'pens',
+      'posts': 'flyers',
+      'fence': 'run',
+    },
+    lines: {
+      'The kilos over 10, rounded up to 0 places.':
+        'The units over 10, rounded up to 0 places.',
+      'The kilos over 10, rounded up.':
+        'The units over 10, rounded up.',
+      'The kilos, over 10 a crate, to 0 places.':
+        'The units, over 10 a carton, to 0 places.',
+    },
+  },
+  'xl.u10.test': {
+    words: {
+      'peas': 'lamps',
+      'beans': 'safes',
+      'corn': 'tills',
+      'tractor': 'van',
+      'mower': 'copier',
+      'pump': 'printer',
+      'shed': 'store',
+      'litres': 'files',
+      'bags': 'boxes',
+      'bag': 'box',
+    },
+    lines: {
+      'Bags hold 20 litres. How many bags for the herb bed? Use C2.':
+        'Boxes hold 20 files. How many boxes for the audit shelf? Use C2.',
+      'Bed':
+        'Shelf',
+      'Herbs':
+        'Audit',
+      'Roses':
+        'Tax',
+    },
+  },
   'xl.u2.l1': {
     words: {
       'house': 'till',
