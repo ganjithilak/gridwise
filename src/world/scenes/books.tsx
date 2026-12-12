@@ -154,7 +154,7 @@ export const BooksBackdrop = memo(function BooksBackdrop({ width, ground }: { wi
       n++;
     }
     return { level, courses, joints, slabs, terrace, xAt, bottom };
-  }, [width, ground, field, horizon]);
+  }, [width, ground, field, horizon, k]);
 
   const street = art.courses[0];
   const bankW = Math.min(width * 0.3, 150);
