@@ -6,7 +6,9 @@ import { applyScript } from '@/lessons/script';
 import { isGrid, isPick, isScored, LIMITS, type Exercise, type Lesson, type ScriptStep, type SheetExercise } from '@/lessons/types';
 import { SheetController } from '@/spreadsheet/controller';
 
-import { courses } from '../index';
+import { courseFor, VOCABULARY } from '@/worlds/course';
+import { WORLD_IDS } from '@/worlds/ids';
+
 import { KNOWN_IDS, RETIRED_IDS } from '../ids';
 
 /**
@@ -14,6 +16,10 @@ import { KNOWN_IDS, RETIRED_IDS } from '../ids';
  * wrong answer through. These rules fail the test run before a learner ever sees it.
  */
 
+const TOLD = WORLD_IDS.filter((world) => world === 'farm' || VOCABULARY[world]);
+
+describe.each(TOLD)('in the %s world', (world) => {
+const courses = [courseFor(world)];
 const units = courses.flatMap((course) => course.units);
 const lessons: Lesson[] = units.flatMap((unit) => unit.lessons);
 const checkpoints = units.flatMap((unit) => (unit.checkpoint ? [{ unit, checkpoint: unit.checkpoint }] : []));
@@ -361,4 +367,5 @@ describe('wording', () => {
     const found = lines.filter(({ text }) => pattern.test(text.replace(/#[A-Z/0-9]+[!?]/g, '')));
     expect(found.map(({ where, text }) => `${where}: ${text}`)).toEqual([]);
   });
+});
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toldIn, useWorldId } from '@/worlds';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { withCell } from '@/game/farmSheets';
@@ -86,9 +87,10 @@ function PredictTheResultScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('predict');
+  const world = useWorldId();
   const play = useGo<PredictQuestion>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
-  const begin = () => play.start((seed) => predictRound(g.taught, g.newest, seed));
+  const begin = () => play.start((seed) => toldIn(world, predictRound(g.taught, g.newest, seed)));
   if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
   if (!play.go) {
     const open = PREDICT_SKILLS.some((s) => g.taught.has(s));

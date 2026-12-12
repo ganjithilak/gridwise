@@ -9,6 +9,8 @@ import { W } from '../palette';
 import { usePrefs, type WorldThemeId } from '../prefs';
 import { R_BASE, type SceneColours } from '../refined/paint';
 
+import { WORLDS } from '@/worlds/catalogue';
+
 import { GOLD } from './Gold';
 
 /** What a card needs to paint its little view of the farm. */
@@ -65,16 +67,20 @@ export function ThemePicker() {
   const c = useTheme();
   const theme = usePrefs((s) => s.theme);
   const setTheme = usePrefs((s) => s.setTheme);
+  // Classic Farm is a drawing of the farm alone, so it is only offered there.
+  const world = usePrefs((s) => s.world);
+  const onFarm = world === 'farm';
+  const place = WORLDS[world].place.toLowerCase();
   return (
     <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="World theme" testID="setting-theme">
-      {CARDS.map((card) => {
+      {CARDS.filter((card) => onFarm || card.id !== 'classic').map((card) => {
         const on = card.id === theme;
         return (
           <Pressable
             key={card.id}
             testID={`theme-${card.id}`}
             accessibilityRole="radio"
-            accessibilityLabel={`${card.name}. ${card.about}`}
+            accessibilityLabel={card.name}
             accessibilityState={{ checked: on }}
             aria-checked={on}
             onPress={() => setTheme(card.id)}
@@ -97,7 +103,7 @@ export function ThemePicker() {
                 ) : null}
               </View>
               <Text style={styles.about} numberOfLines={3}>
-                {card.about}
+                {onFarm ? card.about : card.about.replace(/\bfarm\b/g, place).replace(/\bfields\b/g, 'ground')}
               </Text>
             </View>
           </Pressable>

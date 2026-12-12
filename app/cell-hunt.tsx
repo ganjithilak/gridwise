@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { toldIn, useWorldId } from '@/worlds';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { parseRange, rangeToA1, sameRange, type RangeAddr } from '@/engine';
@@ -143,10 +144,11 @@ function CellHuntScreen() {
   const c = useTheme();
   const leave = useLeaveGame();
   const g = useGame('hunt');
+  const world = useWorldId();
   const play = useGo<HuntTask>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
 
-  const begin = () => play.start((seed) => huntRound(g.taught, g.tier, seed));
+  const begin = () => play.start((seed) => toldIn(world, huntRound(g.taught, g.tier, seed)));
 
   if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
 

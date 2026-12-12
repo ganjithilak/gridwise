@@ -11,6 +11,8 @@ import { CELL_BLUE, CELL_COLOURS, Mascot } from '@/components/Mascot';
 import { useAccount } from '@/cloud/auth';
 import { startOver, useSyncStatus } from '@/cloud/sync';
 import { defaultCourse } from '@/content';
+import { useCourse } from '@/worlds';
+import { WorldPicker } from '@/worlds/ui/WorldPicker';
 import { GRID_LEVELS } from '@/game/gridMaster';
 import { GAMES } from '@/game/catalogue';
 import { clockTime } from '@/game/records';
@@ -37,6 +39,7 @@ const ARCADE_BADGES = new Set(['grid:stars']);
 
 /** Profile: how it is going, the two settings there are, and a way to start over. */
 export default function ProfileScreen() {
+  const course = useCourse();
   const { motion, setMotion } = usePrefs();
   const c = useTheme();
   const insets = useSafeAreaInsets();
@@ -63,7 +66,7 @@ export default function ProfileScreen() {
 
   const lessonsDone = Object.keys(data.finished).length;
   const level = levelFor(data.xp);
-  const finished = defaultCourse.units
+  const finished = course.units
     .flatMap((unit) => unit.lessons)
     .flatMap((lesson) => (data.finished[lesson.id] ? [{ lesson, record: data.finished[lesson.id] }] : []));
   const stats = [
@@ -136,7 +139,7 @@ export default function ProfileScreen() {
                   ? syncState === 'offline'
                     ? 'Offline. Saved on this phone for now.'
                     : 'Saved to your account, on every phone you sign in on.'
-                  : 'Sign in so a new phone, or a reinstall, never loses your farm.'}
+                  : 'Sign in so a new phone, or a reinstall, never loses your progress.'}
               </Text>
             </View>
           </Panel>
@@ -273,8 +276,16 @@ export default function ProfileScreen() {
 
         <Panel style={styles.setting}>
           <View style={styles.words}>
+            <Text style={[typography.bodyStrong, { color: c.ink }]}>World</Text>
+            <Text style={[typography.small, { color: c.inkSoft }]}>Where your lessons are set. The place and every sheet change; your progress and your tree stay.</Text>
+          </View>
+          <WorldPicker />
+        </Panel>
+
+        <Panel style={styles.setting}>
+          <View style={styles.words}>
             <Text style={[typography.bodyStrong, { color: c.ink }]}>Theme</Text>
-            <Text style={[typography.small, { color: c.inkSoft }]}>The farm, its sky and every screen of the app change together.</Text>
+            <Text style={[typography.small, { color: c.inkSoft }]}>The light and the season. The world, its sky and every screen of the app change together.</Text>
           </View>
           <ThemePicker />
         </Panel>

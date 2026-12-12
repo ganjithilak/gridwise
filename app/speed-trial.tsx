@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { defaultCourse } from '@/content';
+import { useCourse } from '@/worlds';
 import { GameKeyboard } from '@/game/GameKeyboard';
 import { freshSeed } from '@/game/random';
 import { clockTime } from '@/game/records';
@@ -70,6 +70,7 @@ function Caps({ keys }: { keys: string[] }) {
  * are for accuracy only. Levels open with the lessons that teach their keys.
  */
 function SpeedTrialScreen() {
+  const course = useCourse();
   const c = useTheme();
   const leave = useLeaveGame();
   const { height } = useWindowDimensions();
@@ -311,7 +312,7 @@ function SpeedTrialScreen() {
           const fresh = level.adds.map((id) => answerLabel(shortcutById(id), computer)).join(',  ');
           const opener = levelSkills(i)
             .filter((s) => !g.taught.has(s))
-            .map((s) => lessonTeaching(defaultCourse, s))
+            .map((s) => lessonTeaching(course, s))
             .filter(Boolean)
             .join(' and ');
           return (
