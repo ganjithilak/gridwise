@@ -44,8 +44,24 @@ new migration.
 4. **Email sign-in.** With Supabase's built-in sender the email holds only a sign-in link,
    which opens the app at `/auth/callback` and signs in (open it on the same device). The
    built-in sender only delivers to the Supabase organization's own members and a few emails an
-   hour, so before launch set up **custom SMTP** (Authentication > Emails > SMTP Settings; Resend,
-   Postmark or similar). Custom SMTP also unlocks the templates: add
+   hour, so before launch set up **custom SMTP** (Authentication > Emails > SMTP Settings).
+   Until then a real learner who signs in by email never gets the link.
+
+   The free route with no domain to buy is the team Gmail:
+   1. Sign in to gridwise.app.team@gmail.com, turn on 2-Step Verification, then open
+      myaccount.google.com/apppasswords and create an app password named "Supabase".
+      Google shows 16 letters once: copy them.
+   2. In Supabase, Authentication > Emails > SMTP Settings, turn on custom SMTP and fill in:
+      sender email `gridwise.app.team@gmail.com`, sender name `Gridwise`, host `smtp.gmail.com`,
+      port `587`, username `gridwise.app.team@gmail.com`, password the 16 letters. Save.
+   3. Authentication > Rate Limits: raise "emails per hour" from the custom-SMTP default (30)
+      to about 100. Gmail itself allows roughly 500 emails a day, plenty for the closed test
+      and launch.
+   4. Sign in on the web version with an address that is not in the Supabase organization
+      and check the email arrives.
+
+   Move to Resend or Postmark with a domain of Gridwise's own once sign-ups pass a few hundred
+   a day, or if Gmail starts landing in spam. Custom SMTP also unlocks the templates: add
    `Your Gridwise code is {{ .Token }}` to "Magic link or OTP" and "Confirm sign up" so people
    can type the code instead, which is handier when the email is read on another device.
 5. **Google** (Authentication > Providers > Google): create a *Web application* OAuth client
