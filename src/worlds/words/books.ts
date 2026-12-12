@@ -72,6 +72,7 @@ export const BOOKS_WORDS: Vocabulary = {
 
     // Who does the work, and with what.
     picked: 'stocked',
+    pick: 'stock',
     picker: 'clerk',
     pickers: 'clerks',
     picking: 'stocking',

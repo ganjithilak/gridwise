@@ -56,6 +56,7 @@ export const BUILD_WORDS: Vocabulary = {
 
     // Who does the work, and with what.
     picked: 'packed',
+    pick: 'pack',
     picker: 'packer',
     pickers: 'packers',
     picking: 'packing',

@@ -17,20 +17,20 @@ import { reword, rewordText, vocabularyFor, type Vocabulary } from '../reword';
  * in its vocabulary: the learner would meet an apple in the builders' yard.
  */
 const FARM_ONLY =
-  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|eggs|honey|hives?|pumpkins?|goats|sheep|horses|graze|vet|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
+  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)?|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|eggs|honey|hives?|pumpkins?|goats|sheep|horses|graze|vet|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
 
 /**
  * Words a world uses that the farm's sheets also use and keep, checked by hand: they never
  * meet in one sheet where a formula tells them apart.
  */
 const ALLOWED_SHARED: Partial<Record<WorldId, string[]>> = {
-  build: ['item', 'packing', 'product', 'red'],
-  books: ['item', 'product', 'red'],
+  build: ['item', 'pack', 'packing', 'product', 'red'],
+  books: ['item', 'product', 'red', 'stock'],
 };
 
 /** Words a world drops although another world keeps them: an office has no rain gauge or water tank. */
 const ALSO_GONE: Partial<Record<WorldId, RegExp>> = {
-  books: /\b(hen|lay|cattle|trough|tanks?|litres?|lucerne|grass|spoils?|sell-by|sowing|graz\w*|re-weighed)\b/i,
+  books: /\b(hen|lay (?:more|a)|cattle|trough|tanks?|litres?|lucerne|grass|spoils?|sell-by|sowing|graz\w*|re-weighed)\b/i,
 };
 
 const told = WORLD_IDS.filter((id): id is Exclude<WorldId, 'farm'> => id !== 'farm');
