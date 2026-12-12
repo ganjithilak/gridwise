@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, BackHandler, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -71,6 +71,19 @@ export function World() {
   const focused = useIsFocused();
   const [lastEvent, setLastEvent] = useState<string | null>(null);
   const [eventTurn, setEventTurn] = useState(0);
+
+  // Android's back button: a lesson card closes first, then any other place returns to the
+  // farm. Only on the farm itself does it leave the app, as on any Android home screen.
+  useEffect(() => {
+    if (!focused) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (pick) setPick(null);
+      else if (col !== 0 || row !== 0) go(0, 0);
+      else return false;
+      return true;
+    });
+    return () => sub.remove();
+  }, [focused, pick, col, row, go]);
 
   const path = buildPath(defaultCourse, data);
   const next = nextUp(path);
