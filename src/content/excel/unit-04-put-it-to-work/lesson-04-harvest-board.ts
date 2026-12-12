@@ -29,6 +29,8 @@ const pearsOnly: SheetSpec = {
 const season = table(['Crop', 'Kg', 'Target'], [['Apples', 260, 200], ['Pears', 140, 180], ['Plums', 90, 80], ['Carrots', 210, 200]]);
 /** What is left of each crop, and what will become of it. */
 const leftovers = table(['Crop', 'Status', 'Options'], [['Apples', null, 'Sold'], ['Pears', null, 'Stored'], ['Plums', null, 'Jam'], ['Carrots']]);
+/** Each crop's season against its target, with a column for the verdict. */
+const verdicts = table(['Crop', 'Kg', 'Target', 'Result'], [['Apples', 260, 200], ['Pears', 140, 180], ['Plums', 90, 80], ['Carrots', 210, 200]]);
 /** The last four market weeks. */
 const weeks = table(['Week', 'Takings'], [['Wk 1', 980], ['Wk 2', 1140], ['Wk 3', 870], ['Wk 4', 1260]]);
 
@@ -184,6 +186,36 @@ export const harvestBoard: Lesson = {
         { tool: 'chart', say: 'Chart.' },
         { choose: { field: 'type', value: 'line' }, say: 'Line.' },
         { apply: true, say: 'Apply.' },
+      ],
+    },
+    task({
+      id: 'xl.u4.l4.e8',
+      skill: 'xl.if',
+      apply: true,
+      sheet: verdicts,
+      prompt: 'The board says whether each crop met its target. Label the pears in D3.',
+      cell: 'D3',
+      formula: '=IF(B3>=C3,"Met","Short")',
+      uses: 'IF',
+      hints: ['IF: is the Kg at least the Target? Then "Met" or "Short".', 'IF , B3 >= C3 , comma , "Met" , comma , "Short"'],
+      explain: 'Pears reached 140 kg against a 180 kg target: Short, the one crop that fell behind.',
+      tips: ['A one-word verdict reads better on a board than two numbers.', 'The board mixes formulas and data tools freely.'],
+    }),
+    {
+      id: 'xl.u4.l4.e9',
+      type: 'grid-task',
+      skill: 'xl.sort',
+      apply: true,
+      sheet: weeks,
+      tools: ['sortAsc', 'sortDesc'],
+      prompt: 'Rank the market weeks on the board, best takings first.',
+      checks: [{ type: 'rangeSorted', range: 'B2:B5', descending: true }],
+      hints: ['Sort by Takings, biggest first.', 'Select any takings figure, then tap Z→A.', 'Week 4, with 1,260, should be on top.'],
+      explain: 'Week 4 was the best and week 3 the quietest. The board is finished.',
+      tips: ['Ranking is just a sort, biggest first.', 'Each week keeps its own takings when the rows move.'],
+      solution: [
+        { tap: 'B2', say: 'Select a takings figure.' },
+        { tool: 'sortDesc', say: 'Z→A puts the best week first.' },
       ],
     },
   ],

@@ -373,12 +373,18 @@ export const KNOWN_IDS: readonly string[] = [
   'xl.u4.l1.e4',
   'xl.u4.l1.e5',
   'xl.u4.l1.e6',
+  'xl.u4.l1.e7',
+  'xl.u4.l1.e8',
+  'xl.u4.l1.e9',
   'xl.u4.l2.e1',
   'xl.u4.l2.e2',
   'xl.u4.l2.e3',
   'xl.u4.l2.e4',
   'xl.u4.l2.e5',
   'xl.u4.l2.e6',
+  'xl.u4.l2.e7',
+  'xl.u4.l2.e8',
+  'xl.u4.l2.e9',
   // Added 22 Nov 2026: "Welcome to Golden Apples Farm", the first lesson in "Start here".
   'xl.spreadsheet.purpose',
   'xl.u0.l0',
@@ -542,6 +548,9 @@ export const KNOWN_IDS: readonly string[] = [
   'xl.u4.l3.e4',
   'xl.u4.l3.e5',
   'xl.u4.l3.e6',
+  'xl.u4.l3.e7',
+  'xl.u4.l3.e8',
+  'xl.u4.l3.e9',
   // data tools (9 Dec 2026)
   'xl.filter',
   'xl.subtotal',
@@ -639,6 +648,8 @@ export const KNOWN_IDS: readonly string[] = [
   'xl.u4.l4.e5',
   'xl.u4.l4.e6',
   'xl.u4.l4.e7',
+  'xl.u4.l4.e8',
+  'xl.u4.l4.e9',
 ];
 
 export const RETIRED_IDS: readonly string[] = [];
