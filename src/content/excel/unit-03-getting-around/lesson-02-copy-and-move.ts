@@ -19,6 +19,17 @@ const seats = table(['Table', 'Produce'], [['Front', 'Apples'], ['Middle', null]
 /** Practice: pickers' pay, with the formula in D2 only. */
 const pay = table(['Picker', 'Rate', 'Hours', 'Pay'], [['Ana', 25, 8], ['Ben', 30, 6]], { cells: { D2: '=B2*C2' } });
 
+/** Three products now, still with the takings formula in D2 only. */
+const order3 = table(['Produce', 'Price', 'Kg', 'Takings'], [['Carrots', 3, 10], ['Apples', 4, 8], ['Pears', 5, 6]], { cells: { D2: '=B2*C2' } });
+/** Today's jobs. Packing has Cy, but the stall has nobody. */
+const jobs2 = table(['Job', 'Who'], [['Milking', 'Ana'], ['Feeding', 'Ben'], ['Stall', null], ['Packing', 'Cy']]);
+/** This week's job list, and space beside it to start next week's. */
+const twoWeeks = table(['Job', 'Hours', '', 'Job', 'Hours'], [['Water', 2], ['Weed', 3], ['Pack', 1]]);
+/** Practice: seedlings planted in each bed. Tuesday matches Monday. */
+const beds = table(['Bed', 'Mon', 'Tue'], [['Bed 1', 5, null], ['Bed 2', 4, null]]);
+/** Practice: the farm shop's shelf, with room below. */
+const shelf = table(['Item', 'Jars'], [['Jam', 12], ['Honey', 8]], { rows: 5 });
+
 export const copyAndMove: Lesson = {
   id: 'xl.u3.l2',
   title: 'Copy and Move',
@@ -168,6 +179,75 @@ export const copyAndMove: Lesson = {
         { tool: 'paste', say: 'Tap Paste.' },
       ],
     },
+    {
+      id: 'xl.u3.l2.e7',
+      type: 'grid-task',
+      skill: COPY,
+      apply: true,
+      sheet: order3,
+      tools: ['copy', 'paste'],
+      prompt: 'Copy the takings formula in D2 to both D3 and D4.',
+      checks: [
+        { type: 'outcome', cell: 'D3', reference: '=B3*C3' },
+        { type: 'outcome', cell: 'D4', reference: '=B4*C4' },
+      ],
+      hints: ['Copy once, then paste twice.', 'Select D2, tap Copy. Select D3, Paste. Select D4, Paste.', 'D3 should be =B3*C3 and D4 =B4*C4.'],
+      explain: 'One copy, two pastes. Each paste adjusted to its own row: 32 and 30.',
+      tips: ['What you copied stays ready until you copy something else.', 'Each pasted formula fits the row it lands in.'],
+      solution: [
+        { tap: 'D2', say: 'Select D2, the formula to copy.' },
+        { tool: 'copy', say: 'Tap Copy.' },
+        { tap: 'D3', say: 'Select D3.' },
+        { tool: 'paste', say: 'Paste.' },
+        { tap: 'D4', say: 'Now D4.' },
+        { tool: 'paste', say: 'Paste again.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.e8',
+      type: 'grid-task',
+      skill: CUT,
+      apply: true,
+      sheet: jobs2,
+      tools: ['cut', 'paste'],
+      prompt: 'Nobody is on the stall. Move Cy there from packing.',
+      checks: [
+        { type: 'cellValue', cell: 'B4', equals: 'Cy' },
+        { type: 'cellValue', cell: 'B5', equals: null },
+      ],
+      hints: ['Cy is moving, not doubling up: Cut, not Copy.', 'Select B5, tap Cut, select B4, tap Paste.', 'B4 should say Cy, and B5 should be empty.'],
+      explain: 'Cy moved to the stall, and packing is now free for someone else.',
+      tips: ['Moving a person or item: Cut. Repeating it: Copy.', 'Read the sheet after a paste to check it landed.'],
+      solution: [
+        { tap: 'B5', say: 'Select B5, Cy’s job now.' },
+        { tool: 'cut', say: 'Tap Cut.' },
+        { tap: 'B4', say: 'Select B4, the stall.' },
+        { tool: 'paste', say: 'Tap Paste.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.e9',
+      type: 'grid-task',
+      skill: COPY,
+      apply: true,
+      sheet: twoWeeks,
+      tools: ['copy', 'paste'],
+      prompt: 'Next week’s jobs are the same. Copy A2:B4 to start at D2.',
+      checks: [
+        { type: 'cellValue', cell: 'D2', equals: 'Water' },
+        { type: 'cellValue', cell: 'E4', equals: 1 },
+        { type: 'cellValue', cell: 'A2', equals: 'Water' },
+      ],
+      hints: ['Select the whole block, names and hours, then Copy.', 'Drag A2 to B4, tap Copy, select D2, tap Paste.', 'D2 should say Water and E4 should show 1.'],
+      explain: 'Six cells copied in four taps. The paste fills out from D2, the top-left cell.',
+      tips: ['A block pastes out from the one cell you select.', 'Words and numbers copy alike.'],
+      solution: [
+        { drag: 'A2:B4', say: 'Drag from A2 down and across to B4.' },
+        { tool: 'copy', say: 'Tap Copy.' },
+        { tap: 'D2', say: 'Select D2, the top-left of the copy.' },
+        { tool: 'paste', say: 'Tap Paste.' },
+      ],
+    },
   ],
   practice: [
     {
@@ -206,6 +286,91 @@ export const copyAndMove: Lesson = {
         { tap: 'B4', say: 'Select B4, the cell to move.' },
         { tool: 'cut', say: 'Tap Cut.' },
         { tap: 'B3', say: 'Select B3, where it should go.' },
+        { tool: 'paste', say: 'Tap Paste.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.p3',
+      type: 'grid-task',
+      skill: COPY,
+      sheet: beds,
+      tools: ['copy', 'paste'],
+      prompt: 'Tuesday’s planting matches Monday’s. Copy both numbers across.',
+      checks: [
+        { type: 'cellValue', cell: 'C2', equals: 5 },
+        { type: 'cellValue', cell: 'C3', equals: 4 },
+      ],
+      hints: ['Select both Monday numbers first, by dragging.', 'Drag B2 to B3, tap Copy, select C2, tap Paste.', 'C2 and C3 should show 5 and 4.'],
+      explain: 'The range copied at once, and Monday’s numbers are still there.',
+      tips: tipsFor(COPY),
+      solution: [
+        { drag: 'B2:B3', say: 'Drag from B2 down to B3.' },
+        { tool: 'copy', say: 'Tap Copy.' },
+        { tap: 'C2', say: 'Select C2.' },
+        { tool: 'paste', say: 'Tap Paste.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.p4',
+      type: 'shortcut-press',
+      skill: COPY,
+      sheet: beds,
+      prompt: 'Copy B2 into C2 with the keys.',
+      checks: [
+        { type: 'usedShortcut', id: 'copy' },
+        { type: 'usedShortcut', id: 'paste' },
+        { type: 'cellValue', cell: 'C2', equals: 5 },
+      ],
+      hints: ['C copies and V pastes.', 'Select B2. Press {mod} then C. Select C2. Press {mod} then V.', 'C2 should show 5.'],
+      explain: '{mod} + C, then {mod} + V: a copy without the buttons.',
+      tips: tipsFor(COPY),
+      solution: [
+        { tap: 'B2', say: 'Select B2.' },
+        { combo: 'copy', say: 'Press {mod}, then C.' },
+        { tap: 'C2', say: 'Select C2.' },
+        { combo: 'paste', say: 'Press {mod}, then V.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.p5',
+      type: 'grid-task',
+      skill: CUT,
+      sheet: seats,
+      tools: ['cut', 'paste'],
+      prompt: 'Move the apples from the front table to the middle: B2 to B3.',
+      checks: [
+        { type: 'cellValue', cell: 'B3', equals: 'Apples' },
+        { type: 'cellValue', cell: 'B2', equals: null },
+      ],
+      hints: ['Four steps: select, Cut, select the new place, Paste.', 'Select B2, tap Cut, select B3, tap Paste.', 'B3 should say Apples, and B2 should be empty.'],
+      explain: 'The apples moved to the middle table and the front is free.',
+      tips: tipsFor(CUT),
+      solution: [
+        { tap: 'B2', say: 'Select B2.' },
+        { tool: 'cut', say: 'Tap Cut.' },
+        { tap: 'B3', say: 'Select B3.' },
+        { tool: 'paste', say: 'Tap Paste.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l2.p6',
+      type: 'grid-task',
+      skill: CUT,
+      sheet: shelf,
+      tools: ['cut', 'paste'],
+      prompt: 'Move the honey, name and jars, down to row 5.',
+      checks: [
+        { type: 'cellValue', cell: 'A5', equals: 'Honey' },
+        { type: 'cellValue', cell: 'B5', equals: 8 },
+        { type: 'cellValue', cell: 'A3', equals: null },
+      ],
+      hints: ['Select both cells of the row first.', 'Drag A3 to B3, tap Cut, select A5, tap Paste.', 'A5 should say Honey, and row 3 should be empty.'],
+      explain: 'Both cells moved together, leaving row 3 empty.',
+      tips: tipsFor(CUT),
+      solution: [
+        { drag: 'A3:B3', say: 'Drag from A3 across to B3.' },
+        { tool: 'cut', say: 'Tap Cut.' },
+        { tap: 'A5', say: 'Select A5.' },
         { tool: 'paste', say: 'Tap Paste.' },
       ],
     },
