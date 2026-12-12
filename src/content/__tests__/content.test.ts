@@ -125,6 +125,14 @@ describe.each(lessons.map((lesson) => [lesson.id, lesson] as const))('lesson %s'
     }
   });
 
+  it('never needs a key that the lesson hides', () => {
+    const hidden = new Set<string>(lesson.hideKeys ?? []);
+    const needed = [...lesson.exercises, ...(lesson.practice ?? [])]
+      .filter(isGrid)
+      .flatMap((e) => scriptsOf(e).flatMap((step) => ('key' in step && hidden.has(step.key) ? [`${e.id}: ${step.key}`] : [])));
+    expect(needed).toEqual([]);
+  });
+
   it('never shows the same tip twice', () => {
     const tips = lesson.exercises.flatMap((e) => e.tips.map((tip) => tip.trim().toLowerCase()));
     expect(tips.filter((tip, i) => tips.indexOf(tip) !== i)).toEqual([]);
