@@ -145,6 +145,15 @@ export async function finishFromLink(url: string): Promise<boolean> {
   return true;
 }
 
+/**
+ * Apple and Google sign-in only work once their provider is switched on in Supabase
+ * (docs/accounts-setup.md, steps 5 and 6). Until then their buttons stay hidden, so nobody
+ * taps one and lands on an error page. Turn each on with EXPO_PUBLIC_AUTH_APPLE=true or
+ * EXPO_PUBLIC_AUTH_GOOGLE=true in .env once its provider works.
+ */
+export const appleSignInEnabled = (): boolean => process.env.EXPO_PUBLIC_AUTH_APPLE === 'true';
+export const googleSignInEnabled = (): boolean => process.env.EXPO_PUBLIC_AUTH_GOOGLE === 'true';
+
 export const signInWithGoogle = (): Promise<AuthResult> => webSignIn('google');
 
 /** True where Apple's own sign-in sheet can be used: iPhones. */

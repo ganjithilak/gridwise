@@ -64,6 +64,9 @@ new migration.
    a day, or if Gmail starts landing in spam. Custom SMTP also unlocks the templates: add
    `Your Gridwise code is {{ .Token }}` to "Magic link or OTP" and "Confirm sign up" so people
    can type the code instead, which is handier when the email is read on another device.
+   Apple and Google buttons stay hidden until `EXPO_PUBLIC_AUTH_APPLE=true` /
+   `EXPO_PUBLIC_AUTH_GOOGLE=true` is set in `.env` (do that once the provider below works),
+   so learners never tap a button that ends on an error page.
 5. **Google** (Authentication > Providers > Google): create a *Web application* OAuth client
    in Google Cloud, add `https://<project>.supabase.co/auth/v1/callback` as its redirect URI,
    paste the client ID and secret into Supabase.
