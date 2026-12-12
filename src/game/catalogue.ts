@@ -62,3 +62,21 @@ export function gameStatuses(course: Course, data: ProgressData): GameStatus[] {
   });
 }
 
+
+/**
+ * The game to suggest after a go of `currentId`: the next open one in the Games screen's
+ * order, wrapping round, so finishing one game always leads into another. Games that need
+ * Pro are left out for a learner without it (`hasPro`), so "Up next" never opens a paywall.
+ * Null if no other game is open yet.
+ */
+export function nextGameAfter(course: Course, data: ProgressData, currentId: string, hasPro: boolean, needsPro: (gameId: string) => boolean): GameEntry | null {
+  const statuses = gameStatuses(course, data);
+  const at = statuses.findIndex((s) => s.entry.id === currentId);
+  for (let step = 1; step < statuses.length; step++) {
+    const { entry, open } = statuses[(Math.max(at, 0) + step) % statuses.length];
+    if (entry.id === currentId || !open) continue;
+    if (!hasPro && needsPro(entry.id)) continue;
+    return entry;
+  }
+  return null;
+}

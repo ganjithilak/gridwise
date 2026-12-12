@@ -2,7 +2,7 @@ import { defaultCourse } from '@/content';
 import { parseRange } from '@/engine';
 import { emptyProgress, NO_GAME, type ProgressData } from '@/progress/saved';
 
-import { gameStatuses } from '../catalogue';
+import { gameStatuses, nextGameAfter } from '../catalogue';
 import { huntFeedback, huntRound, type HuntTask } from '../cellHunt';
 import { shows } from '../farmSheets';
 import { errorRound, fixMiss } from '../findTheError';
@@ -228,5 +228,21 @@ describe('the Games screen', () => {
     const after = gameStatuses(defaultCourse, finishedAll([...roots, defaultCourse.units[1].lessons[0].id]));
     expect(after.find((s) => s.entry.id === 'builder')?.open).toBe(true);
     expect(after.find((s) => s.entry.id === 'predict')?.open).toBe(true);
+  });
+
+  it('suggests the next open game after a go, wrapping round, and never one behind Pro', () => {
+    const everything = finishedAll(defaultCourse.units.flatMap((u) => u.lessons.map((l) => l.id)));
+    const free = () => false;
+    expect(nextGameAfter(defaultCourse, everything, 'match', false, free)?.id).toBe('hunt');
+    expect(nextGameAfter(defaultCourse, everything, 'predict', false, free)?.id).toBe('match');
+    // Only Cell Hunt is free: from Cell Hunt there is nothing else to offer without Pro.
+    const onlyHunt = (id: string) => id !== 'hunt';
+    expect(nextGameAfter(defaultCourse, everything, 'match', false, onlyHunt)?.id).toBe('hunt');
+    expect(nextGameAfter(defaultCourse, everything, 'hunt', false, onlyHunt)).toBeNull();
+    expect(nextGameAfter(defaultCourse, everything, 'hunt', true, onlyHunt)?.id).toBe('trial');
+    // Early on, closed games are skipped.
+    const roots = finishedAll(defaultCourse.units[0].lessons.map((l) => l.id));
+    const suggested = nextGameAfter(defaultCourse, roots, 'hunt', false, free);
+    expect(suggested && gameStatuses(defaultCourse, roots).find((s) => s.entry.id === suggested.id)?.open).toBe(true);
   });
 });

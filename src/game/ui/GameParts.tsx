@@ -7,13 +7,17 @@ import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { Rewards } from '@/components/Rewards';
+import { defaultCourse } from '@/content';
+import { gameNeedsPro } from '@/pro/plan';
+import { useIsPro } from '@/pro/store';
 import type { GameLevelRecord } from '@/progress/saved';
-import type { Engagement } from '@/progress/store';
+import { dataOf, useProgress, type Engagement } from '@/progress/store';
 import type { Computer } from '@/spreadsheet/shortcuts';
 import { mono, radius, space, type as typography, useTheme } from '@/theme';
 import { usePrefs } from '@/world/prefs';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 
+import { nextGameAfter } from '../catalogue';
 import { clockTime, type NewBest } from '../records';
 
 /**
@@ -189,6 +193,8 @@ export function GameResults({
   onLeave,
   extra,
   leaveLabel = 'Back to Games',
+  gameId,
+  next,
   levelUp = null,
   questsDone = false,
   newBadges = [],
@@ -208,8 +214,16 @@ export function GameResults({
   onLeave: () => void;
   extra?: ReactNode;
   leaveLabel?: string;
+  /** The game's ID in the catalogue, so another game can be suggested as up next. */
+  gameId?: string;
+  /** A step further than a new round, such as the next level. Replaying then goes quiet. */
+  next?: { label: string; onPress: () => void };
 } & Partial<Engagement>) {
   const c = useTheme();
+  const router = useRouter();
+  const pro = useIsPro();
+  const data = dataOf(useProgress());
+  const upNext = gameId ? nextGameAfter(defaultCourse, data, gameId, pro, gameNeedsPro) : null;
   const heading =
     newBest === 'accuracy' ? 'Your most accurate go yet' : newBest === 'time' ? 'A new best time' : earned === 3 ? 'Every one right first time' : earned === 2 ? 'Most right first time' : 'Round finished';
   const stats: { label: string; value: string; sub?: string }[] = [
@@ -220,7 +234,8 @@ export function GameResults({
   ];
   return (
     <GameFrame testID="game-results">
-      <View style={styles.centred}>
+      {/* Scrolls when a go earns a lot (badges, a level, the quests) on a small phone; the buttons stay put. */}
+      <ScrollView style={styles.grow} contentContainerStyle={styles.resultsBody} showsVerticalScrollIndicator={false}>
         <Mascot expression={earned === 3 ? 'cheering' : 'happy'} size={64} />
         <Text style={[styles.stars, { color: c.spark }]} testID="game-stars" accessibilityLabel={`${earned} of 3 stars`}>
           {stars(earned)}
@@ -250,9 +265,36 @@ export function GameResults({
         {/* What the go earned besides its XP: a new level, the day's quests, new badges. */}
         <Rewards levelUp={levelUp} questsDone={questsDone} newBadges={newBadges} />
         {extra}
-      </View>
+        {/* Another game, so one go leads into the next without a trip back to the list. */}
+        {upNext ? (
+          <Panel
+            testID="game-up-next"
+            style={styles.upNext}
+            onPress={() => router.replace(upNext.path)}
+            accessibilityRole="button"
+            accessibilityLabel={`Up next: ${upNext.title}. ${upNext.about}`}
+          >
+            <View style={styles.upNextWords}>
+              <SectionLabel>Up next</SectionLabel>
+              <Text style={[typography.bodyStrong, { color: c.ink }]}>{upNext.title}</Text>
+              <Text style={[typography.small, { color: c.inkSoft }]} numberOfLines={1}>
+                {upNext.about}
+              </Text>
+            </View>
+            <Text style={[styles.upNextArrow, { color: c.accent }]}>›</Text>
+          </Panel>
+        ) : null}
+      </ScrollView>
+      {/* Always a way forward: a fresh round (new questions every time), or the next level. */}
       <View style={styles.buttons}>
-        <Button testID="game-again" label="Play again" onPress={onAgain} />
+        {next ? (
+          <>
+            <Button testID="game-next" label={next.label} onPress={next.onPress} />
+            <Button testID="game-again" kind="quiet" label="Play this level again" onPress={onAgain} />
+          </>
+        ) : (
+          <Button testID="game-next" label="Next round" onPress={onAgain} />
+        )}
         <Button testID="game-leave" kind="quiet" label={leaveLabel} onPress={onLeave} />
       </View>
     </GameFrame>
@@ -313,6 +355,7 @@ const styles = StyleSheet.create({
   covers: { padding: space.md, gap: 4 },
   locked: { padding: space.md, gap: 2 },
   centred: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
+  resultsBody: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: space.sm },
   centre: { textAlign: 'center' },
   stars: { fontSize: 36, letterSpacing: 4 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignSelf: 'stretch', justifyContent: 'center' },
@@ -321,6 +364,9 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 10.5, letterSpacing: 0.4 },
   statSub: { fontSize: 11, fontWeight: '700' },
   buttons: { gap: space.sm },
+  upNext: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: space.md, gap: space.sm },
+  upNextWords: { flex: 1, gap: 1 },
+  upNextArrow: { fontSize: 28, fontWeight: '700' },
   option: { alignSelf: 'stretch', padding: space.md, gap: 2 },
   note: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, gap: 2 },
 });

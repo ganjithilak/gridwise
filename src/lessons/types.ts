@@ -266,10 +266,14 @@ export const LIMITS = {
   maxRows: 7,
   /** One row fewer when the task has an extra row of keys above the keyboard. */
   maxRowsWithChips: 6,
-  minExercises: 6,
-  maxExercises: 8,
-  /** Shortcut exercises in one lesson. On a phone they teach recognition, so they stay few. */
-  maxShortcutPresses: 3,
+  /** Enough hands-on work that a lesson feels like a full session, not a taster. */
+  minExercises: 9,
+  maxExercises: 10,
+  /**
+   * Shortcut exercises in one lesson. On a phone they teach recognition, so a lesson that
+   * mixes them with other work keeps them few; the keyboard lessons need room to repeat.
+   */
+  maxShortcutPresses: 6,
   maxNewSkills: 2,
   minTips: 2,
   maxTips: 3,
@@ -283,5 +287,9 @@ export const LIMITS = {
   /** Miss more scored exercises than this in a lesson and a practice round comes first. */
   missesBeforePractice: 1,
   /** How many exercises a practice round has, at most. */
-  practiceRound: 3,
+  practiceRound: 5,
+  /** A lesson's practice pool has at least this many exercises for each skill it teaches... */
+  minPracticePerSkill: 3,
+  /** ...and at least this many in all, so a practice round is never over in a minute. */
+  minPractice: 4,
 } as const;

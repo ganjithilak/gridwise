@@ -99,7 +99,9 @@ Teach, Lesson, Apply, carried out as:
 5. Apply it to a real farm task (`apply: true`).
 6. Recap: two or three points (80 characters each) that also point forward.
 
-Six to eight exercises per lesson (enforced). Orientation lessons may use recognition tasks
+Nine or ten exercises per lesson (enforced): a lesson is a full session of doing, not a
+taster. Each lesson also has a practice pool of at least three exercises per new skill
+(four or more in all), with fresh figures, for practice rounds and the Practice tab. Orientation lessons may use recognition tasks
 instead of practice. Choice questions stay at or below one in five. Each later task in a
 lesson should give less help in its prompt than the one before.
 

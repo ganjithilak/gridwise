@@ -56,6 +56,43 @@ const dairy = table(
   { footer: 'Average' },
 );
 
+/** What a kilogram fetched at the four markets the farm sells at. */
+const markets = table(
+  ['Market', 'Apples', 'Pears'],
+  [
+    ['Fri', 4, 3],
+    ['Sat', 5, 3.5],
+    ['Sun', 3, 2.5],
+    ['Mon', 4, 3],
+  ],
+  { footer: 'Average' },
+);
+markets.formats = { ...markets.formats, 'B2:C6': money };
+
+/** Eggs from the farm's hens, four days running. */
+const eggs = table(
+  ['Day', 'Eggs'],
+  [
+    ['Mon', 18],
+    ['Tue', 22],
+    ['Wed', 20],
+    ['Thu', 24],
+  ],
+  { footer: 'Average' },
+);
+
+/** Practice: honey from the hives. Hive 3 was not opened this week, so its cell is empty. */
+const hives = table(
+  ['Hive', 'Honey (kg)'],
+  [
+    ['Hive 1', 12],
+    ['Hive 2', 18],
+    ['Hive 3', null],
+    ['Hive 4', 15],
+  ],
+  { footer: 'Average' },
+);
+
 export const theAverage: Lesson = {
   id: 'xl.u1.l2',
   title: 'The Average',
@@ -114,6 +151,31 @@ export const theAverage: Lesson = {
       tips: ['AVERAGE adds the numbers, then divides by how many there are.', FORMULAS.shows],
     }),
     task({
+      id: 'xl.u1.l2.e7',
+      skill: AVERAGE,
+      sheet: markets,
+      prompt: 'Apples fetch a different price at each market. Find the average in B6.',
+      cell: 'B6',
+      formula: '=AVERAGE(B2:B5)',
+      uses: 'AVERAGE',
+      hints: ['All four markets count.', 'AVERAGE, the first Apples cell, : , the last one.'],
+      explain: '$16 over 4 markets: a kilogram of apples fetches $4 on average.',
+      tips: ['An average makes different prices easy to compare.', 'Prices can be averaged just like amounts.'],
+    }),
+    fix({
+      id: 'xl.u1.l2.e8',
+      skill: AVERAGE,
+      sheet: withCells(markets, { B6: '=AVERAGE(B2:B5)' }),
+      prompt: 'C6 averages the pears, but it misses a market. Correct it.',
+      cell: 'C6',
+      broken: '=AVERAGE(C2:C4)',
+      formula: '=AVERAGE(C2:C5)',
+      uses: 'AVERAGE',
+      hints: ['Read the range in the formula bar. Where does it stop?', 'The range must run to the Monday row. Type it again with the full range.'],
+      explain: 'C2:C4 left Monday out. All four markets average $3.00 a kilogram.',
+      tips: ['A range that stops short quietly gives the wrong answer.', 'Check the last cell of every range you type.'],
+    }),
+    task({
       id: 'xl.u1.l2.e4',
       skill: AVERAGE,
       apply: true,
@@ -153,6 +215,19 @@ export const theAverage: Lesson = {
       explain: 'AVERAGE skips the empty cell: 90 kg shared over 3 days, not 4.',
       tips: ['An average need not be one of the numbers in the list.', FORMULAS.updates],
     }),
+    task({
+      id: 'xl.u1.l2.e9',
+      skill: AVERAGE,
+      apply: true,
+      sheet: eggs,
+      prompt: 'The hens’ eggs for four days. How many is a typical day? Use B6.',
+      cell: 'B6',
+      formula: '=AVERAGE(B2:B5)',
+      uses: 'AVERAGE',
+      hints: ['A typical day is the average.', 'AVERAGE over all four days of eggs.'],
+      explain: '84 eggs over 4 days: a typical day brings 21.',
+      tips: ['“Typical”, “usual” and “per day” all point to AVERAGE.', 'An average can be checked: it sits between the lowest and highest.'],
+    }),
   ],
   practice: [
     task({
@@ -177,6 +252,31 @@ export const theAverage: Lesson = {
       uses: 'AVERAGE',
       hints: ['The same calculation, one column along.', 'AVERAGE, the first Tuesday cell, : , the last one.'],
       explain: 'The four cows gave 112 litres. Shared over 4, that is 28 each.',
+      tips: tipsFor(AVERAGE),
+    }),
+    fix({
+      id: 'xl.u1.l2.p3',
+      skill: AVERAGE,
+      sheet: dairy,
+      prompt: 'C6 should average Tuesday’s milk, but it misses a cow. Correct it.',
+      cell: 'C6',
+      broken: '=AVERAGE(C2:C4)',
+      formula: '=AVERAGE(C2:C5)',
+      uses: 'AVERAGE',
+      hints: ['Read the range in the formula bar. Where does it stop?', 'Type it again with a range that runs to Mabel’s row.'],
+      explain: 'C2:C4 left Mabel out. All four cows average 28 litres.',
+      tips: tipsFor(AVERAGE),
+    }),
+    task({
+      id: 'xl.u1.l2.p4',
+      skill: AVERAGE,
+      sheet: hives,
+      prompt: 'Hive 3 was not opened. Find the average honey per hive in B6.',
+      cell: 'B6',
+      formula: '=AVERAGE(B2:B5)',
+      uses: 'AVERAGE',
+      hints: ['Use the whole column. AVERAGE skips the empty cell.', 'AVERAGE, the first Honey cell, : , the last one.'],
+      explain: '45 kg over the 3 hives that were opened: 15 kg each.',
       tips: tipsFor(AVERAGE),
     }),
   ],

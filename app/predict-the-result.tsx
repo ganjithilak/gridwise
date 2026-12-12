@@ -91,7 +91,7 @@ function PredictTheResultScreen() {
   const play = useGo<PredictQuestion>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
   const begin = () => play.start((seed) => toldIn(world, predictRound(g.taught, g.newest, seed)));
-  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
+  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="predict" />;
   if (!play.go) {
     const open = PREDICT_SKILLS.some((s) => g.taught.has(s));
     return (

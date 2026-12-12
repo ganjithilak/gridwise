@@ -17,7 +17,7 @@ import { reword, rewordText, type Vocabulary } from '../reword';
  * in its vocabulary: the learner would meet an apple in the builders' yard.
  */
 const FARM_ONLY =
-  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
+  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|eggs|honey|hives?|pumpkins?|goats|sheep|horses|graze|vet|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
 
 /**
  * Words a world uses that the farm's sheets also use and keep, checked by hand: they never

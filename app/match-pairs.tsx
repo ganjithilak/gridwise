@@ -147,7 +147,7 @@ function MatchPairsScreen() {
 
   if (play.result) {
     const r = play.result;
-    return <GameResults {...r} best={null} onAgain={begin} onLeave={leave} note={category === 'mixed' ? 'Mixed pairs from everything you have learned.' : CATEGORIES.find((x) => x.id === category)?.title} />;
+    return <GameResults {...r} best={null} onAgain={begin} onLeave={leave} gameId="match" note={category === 'mixed' ? 'Mixed pairs from everything you have learned.' : CATEGORIES.find((x) => x.id === category)?.title} />;
   }
 
   if (!play.go) {

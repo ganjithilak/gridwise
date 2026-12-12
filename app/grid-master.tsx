@@ -236,7 +236,7 @@ function GridMasterScreen() {
         <Rewards levelUp={result.levelUp} questsDone={result.questsDone} newBadges={result.newBadges} />
         <View style={styles.wide}>
           {next ? <Button testID="gm-next" label={`Next level: ${next.title}`} onPress={() => start(result.end.level + 1)} /> : null}
-          <Button testID="gm-again" kind={next ? 'secondary' : 'primary'} label="Play again" onPress={() => start(result.end.level)} />
+          <Button testID="gm-again" kind={next ? 'quiet' : 'primary'} label={next ? 'Play this level again' : 'Play again'} onPress={() => start(result.end.level)} />
           <Button testID="gm-levels" kind="quiet" label="All levels" onPress={toLevels} />
         </View>
       </ScrollView>,

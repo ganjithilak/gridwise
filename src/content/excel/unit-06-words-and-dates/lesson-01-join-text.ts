@@ -1,6 +1,6 @@
 import type { Lesson } from '@/lessons/types';
 
-import { demo, fix, predict, table, task, typing } from '../build';
+import { demo, fix, predict, table, task, typing, withCells } from '../build';
 import { BASICS, FORMULAS, tipsFor } from '../tips';
 
 const JOIN = 'xl.join';
@@ -16,6 +16,11 @@ const slips = table(['Customer', 'Kg', 'Slip'], [['River Cafe', 12], ['Hill Mark
 const tags = table(['Row', 'Variety', 'Tag'], [['Row 3', 'Gala'], ['Row 4', 'Fuji'], ['Row 5', 'Pink Lady']]);
 /** Practice: the dairy's cows, with their herd numbers. */
 const cows = table(['Name', 'Number', 'Ear tag'], [['Daisy', 104], ['Clover', 117], ['Rosie', 121]]);
+
+/** What each wholesale customer owes: kilograms times the price per kg. */
+const owing = table(['Customer', 'Kg', 'Price', 'Text'], [['River Cafe', 12, 5], ['Bay Deli', 15, 4]]);
+/** Apple boxes are labelled with the variety and its grade. */
+const grades = table(['Variety', 'Grade', 'Box label'], [['Gala', 'A'], ['Fuji', 'B'], ['Pink Lady', 'A']]);
 
 export const joinText: Lesson = {
   id: 'xl.u6.l1',
@@ -120,6 +125,43 @@ export const joinText: Lesson = {
       explain: 'The slip reads River Cafe: 12 kg, built from the cells, so it is never mistyped.',
       tips: ['Joining cells avoids typing the same words twice.', BASICS.bar],
     }),
+    task({
+      id: 'xl.u6.l1.e7',
+      skill: JOIN,
+      apply: true,
+      sheet: withCells(slips, { C2: '=A2&": "&B2&" kg"' }),
+      prompt: 'Now Hill Market’s slip, in C3.',
+      cell: 'C3',
+      formula: '=A3&": "&B3&" kg"',
+      hints: ['The same four pieces as C2, from row 3.', '= A3 & ": " & B3 & " kg"'],
+      explain: 'Hill Market: 30 kg. Same pattern, new row.',
+      tips: ['Copy a pattern you trust from the row above.', 'Spaces inside quote marks show up in the result.'],
+    }),
+    task({
+      id: 'xl.u6.l1.e8',
+      skill: JOIN,
+      apply: true,
+      sheet: grades,
+      prompt: 'Label the Gala box in C2 so it reads Gala grade A. Use CONCAT.',
+      cell: 'C2',
+      formula: '=CONCAT(A2," grade ",B2)',
+      uses: 'CONCAT',
+      hints: ['Three pieces: the variety, " grade ", the grade.', 'CONCAT , A2 , comma , " grade " , comma , B2'],
+      explain: 'The word in the middle brings its own spaces, so it reads Gala grade A.',
+      tips: ['A word you add can carry its spaces with it.', 'Read the result aloud to check the spacing.'],
+    }),
+    task({
+      id: 'xl.u6.l1.e9',
+      skill: JOIN,
+      apply: true,
+      sheet: owing,
+      prompt: 'Write a reminder in D2: Owes $ and then kg times price.',
+      cell: 'D2',
+      formula: '="Owes $"&B2*C2',
+      hints: ['Start with the words, then & the sum.', '= "Owes $" & B2 * C2'],
+      explain: 'The sum is worked out first, then joined on: Owes $60.',
+      tips: ['A calculation can be joined on like any cell.', 'Text that is not in a cell needs quote marks.'],
+    }),
   ],
   practice: [
     task({
@@ -143,6 +185,29 @@ export const joinText: Lesson = {
       uses: 'CONCAT',
       hints: ['Three pieces: the name, "-", the number.', 'CONCAT , A2 , comma , "-" , comma , B2'],
       explain: 'CONCAT joins the name, the dash and the number: Daisy-104.',
+      tips: tipsFor(JOIN),
+    }),
+    task({
+      id: 'xl.u6.l1.p3',
+      skill: JOIN,
+      sheet: tags,
+      prompt: 'Make the tag for row 4 in C3: the row, a space, then the variety.',
+      cell: 'C3',
+      formula: '=A3&" "&B3',
+      hints: ['Join the two cells with a space between.', '= A3 & " " & B3'],
+      explain: 'The tag reads Row 4 Fuji.',
+      tips: tipsFor(JOIN),
+    }),
+    task({
+      id: 'xl.u6.l1.p4',
+      skill: JOIN,
+      sheet: cows,
+      prompt: 'Make Clover’s ear tag in C3: her name, a dash, her number.',
+      cell: 'C3',
+      formula: '=CONCAT(A3,"-",B3)',
+      uses: 'CONCAT',
+      hints: ['Three pieces: the name, "-", the number.', 'CONCAT , A3 , comma , "-" , comma , B3'],
+      explain: 'CONCAT joins them: Clover-117.',
       tips: tipsFor(JOIN),
     }),
   ],

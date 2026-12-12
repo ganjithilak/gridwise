@@ -36,6 +36,28 @@ const budget = table(
   ],
 );
 
+/** The farm's water tanks, and the level at which each needs refilling. */
+const tanks = table(
+  ['Tank', 'Litres', 'Refill at', 'Refill?'],
+  [
+    ['House', 300, 400],
+    ['Shed', 450, 400],
+    ['Orchard', 800, 400],
+  ],
+);
+
+/** The orchard's top temperature each day. */
+const heat = table(['Day', 'Top °C', 'Hot day?'], [['Mon', 31], ['Tue', 36], ['Wed', 28]]);
+
+/** Practice: eggs from the two hen houses, today against yesterday. */
+const hens = table(
+  ['Hen house', 'Today', 'Yesterday', 'Check'],
+  [
+    ['House A', 24, 20],
+    ['House B', 18, 18],
+  ],
+);
+
 export const trueOrFalse: Lesson = {
   id: 'xl.u2.l1',
   title: 'True or False',
@@ -127,6 +149,45 @@ export const trueOrFalse: Lesson = {
       explain: '12 is not the same as 15, so “not equal” is TRUE. Three crates are unaccounted for.',
       tips: ['<> means “not equal to”.', FORMULAS.updates],
     }),
+    task({
+      id: 'xl.u2.l1.e7',
+      skill: COMPARE,
+      apply: true,
+      sheet: tanks,
+      prompt: 'A tank needs refilling when it is below its mark. Ask about the house tank.',
+      cell: 'D2',
+      formula: '=B2<C2',
+      moreChips: ['>'],
+      hints: ['Below the mark means Litres is less than Refill at.', 'Select D2. Then = , the Litres cell, < , the Refill at cell.'],
+      explain: '300 litres is less than 400, so TRUE: the house tank needs refilling.',
+      tips: ['Turn the question into “is this less than that?”.', 'Each row gets its own question.'],
+    }),
+    task({
+      id: 'xl.u2.l1.e8',
+      skill: COMPARE,
+      apply: true,
+      sheet: stock,
+      prompt: 'Does the tomato count match the record? Ask in D4.',
+      cell: 'D4',
+      formula: '=B4=C4',
+      moreChips: ['<>'],
+      hints: ['“Match” means the two are equal.', 'Select D4. Then = , the Counted cell, = , the On record cell.'],
+      explain: '9 crates counted, 9 on record: TRUE, they match.',
+      tips: ['TRUE answers the question asked, whatever it was.', 'Read the heading: it says what is being asked.'],
+    }),
+    task({
+      id: 'xl.u2.l1.e9',
+      skill: COMPARE,
+      apply: true,
+      sheet: heat,
+      prompt: '35 °C or more is a hot day for the fruit. Was Tuesday hot? Ask in C3.',
+      cell: 'C3',
+      formula: '=B3>=35',
+      moreChips: ['>', '<'],
+      hints: ['Compare the cell with the number 35. “Or more” means at least.', 'Select C3. Then = , the Top °C cell, >= , 35.'],
+      explain: '36 is at least 35, so TRUE. A comparison can use a typed number as well as a cell.',
+      tips: ['One side of a comparison can be a plain number.', '“Or more” is >=. “Or less” is <=.'],
+    }),
   ],
   practice: [
     task({
@@ -151,6 +212,42 @@ export const trueOrFalse: Lesson = {
       moreChips: ['<'],
       hints: ['Spending exactly the budget still counts as within it.', 'Select D4. Then = , the Spent cell, <= , the Budget cell.'],
       explain: '400 is at most 400, so the answer is TRUE.',
+      tips: tipsFor(COMPARE),
+    }),
+    task({
+      id: 'xl.u2.l1.p3',
+      skill: COMPARE,
+      sheet: budget,
+      prompt: 'Did February spend less than its budget? Ask with < in D3.',
+      cell: 'D3',
+      formula: '=B3<C3',
+      moreChips: ['>'],
+      hints: ['Less than budget means Spent is less than Budget.', 'Select D3. Then = , the Spent cell, < , the Budget cell.'],
+      explain: '380 is less than 400, so the answer is TRUE.',
+      tips: tipsFor(COMPARE),
+    }),
+    task({
+      id: 'xl.u2.l1.p4',
+      skill: COMPARE,
+      sheet: hens,
+      prompt: 'Did House A lay more eggs than yesterday? Ask in D2.',
+      cell: 'D2',
+      formula: '=B2>C2',
+      moreChips: ['<'],
+      hints: ['More than yesterday means Today is greater than Yesterday.', 'Select D2. Then = , the Today cell, > , the Yesterday cell.'],
+      explain: '24 is more than 20, so the answer is TRUE.',
+      tips: tipsFor(COMPARE),
+    }),
+    task({
+      id: 'xl.u2.l1.p5',
+      skill: COMPARE,
+      sheet: hens,
+      prompt: 'Did House B lay a different number from yesterday? Ask in D3.',
+      cell: 'D3',
+      formula: '=B3<>C3',
+      moreChips: ['>', '<'],
+      hints: ['“Different” means “not equal to”.', 'Select D3. Then = , the Today cell, <> , the Yesterday cell.'],
+      explain: '18 and 18 are the same, so “not equal” is FALSE.',
       tips: tipsFor(COMPARE),
     }),
   ],

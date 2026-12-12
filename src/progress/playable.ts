@@ -21,7 +21,7 @@ export interface Resolved {
 }
 
 /** How many exercises a review session from the Practice tab has, at most. */
-export const REVIEW_SIZE = 5;
+export const REVIEW_SIZE = 8;
 
 const lessonsOf = (course: Course): { lesson: Lesson; unit: Unit }[] =>
   course.units.flatMap((unit) => unit.lessons.map((lesson) => ({ lesson, unit })));
@@ -46,11 +46,17 @@ export function reviewSession(course: Course, data: ProgressData, today: string)
   const picked: Exercise[] = [];
   // Each time round, a skill gets a different exercise from the ones it has.
   const turn = Object.keys(data.days).length + data.xp;
-  for (const skill of due) {
-    if (picked.length >= REVIEW_SIZE) break;
-    const pool = done.flatMap(({ lesson }) => [...(lesson.practice ?? []), ...lesson.exercises.filter(isScored)]);
-    const options = pool.filter((exercise) => exercise.skill === skill && !picked.includes(exercise));
-    if (options.length > 0) picked.push(options[turn % options.length]);
+  const pool = done.flatMap(({ lesson }) => [...(lesson.practice ?? []), ...lesson.exercises.filter(isScored)]);
+  // One exercise per skill, weakest first; then round again with a second, a third...
+  // so a review with only one or two skills due is still a real session, not two taps.
+  for (let pass = 0; picked.length < REVIEW_SIZE; pass++) {
+    const before = picked.length;
+    for (const skill of due) {
+      if (picked.length >= REVIEW_SIZE) break;
+      const options = pool.filter((exercise) => exercise.skill === skill && !picked.includes(exercise));
+      if (options.length > 0) picked.push(options[(turn + pass) % options.length]);
+    }
+    if (picked.length === before) break;
   }
   if (picked.length === 0) return null;
   return { id: REVIEW_ID, exercises: picked };

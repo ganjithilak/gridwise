@@ -103,7 +103,7 @@ function FindTheErrorScreen() {
   const play = useGo<ErrorPuzzle>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
   const begin = () => play.start((seed) => toldIn(world, errorRound(g.taught, g.newest, seed)));
-  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
+  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="errors" />;
   if (!play.go) {
     const open = ERROR_SKILLS.some((s) => g.taught.has(s));
     return (

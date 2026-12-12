@@ -1,7 +1,7 @@
 import type { CellInput, SheetSpec } from '@/engine';
 import type { Lesson } from '@/lessons/types';
 
-import { table, task } from '../build';
+import { table, task, withCells } from '../build';
 import { BASICS, FORMULAS, tipsFor } from '../tips';
 
 const ARITHMETIC = 'xl.formula.arithmetic';
@@ -71,6 +71,28 @@ const bakery = table(
   { footer: 'Total' },
 );
 
+/** Crates in from the orchard, and how much each kind of crate holds. */
+const crates = table(
+  ['Fruit', 'Crates', 'Kg each', 'Kg'],
+  [
+    ['Apples', 12, 18],
+    ['Pears', 8, 15],
+    ['Plums', 5, 10],
+  ],
+  { footer: 'Total' },
+);
+
+/** Practice: boxes of apples going out to the farm's customers. */
+const orders = table(
+  ['Customer', 'Boxes', 'Per box', 'Apples'],
+  [
+    ['River Cafe', 4, 12],
+    ['Hill Market', 6, 12],
+    ['Town Grocer', 3, 24],
+  ],
+  { footer: 'Total' },
+);
+
 export const addItUp: Lesson = {
   id: 'xl.u1.l1',
   title: 'Add It Up',
@@ -131,6 +153,28 @@ export const addItUp: Lesson = {
         { key: 'enter', say: 'Enter. 140 - 90 = 50.' },
       ],
     },
+    task({
+      id: 'xl.u1.l1.e7',
+      skill: ARITHMETIC,
+      sheet: crates,
+      prompt: '12 crates of apples, 18 kg each. Work out the kg in D2. * means times.',
+      cell: 'D2',
+      formula: '=B2*C2',
+      hints: ['Kg is the crates times the kg in each crate.', 'Select D2. Then = , the Crates cell, * , the Kg each cell.'],
+      explain: '* is how a spreadsheet writes times: 12 × 18 = 216 kg of apples.',
+      tips: ['* multiplies and / divides. + and - work as usual.', 'Formulas can use any of the four signs.'],
+    }),
+    task({
+      id: 'xl.u1.l1.e8',
+      skill: ARITHMETIC,
+      sheet: withCells(crates, { D2: '=B2*C2' }),
+      prompt: 'Now the pears’ kg, in D3.',
+      cell: 'D3',
+      formula: '=B3*C3',
+      hints: ['The same calculation as the row above, for pears.', '= , the pears’ crates, * , the pears’ kg each.'],
+      explain: '8 crates of 15 kg each: 120 kg of pears.',
+      tips: ['Each row’s formula uses the cells in its own row.', 'Check the result: does it look about right?'],
+    }),
     {
       id: 'xl.u1.l1.e3',
       type: 'grid-task',
@@ -187,6 +231,18 @@ export const addItUp: Lesson = {
         { key: 'enter', say: 'Enter. The week’s profit is 225.' },
       ],
     },
+    task({
+      id: 'xl.u1.l1.e9',
+      skill: SUM_RANGE,
+      sheet: withCells(crates, { D2: '=B2*C2', D3: '=B3*C3', D4: '=B4*C4' }),
+      prompt: 'Total the kilograms of all three fruit in D5 with SUM.',
+      cell: 'D5',
+      formula: '=SUM(D2:D4)',
+      uses: 'SUM',
+      hints: ['SUM adds a whole range at once.', 'Tap SUM, the first Kg cell, : , then the last one.'],
+      explain: 'SUM can add cells that hold formulas: 216 + 120 + 50 = 386 kg.',
+      tips: ['SUM adds results of formulas just like typed numbers.', 'Totals usually go in the row below the data.'],
+    }),
     {
       id: 'xl.u1.l1.e5',
       type: 'grid-task',
@@ -256,6 +312,52 @@ export const addItUp: Lesson = {
       uses: 'SUM',
       hints: ['SUM adds a whole range at once.', 'Tap SUM, the first Baked cell, : , then the last one.'],
       explain: 'SUM adds B2 to B4: 115 pies in all.',
+      tips: tipsFor(SUM_RANGE),
+    }),
+    task({
+      id: 'xl.u1.l1.p3',
+      skill: ARITHMETIC,
+      sheet: bakery,
+      prompt: 'How many pear pies are left? Work it out in D3.',
+      cell: 'D3',
+      formula: '=B3-C3',
+      hints: ['Left is what was baked, minus what was sold.', 'Select D3. Then = , the Baked cell, - , the Sold cell.'],
+      explain: 'Baked minus Sold: 15 - 9 leaves 6 pear pies.',
+      tips: tipsFor(ARITHMETIC),
+    }),
+    task({
+      id: 'xl.u1.l1.p4',
+      skill: ARITHMETIC,
+      sheet: orders,
+      prompt: 'How many apples does River Cafe get? Boxes times per box, in D2.',
+      cell: 'D2',
+      formula: '=B2*C2',
+      hints: ['Multiply the boxes by the apples in each box.', 'Select D2. Then = , the Boxes cell, * , the Per box cell.'],
+      explain: '4 boxes of 12: River Cafe gets 48 apples.',
+      tips: tipsFor(ARITHMETIC),
+    }),
+    task({
+      id: 'xl.u1.l1.p5',
+      skill: SUM_RANGE,
+      sheet: bakery,
+      prompt: 'Total all the pies sold, in C5. Use SUM.',
+      cell: 'C5',
+      formula: '=SUM(C2:C4)',
+      uses: 'SUM',
+      hints: ['SUM adds a whole range at once.', 'Tap SUM, the first Sold cell, : , then the last one.'],
+      explain: 'SUM adds C2 to C4: 82 pies sold.',
+      tips: tipsFor(SUM_RANGE),
+    }),
+    task({
+      id: 'xl.u1.l1.p6',
+      skill: SUM_RANGE,
+      sheet: orders,
+      prompt: 'Total the boxes going out, in B5. Use SUM.',
+      cell: 'B5',
+      formula: '=SUM(B2:B4)',
+      uses: 'SUM',
+      hints: ['SUM adds a whole range at once.', 'Tap SUM, the first Boxes cell, : , then the last one.'],
+      explain: 'SUM adds B2 to B4: 13 boxes.',
       tips: tipsFor(SUM_RANGE),
     }),
   ],

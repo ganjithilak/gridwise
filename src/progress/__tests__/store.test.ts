@@ -2,11 +2,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { defaultCourse } from '@/content';
-import { addItUp } from '@/content/excel/unit-01-first-formulas/lesson-01-add-it-up';
+import { addItUp as fullLesson } from '@/content/excel/unit-01-first-formulas/lesson-01-add-it-up';
 import { advance, recordCheck, startSession, type Summary } from '@/lessons/session';
 
 import { emptyProgress, fromSaved, STORE_VERSION, toSaved } from '../saved';
 import { dataOf, useProgress } from '../store';
+
+// These tests walk a session step by step, so they keep the lesson's first six exercises fixed.
+const addItUp = { ...fullLesson, exercises: fullLesson.exercises.filter((e) => !['xl.u1.l1.e7', 'xl.u1.l1.e8', 'xl.u1.l1.e9'].includes(e.id)) };
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),

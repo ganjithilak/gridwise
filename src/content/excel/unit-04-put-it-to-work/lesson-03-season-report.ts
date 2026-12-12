@@ -46,6 +46,14 @@ const dates: SheetSpec = {
   formats: { 'A1:D1': bold, 'B2:C2': { numFmt: 'date' }, D2: { numFmt: 'general' } },
 };
 
+/** The season's dates again, with the days worked out and the season's takings beside them. */
+const perDay: SheetSpec = {
+  cols: 6,
+  rows: 2,
+  grid: [['Season', 'Opened', 'Closed', 'Days', 'Takings', 'Per day'], ['2025–26', 45901, 46094, '=C2-B2', 12187]],
+  formats: { 'A1:F1': bold, 'B2:C2': { numFmt: 'date' }, D2: { numFmt: 'general' }, 'E2:F2': money },
+};
+
 /**
  * Fruit: back on the farm for the end of the season. Nothing new is taught here. Every
  * step is a job for the season's report, done with what Sharper Formulas and Words and
@@ -137,6 +145,51 @@ export const seasonReport: Lesson = {
       hints: ['The closing date minus the opening date.', '= C2 - B2'],
       explain: 'From 1 Sep to 13 Mar is 193 days. That is the season, start to finish.',
       tips: ['The later date comes first in the subtraction.', BASICS.bar],
+    }),
+    task({
+      id: 'xl.u4.l3.e7',
+      skill: 'xl.sum.range',
+      apply: true,
+      sheet: withCells(season, { B6: '=SUM(B2:B5)' }),
+      prompt: 'The report needs the season’s takings too. Total them in C6.',
+      cell: 'C6',
+      formula: '=SUM(C2:C5)',
+      uses: 'SUM',
+      hints: ['The same as the Kg total, one column along.', 'SUM , the first Takings cell , : , the last one'],
+      explain: 'The season took $12,187 across the four crops.',
+      tips: ['A report’s totals row usually has one total per column.', 'Check the total looks about right before moving on.'],
+    }),
+    {
+      id: 'xl.u4.l3.e8',
+      type: 'grid-task',
+      skill: 'xl.chart',
+      apply: true,
+      sheet: withCells(season, { B6: '=SUM(B2:B5)', C6: '=SUM(C2:C5)' }),
+      tools: ['chart'],
+      prompt: 'Add a chart comparing the kilograms of each crop: columns of A1:B5.',
+      checks: [{ type: 'chartOf', range: 'A1:B5', chartType: 'column' }],
+      hints: ['Leave the Total row out, or it dwarfs every crop.', 'Select A1:B5, tap Chart, then Column.', 'Four columns, apples the tallest.'],
+      explain: 'Apples lead and plums trail. The total stays out of the chart, so the crops compare fairly.',
+      tips: ['Never chart a total beside the parts it adds up.', 'A chart gives the report a picture to open with.'],
+      solution: [
+        { drag: 'A1:B5', say: 'Select the crops and kilograms.' },
+        { tool: 'chart', say: 'Chart.' },
+        { choose: { field: 'type', value: 'column' }, say: 'Column.' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
+    task({
+      id: 'xl.u4.l3.e9',
+      skill: 'xl.round',
+      apply: true,
+      sheet: perDay,
+      prompt: 'What did the stall take per trading day? Takings ÷ days, to the cent, in F2.',
+      cell: 'F2',
+      formula: '=ROUND(E2/D2,2)',
+      uses: 'ROUND',
+      hints: ['Divide the takings by the days, inside ROUND, to 2 places.', 'ROUND , E2 / D2 , comma , 2'],
+      explain: '$12,187 over 193 days is $63.14 a day: the figure to beat next season.',
+      tips: ['A per-day figure makes seasons of any length comparable.', 'D2 is a formula itself, and works like any number.'],
     }),
   ],
 };
