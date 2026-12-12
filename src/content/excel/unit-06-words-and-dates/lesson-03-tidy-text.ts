@@ -40,6 +40,11 @@ const typedCustomers = table(['Typed', 'Tidy'], [['  River Cafe'], ['Bay Deli   
 /** Practice: order numbers typed in small letters. */
 const typedOrders = table(['Typed', 'Order'], [['bd-031'], ['hm-207']]);
 
+/** Practice: crops typed with a doubled space in the middle. */
+const typedCrops = table(['Typed', 'Tidy'], [['Sweet   corn'], ['Snow  peas']]);
+/** Practice: another customer's email, typed with capitals. */
+const moreEmails = table(['Typed', 'Email'], [['Sales@BayDeli.com'], ['ORDERS@TOWNGROCER.COM']]);
+
 export const tidyText: Lesson = {
   id: 'xl.u6.l3',
   title: 'Tidy Text',
@@ -153,6 +158,34 @@ export const tidyText: Lesson = {
       explain: 'TRIM turned "Pears " into "Pears", so XLOOKUP found it: 5.',
       tips: ['#N/A from a lookup can be a stray space, not a missing item.', 'Tidy the thing you are looking for, inside the lookup.'],
     }),
+    task({
+      id: 'xl.u6.l3.e8',
+      skill: TRIM,
+      apply: true,
+      sheet: withCells(messy, { C2: '=TRIM(A2)', C3: '=TRIM(A3)' }),
+      prompt: 'Golden apples has spaces piled up in the middle. Tidy it in C4.',
+      cell: 'C4',
+      formula: '=TRIM(A4)',
+      uses: 'TRIM',
+      moreChips: ['LEN'],
+      hints: ['TRIM tidies spaces between words too.', 'TRIM , A4'],
+      explain: 'TRIM left one space between the words: Golden apples, 13 characters.',
+      tips: ['Between words, TRIM keeps exactly one space.', 'Compare the lengths before and after to see the change.'],
+    }),
+    task({
+      id: 'xl.u6.l3.e9',
+      skill: CASE,
+      apply: true,
+      sheet: withCells(scrappy, { B2: '=UPPER(TRIM(A2))' }),
+      prompt: 'The second code has a stray space and small letters. Fix it in B3.',
+      cell: 'B3',
+      formula: '=UPPER(TRIM(A3))',
+      uses: 'UPPER',
+      moreChips: ['LOWER'],
+      hints: ['TRIM inside UPPER, as in B2.', 'UPPER , TRIM , A3'],
+      explain: 'TRIM took the space off, and UPPER made it APL-0419: ready for the record.',
+      tips: ['Two fixes, one formula: one function inside the other.', 'Tidy the data before you look it up or count it.'],
+    }),
   ],
   practice: [
     task({
@@ -177,6 +210,54 @@ export const tidyText: Lesson = {
       uses: 'UPPER',
       hints: ['Which function gives capitals?', 'UPPER , A2'],
       explain: 'UPPER turned bd-031 into BD-031.',
+      tips: tipsFor(CASE),
+    }),
+    task({
+      id: 'xl.u6.l3.p3',
+      skill: TRIM,
+      sheet: typedCustomers,
+      prompt: 'Tidy the second customer’s name in B3.',
+      cell: 'B3',
+      formula: '=TRIM(A3)',
+      uses: 'TRIM',
+      hints: ['TRIM removes the spaces at the end.', 'TRIM , A3'],
+      explain: 'TRIM took the spaces off the end: Bay Deli.',
+      tips: tipsFor(TRIM),
+    }),
+    task({
+      id: 'xl.u6.l3.p4',
+      skill: TRIM,
+      sheet: typedCrops,
+      prompt: 'Sweet corn has extra spaces in the middle. Tidy it in B2.',
+      cell: 'B2',
+      formula: '=TRIM(A2)',
+      uses: 'TRIM',
+      hints: ['TRIM tidies spaces between words too.', 'TRIM , A2'],
+      explain: 'TRIM left one space between the words: Sweet corn.',
+      tips: tipsFor(TRIM),
+    }),
+    task({
+      id: 'xl.u6.l3.p5',
+      skill: CASE,
+      sheet: typedOrders,
+      prompt: 'Put the second order number into capitals in B3.',
+      cell: 'B3',
+      formula: '=UPPER(A3)',
+      uses: 'UPPER',
+      hints: ['UPPER gives capitals.', 'UPPER , A3'],
+      explain: 'UPPER gives HM-207.',
+      tips: tipsFor(CASE),
+    }),
+    task({
+      id: 'xl.u6.l3.p6',
+      skill: CASE,
+      sheet: moreEmails,
+      prompt: 'Emails are kept in small letters. Put the first one right in B2.',
+      cell: 'B2',
+      formula: '=LOWER(A2)',
+      uses: 'LOWER',
+      hints: ['LOWER gives small letters.', 'LOWER , A2'],
+      explain: 'LOWER gives sales@baydeli.com.',
       tips: tipsFor(CASE),
     }),
   ],

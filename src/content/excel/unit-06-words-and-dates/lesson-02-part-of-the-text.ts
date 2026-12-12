@@ -22,6 +22,13 @@ const orderNos = table(['Order', 'Customer'], [['RC-118'], ['HM-207'], ['BD-031'
 /** Practice: notes for the gate sign, which fits 20 characters. */
 const notes = table(['Note', 'Characters'], [['Gate is open'], ['Mind the ducks'], ['Back at 2']]);
 
+/** Customers' phone numbers. The first 2 digits are the area code. */
+const phones = table(['Phone', 'Area'], [['07 5512 3344'], ['02 9876 1100'], ['03 6123 4567']]);
+/** Short order codes: the customer's first 3 letters, then the order number. */
+const shortCodes = table(['Customer', 'Order', 'Code'], [['River Cafe', 118], ['Hill Market', 207], ['Bay Deli', 31]]);
+/** Practice: the farm's vehicles. The last 2 characters are the fleet number. */
+const vehicles = table(['Rego', 'Fleet no.'], [['FARM-21'], ['FARM-07'], ['FARM-12']]);
+
 export const partOfTheText: Lesson = {
   id: 'xl.u6.l2',
   title: 'Part of the Text',
@@ -144,6 +151,33 @@ export const partOfTheText: Lesson = {
       explain: 'PLM-041 has 7 characters, so IF shows Check. A slip is caught before it is filed.',
       tips: ['A function can be part of the question in IF.', BASICS.free],
     }),
+    task({
+      id: 'xl.u6.l2.e8',
+      skill: PARTS,
+      apply: true,
+      sheet: phones,
+      prompt: 'The first 2 digits of a phone number are its area code. Take it in B2.',
+      cell: 'B2',
+      formula: '=LEFT(A2,2)',
+      uses: 'LEFT',
+      moreChips: ['RIGHT', 'LEN'],
+      hints: ['The area code is at the start of the number.', 'LEFT , A2 , comma , 2'],
+      explain: '07 is the area code. As text, the 0 at the front is kept.',
+      tips: ['LEFT works on any text that follows a pattern.', 'Spaces in a phone number count as characters.'],
+    }),
+    task({
+      id: 'xl.u6.l2.e9',
+      skill: PARTS,
+      apply: true,
+      sheet: shortCodes,
+      prompt: 'A short code is the customer’s first 3 letters, then the order. Do C2.',
+      cell: 'C2',
+      formula: '=LEFT(A2,3)&B2',
+      uses: 'LEFT',
+      hints: ['LEFT for the letters, then & the order number.', 'LEFT , A2 , comma , 3 , ) , & , B2'],
+      explain: 'LEFT gives Riv, and & joins on 118: Riv118.',
+      tips: ['LEFT’s result can be joined on like any text.', 'Build the pieces first, then join them.'],
+    }),
   ],
   practice: [
     task({
@@ -168,6 +202,54 @@ export const partOfTheText: Lesson = {
       uses: 'LEN',
       hints: ['LEN counts characters.', 'LEN , A2'],
       explain: 'Gate is open has 12 characters, spaces included, so it fits.',
+      tips: tipsFor(LEN),
+    }),
+    task({
+      id: 'xl.u6.l2.p3',
+      skill: PARTS,
+      sheet: orderNos,
+      prompt: 'The last 3 characters are the order’s number. Take them out in B2.',
+      cell: 'B2',
+      formula: '=RIGHT(A2,3)',
+      uses: 'RIGHT',
+      hints: ['The number is at the end, so use RIGHT.', 'RIGHT , A2 , comma , 3'],
+      explain: 'RIGHT takes the last 3 characters: 118.',
+      tips: tipsFor(PARTS),
+    }),
+    task({
+      id: 'xl.u6.l2.p4',
+      skill: PARTS,
+      sheet: vehicles,
+      prompt: 'Take the fleet number, the last 2 characters, out of the rego in B2.',
+      cell: 'B2',
+      formula: '=RIGHT(A2,2)',
+      uses: 'RIGHT',
+      hints: ['The fleet number is at the end.', 'RIGHT , A2 , comma , 2'],
+      explain: 'RIGHT takes the last 2 characters: 21.',
+      tips: tipsFor(PARTS),
+    }),
+    task({
+      id: 'xl.u6.l2.p5',
+      skill: LEN,
+      sheet: notes,
+      prompt: 'Count the characters of the second note in B3.',
+      cell: 'B3',
+      formula: '=LEN(A3)',
+      uses: 'LEN',
+      hints: ['LEN needs only the cell to count.', 'LEN , A3'],
+      explain: 'Mind the ducks has 14 characters, spaces included.',
+      tips: tipsFor(LEN),
+    }),
+    task({
+      id: 'xl.u6.l2.p6',
+      skill: LEN,
+      sheet: notes,
+      prompt: 'Show "Fits" if the third note is 20 characters or fewer, else "Long".',
+      cell: 'B4',
+      formula: '=IF(LEN(A4)<=20,"Fits","Long")',
+      uses: 'LEN',
+      hints: ['The question inside IF: is the length at most 20?', 'IF , LEN , A4 , ) , <= 20 , comma , "Fits" , comma , "Long"'],
+      explain: 'Back at 2 has 9 characters, so it fits the sign.',
       tips: tipsFor(LEN),
     }),
   ],

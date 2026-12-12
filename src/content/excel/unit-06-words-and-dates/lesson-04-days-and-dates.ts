@@ -55,6 +55,13 @@ const cheese = dated(['Batch', 'Made', 'Ready'], [['Batch 1', 46082], ['Batch 2'
 /** Practice: feed orders and the day each will arrive. */
 const feed = dated(['Order', 'Arrives', 'Days to go'], [['Hay', 46106], ['Grain', 46101]], 'B', 'C');
 
+/** A field needs water again once more than 7 days have passed. */
+const waterNow = dated(['Field', 'Watered', 'Water now?'], [['North', 46093], ['Hill', 46080]], 'B');
+/** Practice: the fencing job, start to finish. */
+const fencing = dated(['Job', 'Start', 'Finish', 'Days'], [['Fence', 46080, 46094], ['Shed', 46070, 46091]], 'B:C', 'D');
+/** Practice: when each cow last saw the vet. */
+const vet = dated(['Cow', 'Vet visit', 'Days since'], [['Bella', 46067], ['Daisy', 46085]], 'B', 'C');
+
 export const daysAndDates: Lesson = {
   id: 'xl.u6.l4',
   title: 'Days and Dates',
@@ -165,6 +172,31 @@ export const daysAndDates: Lesson = {
       explain: '12 Mar to 16 Mar is 4 days. Open the sheet tomorrow and it will say 5.',
       tips: ['Days since: TODAY comes first. Days to go: it comes last.', 'In Excel, set a days column to General so it shows a number.'],
     }),
+    task({
+      id: 'xl.u6.l4.e8',
+      skill: DATES,
+      apply: true,
+      sheet: coolRoom,
+      prompt: 'Pears keep only 21 days. Work out their sell-by date in C3.',
+      cell: 'C3',
+      formula: '=B3+21',
+      hints: ['The stored date plus the days they keep.', '= B3 + 21'],
+      explain: 'Stored on 9 Mar, so they must be sold by 30 Mar 2026.',
+      tips: ['Different produce, different keeping times.', 'A sell-by date is a stored date plus days.'],
+    }),
+    task({
+      id: 'xl.u6.l4.e9',
+      skill: TODAY,
+      apply: true,
+      sheet: waterNow,
+      prompt: 'Water a field once over 7 days have passed. Show "Yes" or "No" for Hill.',
+      cell: 'C3',
+      formula: '=IF(TODAY()-B3>7,"Yes","No")',
+      uses: 'TODAY',
+      hints: ['The days since watering, inside IF’s question.', 'IF , TODAY ( ) - B3 > 7 , comma , "Yes" , comma , "No"'],
+      explain: 'Hill was watered 17 days ago, so Yes. Tomorrow the count goes up by itself.',
+      tips: ['TODAY() can sit inside IF like any other value.', 'A sheet with TODAY() is fresh every morning.'],
+    }),
   ],
   practice: [
     task({
@@ -188,6 +220,52 @@ export const daysAndDates: Lesson = {
       uses: 'TODAY',
       hints: ['The arrival date, minus TODAY.', '= B2 - TODAY'],
       explain: 'The hay arrives on 25 Mar: 9 days from 16 Mar.',
+      tips: tipsFor(TODAY),
+    }),
+    task({
+      id: 'xl.u6.l4.p3',
+      skill: DATES,
+      sheet: cheese,
+      prompt: 'When is batch 2 of the cheese ready? 21 days after it is made. Use C3.',
+      cell: 'C3',
+      formula: '=B3+21',
+      hints: ['The date it was made, plus 21 days.', '= B3 + 21'],
+      explain: 'Made on 10 Mar, so it is ready on 31 Mar 2026.',
+      tips: tipsFor(DATES),
+    }),
+    task({
+      id: 'xl.u6.l4.p4',
+      skill: DATES,
+      sheet: fencing,
+      prompt: 'How many days did the fencing take? Work it out in D2.',
+      cell: 'D2',
+      formula: '=C2-B2',
+      hints: ['The later date take away the earlier one.', '= C2 - B2'],
+      explain: 'From 27 Feb to 13 Mar: 14 days.',
+      tips: tipsFor(DATES),
+    }),
+    task({
+      id: 'xl.u6.l4.p5',
+      skill: TODAY,
+      sheet: feed,
+      prompt: 'How many days until the grain arrives? Work it out in C3.',
+      cell: 'C3',
+      formula: '=B3-TODAY()',
+      uses: 'TODAY',
+      hints: ['The arrival date take away today.', '= B3 - TODAY ( )'],
+      explain: 'The grain arrives on 20 Mar: 4 days to go.',
+      tips: tipsFor(TODAY),
+    }),
+    task({
+      id: 'xl.u6.l4.p6',
+      skill: TODAY,
+      sheet: vet,
+      prompt: 'How many days since Bella saw the vet? Work it out in C2.',
+      cell: 'C2',
+      formula: '=TODAY()-B2',
+      uses: 'TODAY',
+      hints: ['Today take away the date of the visit.', '= TODAY ( ) - B2'],
+      explain: 'Bella’s visit was 30 days ago.',
       tips: tipsFor(TODAY),
     }),
   ],
