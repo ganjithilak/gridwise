@@ -38,6 +38,12 @@ import { dropDownLists } from './unit-07-data-tools/lesson-03-drop-down-lists';
 import { pivotTables } from './unit-07-data-tools/lesson-04-pivot-tables';
 import { charts } from './unit-07-data-tools/lesson-05-charts';
 import { unit7Test } from './unit-07-data-tools/checkpoint';
+import { unit8Test } from './unit-08-totals-that-match/checkpoint';
+import { twoRulesAtOnce } from './unit-08-totals-that-match/lesson-01-two-rules-at-once';
+import { addUpWhatMatches } from './unit-08-totals-that-match/lesson-02-add-up-what-matches';
+import { theAverageThatMatches } from './unit-08-totals-that-match/lesson-03-the-average-that-matches';
+import { rulesFromTheSheet } from './unit-08-totals-that-match/lesson-04-rules-from-the-sheet';
+import { bestAndWorst } from './unit-08-totals-that-match/lesson-05-best-and-worst';
 import { cafeWeek } from './unit-04-put-it-to-work/lesson-01-cafe-week';
 import { markTheClass } from './unit-04-put-it-to-work/lesson-02-mark-the-class';
 import { seasonReport } from './unit-04-put-it-to-work/lesson-03-season-report';
@@ -109,6 +115,13 @@ export const excelCourse: Course = {
     { id: 'xl.dropdown', name: 'Drop-down lists' },
     { id: 'xl.pivot', name: 'Pivot tables' },
     { id: 'xl.chart', name: 'Charts' },
+    { id: 'xl.countifs', name: 'COUNTIFS' },
+    { id: 'xl.sumifs', name: 'SUMIFS' },
+    { id: 'xl.averageif', name: 'AVERAGEIF' },
+    { id: 'xl.averageifs', name: 'AVERAGEIFS' },
+    { id: 'xl.between', name: 'Rules for between' },
+    { id: 'xl.rulecell', name: 'A rule from a cell' },
+    { id: 'xl.maxifs', name: 'MAXIFS and MINIFS' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -169,6 +182,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(filterTheTable, highlightWhatMatters, dropDownLists, pivotTables, charts),
       checkpoint: unit7Test,
+    },
+    {
+      id: 'xl.u8',
+      title: 'Totals That Match',
+      summary: 'Count, total, average and rank only the rows that match every rule.',
+      stage: 'branches',
+      lessons: lessons(twoRulesAtOnce, addUpWhatMatches, theAverageThatMatches, rulesFromTheSheet, bestAndWorst),
+      checkpoint: unit8Test,
     },
     {
       id: 'xl.u4',

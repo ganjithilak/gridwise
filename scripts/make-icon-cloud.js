@@ -8,7 +8,6 @@
  * Playwright (`npx playwright` or a global install); nothing is downloaded or traced.
  * If the cloud's drawing changes in the app, change PUFFS and the face below to match.
  */
-const fs = require('fs');
 const path = require('path');
 
 const PUFFS = [
