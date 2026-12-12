@@ -8,6 +8,8 @@ export interface RangeValue {
   kind: 'range';
   addr: RangeAddr;
   rows: Scalar[][];
+  /** Reads any cell of the sheet the range is on, which may be another sheet than the formula's. */
+  read?: (addr: CellAddr) => Scalar;
 }
 
 /** What a function argument can be. */
@@ -24,6 +26,8 @@ export interface EvalEnv {
   context: EngineContext;
   /** Rows a filter has hidden. SUBTOTAL leaves them out; everything else counts them. */
   isHidden?: (row: number) => boolean;
+  /** Another sheet of the same workbook, by name (any case), or null when there is none. */
+  other?: (sheet: string) => EvalEnv | null;
 }
 
 const NUMERIC_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;

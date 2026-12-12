@@ -132,6 +132,41 @@ export interface RefSpan {
   start: number;
   end: number;
   text: string;
+  /** The sheet named in front of it ("Prices" for Prices!B2), if any. Not part of start/end/text. */
+  sheet?: string;
+}
+
+const PLAIN_SHEET_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** A sheet's name as a formula writes it: Prices, or 'Week 1' when it has a space or starts with a digit. */
+export function sheetPrefix(name: string): string {
+  return PLAIN_SHEET_NAME.test(name) && !isRefText(name) ? `${name}!` : `'${name.replace(/'/g, "''")}'!`;
+}
+
+/** The sheet name that ends just before `at` in `text` (which must hold a ! at at-1), or null. */
+export function sheetNameBefore(text: string, at: number): string | null {
+  if (text[at - 1] !== '!') return null;
+  let i = at - 2;
+  if (text[i] === "'") {
+    let name = '';
+    i--;
+    while (i >= 0) {
+      if (text[i] === "'") {
+        if (text[i - 1] === "'") {
+          name = "'" + name;
+          i -= 2;
+          continue;
+        }
+        return name;
+      }
+      name = text[i] + name;
+      i--;
+    }
+    return null;
+  }
+  let start = i + 1;
+  while (start > 0 && /[A-Za-z0-9_]/.test(text[start - 1])) start--;
+  return start <= i ? text.slice(start, i + 1) : null;
 }
 
 const SCAN_RE = new RegExp(`${REF_PATTERN}(?::${REF_PATTERN})?`, 'g');
@@ -163,7 +198,9 @@ export function scanRefs(text: string): RefSpan[] {
     // Part of a longer name (e.g. LOG10, or SUM2x) or a function call: not a reference.
     if (/[A-Za-z0-9_.$]/.test(before) || /[A-Za-z0-9_.(]/.test(after)) continue;
     const r = parseRange(m[0]);
-    if (r) out.push({ range: r, start, end, text: m[0] });
+    if (!r) continue;
+    const sheet = before === '!' ? sheetNameBefore(text, start) : null;
+    out.push(sheet ? { range: r, start, end, text: m[0], sheet } : { range: r, start, end, text: m[0] });
   }
   return out;
 }

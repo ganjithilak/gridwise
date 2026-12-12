@@ -24,6 +24,8 @@ export type ScriptStep =
   | { choose: { field: BuilderField; value: string }; say?: string }
   /** Press Apply on an open tool's form. */
   | { apply: true; say?: string }
+  /** Tap a sheet's tab at the bottom, by its name. */
+  | { sheet: string; say?: string }
   /** Cell only speaks: nothing on the sheet changes, so the selection stays where it was. */
   | { say: string };
 

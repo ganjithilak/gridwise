@@ -1,5 +1,5 @@
 import { FormulaSyntaxError, type ErrorCode } from './errors';
-import { normalizeRange, parseRef, refToString, type CellRef, type RangeAddr } from './refs';
+import { normalizeRange, parseRef, refToString, sheetPrefix, type CellRef, type RangeAddr } from './refs';
 import { tokenize, type Token } from './tokenizer';
 
 export type BinaryOp = '+' | '-' | '*' | '/' | '^' | '&' | '=' | '<>' | '<' | '>' | '<=' | '>=';
@@ -11,8 +11,9 @@ export type Node =
   | { type: 'err'; code: ErrorCode }
   /** A bare word that isn't TRUE/FALSE or a function call. Evaluates to #NAME?. */
   | { type: 'name'; name: string }
-  | { type: 'ref'; ref: CellRef }
-  | { type: 'range'; start: CellRef; end: CellRef }
+  /** `sheet` is set when the reference names another sheet: Prices!B2. */
+  | { type: 'ref'; ref: CellRef; sheet?: string }
+  | { type: 'range'; start: CellRef; end: CellRef; sheet?: string }
   | { type: 'unary'; op: '-' | '+'; arg: Node }
   | { type: 'percent'; arg: Node }
   | { type: 'binary'; op: BinaryOp; left: Node; right: Node }
@@ -107,6 +108,15 @@ class Parser {
         return { type: 'str', value: t.text.slice(1, -1).replace(/""/g, '"') };
       case 'err':
         return { type: 'err', code: t.text.toUpperCase() as ErrorCode };
+      case 'sheet': {
+        const name = sheetNameOf(t.text);
+        const next = this.peek();
+        if (next?.type !== 'ref') {
+          throw new FormulaSyntaxError(`After ${t.text} comes a cell on that sheet, like ${t.text}B2.`, t.end);
+        }
+        const node = this.prefix();
+        return { ...(node as Extract<Node, { type: 'ref' | 'range' }>), sheet: name };
+      }
       case 'ref': {
         const start = parseRef(t.text) as CellRef;
         const colon = this.peek();
@@ -215,6 +225,8 @@ export interface PrintOptions {
  */
 export function printNode(node: Node, opts: PrintOptions = {}): string {
   const ref = (r: CellRef) => refToString(opts.keepAbsolute ? r : { ...r, absCol: false, absRow: false });
+  // Sheet names are not case-sensitive, so they print in upper case like everything else.
+  const on = (sheet: string | undefined) => (sheet ? sheetPrefix(sheet.toUpperCase()) : '');
   const bpOf = (n: Node): number => {
     if (n.type === 'binary') return BINARY_BP[n.op];
     if (n.type === 'percent') return PERCENT_BP;
@@ -238,11 +250,11 @@ export function printNode(node: Node, opts: PrintOptions = {}): string {
       case 'name':
         return n.name;
       case 'ref':
-        return ref(n.ref);
+        return on(n.sheet) + ref(n.ref);
       case 'range': {
-        if (opts.keepAbsolute) return `${ref(n.start)}:${ref(n.end)}`;
+        if (opts.keepAbsolute) return `${on(n.sheet)}${ref(n.start)}:${ref(n.end)}`;
         const r = nodeRange(n);
-        return `${ref({ ...r.start, absCol: false, absRow: false })}:${ref({ ...r.end, absCol: false, absRow: false })}`;
+        return `${on(n.sheet)}${ref({ ...r.start, absCol: false, absRow: false })}:${ref({ ...r.end, absCol: false, absRow: false })}`;
       }
       case 'unary':
         return `${n.op}${wrap(n.arg, UNARY_BP)}`;
@@ -257,4 +269,10 @@ export function printNode(node: Node, opts: PrintOptions = {}): string {
     }
   };
   return print(node);
+}
+
+/** The name in a sheet token: Prices! is Prices, 'Week 1'! is Week 1. */
+export function sheetNameOf(token: string): string {
+  const bare = token.slice(0, -1);
+  return bare.startsWith("'") ? bare.slice(1, -1).replace(/''/g, "'") : bare;
 }

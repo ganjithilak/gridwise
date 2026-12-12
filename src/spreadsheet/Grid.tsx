@@ -116,9 +116,17 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
 
   const editing = state.editing;
   const editingFormula = editing !== null && isFormulaText(editing.text);
+  // Each reference keeps the colour it has in the formula bar, but only the ones on the
+  // sheet on screen are outlined here.
+  const away = state.tab !== state.home;
+  const shownName = sheet.name.toUpperCase();
+  const homeName = (controller.tabNames()[state.home] ?? '').toUpperCase();
   const refs = useMemo(
-    () => (editingFormula && editing ? scanRefs(editing.text) : []),
-    [editingFormula, editing],
+    () =>
+      (editingFormula && editing ? scanRefs(editing.text) : [])
+        .map((ref, i) => ({ ref, i }))
+        .filter(({ ref }) => (ref.sheet?.toUpperCase() ?? homeName) === shownName),
+    [editingFormula, editing, homeName, shownName],
   );
 
   // ---- turning a finger position into a cell ---------------------------------------------
@@ -277,7 +285,7 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
   const { selection, range } = state;
   const several = !sameRange(range, singleCell(selection));
   const celebrateRefs =
-    celebrate && sheet.isFormula(a1(celebrate.cell)) ? scanRefs(sheet.getRaw(a1(celebrate.cell))) : [];
+    celebrate && sheet.isFormula(a1(celebrate.cell)) ? scanRefs(sheet.getRaw(a1(celebrate.cell))).filter((ref) => !ref.sheet) : [];
   const ghostRange = ghostCell ? parseRange(ghostCell) : null;
   const ghostIsBlock = ghostRange !== null && !sameCell(ghostRange.start, ghostRange.end);
   const canFill = fillHandle && !locked && !editing;
@@ -289,7 +297,7 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
     const cells = [];
     for (let col = 0; col < sheet.cols; col++) {
       const addr = { col, row };
-      const here = editing !== null && selection.col === col && selection.row === row;
+      const here = editing !== null && !away && selection.col === col && selection.row === row;
       const value = sheet.getValue(addr);
       const format = sheet.getFormat(addr);
       let text: string;
@@ -403,7 +411,7 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
         </View>
         {rows}
 
-        {refs.map((ref, i) => {
+        {refs.map(({ ref, i }) => {
           const colour = c.refs[i % c.refs.length];
           return <SelectionOverlay key={`${ref.start}-${ref.text}`} rect={rectOf(ref.range)} color={colour} fill={`${colour}22`} dashed />;
         })}
@@ -425,17 +433,19 @@ export function Grid({ controller, state, locked = false, fillHandle = false, gh
           />
         ) : null}
 
-        {several ? (
+        {several && !away ? (
           // The whole block is tinted; the active cell inside it keeps its own outline.
           <SelectionOverlay rect={rectOf(range)} color={c.accent} fill={`${c.accent}1F`} handle={!editing} handleEdge={c.surface} bigHandle={canFill} />
         ) : null}
-        <SelectionOverlay
-          rect={rectOf(singleCell(selection))}
-          color={c.accent}
-          handle={!editing && !several}
-          handleEdge={c.surface}
-          bigHandle={canFill}
-        />
+        {away ? null : (
+          <SelectionOverlay
+            rect={rectOf(singleCell(selection))}
+            color={c.accent}
+            handle={!editing && !several}
+            handleEdge={c.surface}
+            bigHandle={canFill}
+          />
+        )}
 
         {fillPreview ? <SelectionOverlay rect={rectOf(fillPreview)} color={c.accent} dashed /> : null}
 

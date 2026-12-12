@@ -62,8 +62,17 @@ function binary(op: BinaryOp, a: Scalar, b: Scalar): Scalar {
   }
 }
 
+const noSheet = (name: string) => err('#REF!', `There's no sheet called ${name} in this workbook. Check the tab's name.`);
+
+/** The sheet a reference reads from: its own, or the one named in front of it. */
+function envOf(node: Extract<Node, { type: 'ref' | 'range' }>, env: EvalEnv): EvalEnv | null {
+  return node.sheet === undefined ? env : (env.other?.(node.sheet) ?? null);
+}
+
 /** Reads the cells a ref or range node covers. Cells outside the sheet are empty. */
-function readRange(node: Extract<Node, { type: 'ref' | 'range' }>, env: EvalEnv): RangeValue {
+function readRange(node: Extract<Node, { type: 'ref' | 'range' }>, home: EvalEnv): RangeValue | Scalar {
+  const env = envOf(node, home);
+  if (!env) return noSheet(node.sheet as string);
   const addr = nodeRange(node);
   const lastRow = Math.min(addr.end.row, env.rows - 1);
   const lastCol = Math.min(addr.end.col, env.cols - 1);
@@ -73,7 +82,7 @@ function readRange(node: Extract<Node, { type: 'ref' | 'range' }>, env: EvalEnv)
     for (let col = addr.start.col; col <= lastCol; col++) line.push(env.getCell({ col, row }));
     rows.push(line);
   }
-  return { kind: 'range', addr, rows };
+  return { kind: 'range', addr, rows, read: env.getCell };
 }
 
 /** A value used directly in a calculation: one cell, never a block. */
@@ -87,8 +96,10 @@ function scalarOf(node: Node, env: EvalEnv): Scalar {
       return err(node.code);
     case 'name':
       return err('#NAME?', `"${node.name}" isn't a cell address or a function name. Check the spelling.`);
-    case 'ref':
-      return env.getCell({ col: node.ref.col, row: node.ref.row });
+    case 'ref': {
+      const on = envOf(node, env);
+      return on ? on.getCell({ col: node.ref.col, row: node.ref.row }) : noSheet(node.sheet as string);
+    }
     case 'range':
       return err('#VALUE!', RANGE_NEEDS_FUNCTION);
     case 'unary': {

@@ -524,12 +524,14 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
       const criteria = criteriaArg(rule);
       if (isError(criteria)) return criteria;
       // The cells to add start at the top-left of sum_range and follow the shape of `range`.
-      const from = (sumRange ?? range).addr.start;
+      const target = sumRange ?? range;
+      const from = target.addr.start;
+      const read = target.read ?? env.getCell;
       let total = 0;
       for (let r = 0; r < range.rows.length; r++) {
         for (let c = 0; c < range.rows[r].length; c++) {
           if (!meets(range.rows[r][c], criteria)) continue;
-          const v = env.getCell({ col: from.col + c, row: from.row + r });
+          const v = read({ col: from.col + c, row: from.row + r });
           if (isError(v)) return v;
           if (typeof v === 'number') total += v;
         }
@@ -579,12 +581,14 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
       const criteria = criteriaArg(rule);
       if (isError(criteria)) return criteria;
       // As in SUMIF, the cells to average start at the top-left of average_range and follow the shape of `range`.
-      const from = (averageRange ?? range).addr.start;
+      const target = averageRange ?? range;
+      const from = target.addr.start;
+      const read = target.read ?? env.getCell;
       const numbers: number[] = [];
       for (let r = 0; r < range.rows.length; r++) {
         for (let c = 0; c < range.rows[r].length; c++) {
           if (!meets(range.rows[r][c], criteria)) continue;
-          const v = env.getCell({ col: from.col + c, row: from.row + r });
+          const v = read({ col: from.col + c, row: from.row + r });
           if (isError(v)) return v;
           if (typeof v === 'number') numbers.push(v);
         }

@@ -152,6 +152,20 @@ compost bags and supplier names. DATE and TODAY formulas show as dates by themse
 cases for DATE, YEAR, MONTH, DAY, EDATE, EOMONTH, WEEKDAY, NETWORKDAYS, ROUNDUP, ROUNDDOWN
 and PROPER are in `functions.test.ts` and the `dates` sheet of `parity-seed.json`.
 
+## Branches — Bigger Workbooks (new, 12 Dec 2026, Pro)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Another Sheet | a cell on another sheet (tap the tab mid-formula; quotes for names with a space); sums that mix this sheet and another | references, arithmetic | Weekly picking sheets behind a Summary; orders priced from a Prices sheet; next week's prices; comparing weeks |
+| Totals Across Sheets | ranges on another sheet in SUM, MAX, COUNTIF; lookups and SUMIF into a table on another sheet (tapping this sheet's tab to point back) | SUM, MAX, COUNTIF, VLOOKUP, SUMIF | Week totals and best crops; prices looked up from the Prices sheet; crop totals from the Sales log |
+| One Summary | the same cell on every sheet (week 1 + week 2 + week 3); filling a cross-sheet formula down | fill, MAX, AVERAGE | The season by crop: total, best week, average week; the season's grand total; takings filled down |
+
+Workbooks are new in the app: a sheet can list `tabs` (other sheets, by name) and formulas
+reach them as `Prices!B2` or `'Week 1'!B2:B4`. Tabs sit along the bottom of the sheet; mid-formula
+a tap on a tab brings that sheet up to point at, and Enter goes back. Demos tap tabs with a
+`{ sheet: 'Week 1' }` step, which `typing()` writes for itself. Tab names are never retold in
+other worlds. Freeze panes are still not taught: every sheet in the course fits on one screen.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2
