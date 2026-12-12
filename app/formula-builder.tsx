@@ -123,7 +123,7 @@ function FormulaBuilderScreen() {
   const play = useGo<BuildChallenge>();
   if (!g.hydrated) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
   const begin = () => play.start((seed) => buildRound(g.taught, g.newest, g.tier, seed));
-  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
+  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="builder" />;
   if (!play.go) {
     const open = BUILDER_SKILLS.some((s) => g.taught.has(s));
     return (
