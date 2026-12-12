@@ -69,7 +69,7 @@ path for any app with accounts.
 Google Play also asks for a public web page: **https://gridwise.expo.app/delete-account**
 (`app/delete-account.tsx`). It gives the in-app steps, the same steps on the web version
 (https://gridwise.expo.app/account, for people who no longer have the app), and an email
-request once `SUPPORT_EMAIL` in `src/support.ts` is set. If an email request comes in, check it
+request to gridwise.app.team@gmail.com (`SUPPORT_EMAIL` in `src/support.ts`). If an email request comes in, check it
 comes from the account's address, then delete the user in Authentication > Users; the cascade
 does the rest. The page promises it within 7 days and a reply to confirm.
 
