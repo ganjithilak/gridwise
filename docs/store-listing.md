@@ -6,6 +6,8 @@ subscription and no in-app purchases. The build and submit steps are in
 
 "Excel" is Microsoft's trademark. It is used here only to say what the app teaches, never in
 the app's name, subtitle or icon (App Store guideline 5.2.1; Google Play's metadata policy).
+The Google Play short description names Excel in that teaching sense (chosen 12 Dec 2026), and
+the full description ends with the line saying Gridwise is not made by or affiliated with Microsoft.
 
 ## Names
 
@@ -14,7 +16,7 @@ the app's name, subtitle or icon (App Store guideline 5.2.1; Google Play's metad
 | App name (App Store) | 30 | Gridwise: Learn Spreadsheets |
 | App name (Google Play) | 30 | Gridwise: Learn Spreadsheets |
 | Subtitle (App Store) | 30 | Hands-on lessons, no quizzes |
-| Short description (Google Play) | 80 | Learn spreadsheets by doing: short lessons in a real, working sheet. |
+| Short description (Google Play) | 80 | Learn Excel on your phone. Start from zero, finish like a pro. |
 
 If "Gridwise" is taken on either store, the fallback is "Gridwise Sheets".
 
