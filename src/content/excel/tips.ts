@@ -99,6 +99,12 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.workdays': ['NETWORKDAYS counts Monday to Friday, both ends included.', 'Holidays go in third, as a range of dates.'],
   'xl.roundupdown': ['ROUNDUP always goes up, ROUNDDOWN always goes down.', 'Places of -1 round to tens.'],
   'xl.proper': ['PROPER gives each word a capital first letter.', 'Put TRIM inside to clear stray spaces as well.'],
+  'xl.sheetref': ['Mid-formula, tap a tab, then a cell on that sheet.', 'A name with a space goes in single quotes.'],
+  'xl.sheetmath': ['A formula can mix cells from this sheet and others.', 'With no sheet name, a cell is on the formula’s own sheet.'],
+  'xl.sheetrange': ['Tap the tab, then drag. The range keeps the sheet’s name.', 'SUM, MAX, COUNTIF and the rest all reach across.'],
+  'xl.sheetlookup': ['Keep a list on its own sheet and look things up in it.', 'Tap this sheet’s tab to point back at a cell here.'],
+  'xl.acrosssheets': ['Sheets laid out alike keep each thing in the same cell.', 'Tap a tab after each sign to point at the next sheet.'],
+  'xl.sheetfill': ['A fill moves the references on every sheet together.', 'Get the first row right, then drag the corner.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 

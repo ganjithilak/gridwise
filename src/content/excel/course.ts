@@ -50,6 +50,10 @@ import { makeADate } from './unit-10-dates-and-numbers/lesson-01-make-a-date';
 import { monthsAhead } from './unit-10-dates-and-numbers/lesson-02-months-ahead';
 import { weekdays } from './unit-10-dates-and-numbers/lesson-03-weekdays';
 import { upDownAndProper } from './unit-10-dates-and-numbers/lesson-04-up-down-and-proper';
+import { unit11Test } from './unit-11-bigger-workbooks/checkpoint';
+import { anotherSheet } from './unit-11-bigger-workbooks/lesson-01-another-sheet';
+import { totalsAcrossSheets } from './unit-11-bigger-workbooks/lesson-02-totals-across-sheets';
+import { oneSummary } from './unit-11-bigger-workbooks/lesson-03-one-summary';
 import { whereIsIt } from './unit-09-find-anything/lesson-01-where-is-it';
 import { indexAndMatch } from './unit-09-find-anything/lesson-02-index-and-match';
 import { inWhichBand } from './unit-09-find-anything/lesson-03-in-which-band';
@@ -145,6 +149,12 @@ export const excelCourse: Course = {
     { id: 'xl.workdays', name: 'NETWORKDAYS' },
     { id: 'xl.roundupdown', name: 'ROUNDUP and ROUNDDOWN' },
     { id: 'xl.proper', name: 'PROPER' },
+    { id: 'xl.sheetref', name: 'A cell on another sheet' },
+    { id: 'xl.sheetmath', name: 'Sums with another sheet' },
+    { id: 'xl.sheetrange', name: 'Ranges on another sheet' },
+    { id: 'xl.sheetlookup', name: 'Look up on another sheet' },
+    { id: 'xl.acrosssheets', name: 'The same cell on every sheet' },
+    { id: 'xl.sheetfill', name: 'Fill across sheets' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -229,6 +239,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(makeADate, monthsAhead, weekdays, upDownAndProper),
       checkpoint: unit10Test,
+    },
+    {
+      id: 'xl.u11',
+      title: 'Bigger Workbooks',
+      summary: 'Spread the work over several sheets and bring it together with formulas.',
+      stage: 'branches',
+      lessons: lessons(anotherSheet, totalsAcrossSheets, oneSummary),
+      checkpoint: unit11Test,
     },
     {
       id: 'xl.u4',

@@ -17,11 +17,17 @@ import type { ToolId } from '@/spreadsheet/controller';
  * solution can never drift out of step with the answer.
  */
 
-const TOKEN = /"[^"]*"|\$?[A-Z]{1,3}\$?[1-9][0-9]*|[A-Z][A-Z0-9]*\(|TRUE|FALSE|\d+(?:\.\d+)?|<=|>=|<>|[=+\-*/(),:<>&]/g;
+const TOKEN = /"[^"]*"|(?:[A-Za-z_][A-Za-z0-9_]*|'(?:[^']|'')*')!|\$?[A-Z]{1,3}\$?[1-9][0-9]*|[A-Z][A-Z0-9]*\(|TRUE|FALSE|\d+(?:\.\d+)?|<=|>=|<>|[=+\-*/(),:<>&]/g;
 const REF = /^(\$?)([A-Z]{1,3})(\$?)([1-9][0-9]*)$/;
 const KEYPAD = new Set(['=', '+', '-', '*', '/', '(', ')', ':', ',']);
 
 const tokensOf = (formula: string): string[] => formula.match(TOKEN) ?? [];
+const SHEET = /^(?:([A-Za-z_][A-Za-z0-9_]*)|'((?:[^']|'')*)')!$/;
+/** The sheet a token names (Prices! or 'Week 1'!), or null for any other token. */
+const sheetOf = (token: string): string | null => {
+  const m = SHEET.exec(token);
+  return m ? (m[1] ?? m[2].replace(/''/g, "'")) : null;
+};
 
 /** The ready-made pieces a formula needs that the keypad has no key for, in the order they appear. */
 export function chipsIn(formula: string): string[] {
@@ -48,6 +54,11 @@ interface TypingOptions {
   says?: (string | null)[];
   /** Ranges are picked by dragging across them instead of tap, colon, tap. */
   drag?: boolean;
+  /**
+   * The name of the sheet being typed in, needed only when a formula points at another
+   * sheet and then back at its own: the way back is a tap on this tab.
+   */
+  home?: string;
 }
 
 /** The taps and key presses that put `formula` into `cell`, exactly as a learner would make them. */
@@ -69,10 +80,24 @@ export function typing(cell: string, formula: string, opts: TypingOptions = {}):
   // Brackets left open at the end are closed by Enter, so they are never typed.
   let last = tokens.length;
   while (last > 0 && tokens[last - 1] === ')') last--;
+  // The sheet on screen: null while it is the one being typed in.
+  let away: string | null = null;
 
   for (let i = 0; i < last; i++) {
     const token = tokens[i];
     const next = tokens[i + 1];
+    const sheet = sheetOf(token);
+    if (sheet !== null) {
+      if (sheet !== away) steps.push({ sheet, ...say(`Tap the ${sheet} tab.`) });
+      away = sheet;
+      continue;
+    }
+    if (away !== null && REF.test(token) && sheetOf(tokens[i - 1] ?? '') === null && tokens[i - 1] !== ':') {
+      // A reference to the sheet being typed in, after one on another sheet: go back to it.
+      if (!opts.home) throw new Error(`typing(${cell}, ${formula}): say which sheet is home to point back at it`);
+      steps.push({ sheet: opts.home, ...say(`Tap the ${opts.home} tab.`) });
+      away = null;
+    }
     if (i === 0 && token === '=') {
       // A function key brings its own =.
       if (!next?.endsWith('(')) steps.push({ key: '=', ...say('Start with =') });
@@ -163,7 +188,7 @@ export function task(o: FormulaTask): GridTaskExercise {
     type: 'grid-task',
     checks: checksFor(o),
     hints: [o.hints[0], o.hints[1], o.formula] as unknown as Hints,
-    solution: typing(o.cell, o.formula, { says: o.says, drag: o.drag }),
+    solution: typing(o.cell, o.formula, { says: o.says, drag: o.drag, home: o.sheet.name }),
     ...chipsFor(o),
     ...(o.tools ? { tools: o.tools } : {}),
   };
@@ -177,7 +202,7 @@ export function fix(o: FormulaTask & { broken: string }): FixFormulaExercise {
     type: 'fix-formula',
     checks: checksFor(o),
     hints: [o.hints[0], o.hints[1], o.formula] as unknown as Hints,
-    solution: typing(o.cell, o.formula, { replacing: o.broken, says: o.says }),
+    solution: typing(o.cell, o.formula, { replacing: o.broken, says: o.says, home: o.sheet.name }),
     ...chipsFor(o),
   };
 }
@@ -190,7 +215,7 @@ export function demo(o: FormulaTask & { script: ScriptStep[]; scriptChips?: stri
     script: o.script,
     checks: checksFor(o),
     hints: [o.hints[0], o.hints[1], o.formula] as unknown as Hints,
-    solution: typing(o.cell, o.formula, { says: o.says, drag: o.drag }),
+    solution: typing(o.cell, o.formula, { says: o.says, drag: o.drag, home: o.sheet.name }),
     // Whatever the demonstration presses has to be on the keyboard too.
     ...chipsFor(o, [...(o.scriptChips ?? []), ...o.script.flatMap((step) => ('chip' in step ? [step.chip] : []))]),
     ...(o.tools ? { tools: o.tools } : {}),

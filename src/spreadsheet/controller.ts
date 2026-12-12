@@ -30,6 +30,7 @@ import {
   sameCell,
   sameRange,
   Sheet,
+  sheetPrefix,
   shiftFormula,
   singleCell,
   toA1,
@@ -150,6 +151,13 @@ export interface SheetViewState {
   canUndo: boolean;
   /** A tool's form, open in the place of the keyboard. */
   builder: BuilderState | null;
+  /** The sheet tab on screen, counting from 0. */
+  tab: number;
+  /**
+   * The tab the selection belongs to. The same as `tab`, except while a formula is being
+   * typed and another sheet is on screen to point at.
+   */
+  home: number;
 }
 
 /**
@@ -168,15 +176,21 @@ export interface SheetCapture {
   formats?: Record<string, CellFormat>;
   /** The filter, rules, lists, charts and pivot tables, when they differ from the sheet the exercise opened with. */
   extras?: SheetExtras;
+  /** Cells changed on the workbook's other sheets, by sheet name. */
+  tabs?: Record<string, Record<string, string>>;
 }
 
 const POINTABLE_AFTER = '=+-*/^&(,:<>';
 const TRAILING_REF = /\$?[A-Z]{1,3}\$?[1-9][0-9]*$/;
+/** A reference just put in, with the sheet in front of it if it has one: one tap, so one backspace. */
+const TRAILING_SHEET_REF = /(?:[A-Za-z_][A-Za-z0-9_]*!|'(?:[^']|'')*'!)?\$?[A-Z]{1,3}\$?[1-9][0-9]*$/;
 const TRAILING_FUNCTION = /[A-Z][A-Z0-9.]*\($/;
 const TRAILING_TEXT = /"[^"]*"$/;
 const UNDO_LIMIT = 50;
 
 interface Remembered {
+  /** The tab whose cells these are. */
+  tab: number;
   cells: SheetSnapshot;
   extras: SheetExtras;
   selection: CellAddr;
@@ -228,7 +242,8 @@ export function fillArea(src: RangeAddr, target: CellAddr): RangeAddr | null {
  * how something is done, which is why a demo always behaves exactly like the real thing.
  */
 export class SheetController {
-  sheet: Sheet;
+  /** Every sheet of the workbook, in tab order. The first is the exercise's own. */
+  private book: Sheet[];
   private state: SheetViewState;
   private listeners = new Set<() => void>();
   /** The sheet this one started from, which is what `capture` and `restore` measure against. */
@@ -244,8 +259,45 @@ export class SheetController {
   constructor(spec: SheetSpec, select = 'A1') {
     this.spec = spec;
     this.select = select;
-    this.sheet = Sheet.fromSpec(spec);
+    this.book = [...Sheet.fromSpec(spec).tabs()];
     this.state = this.fresh(0, a1(select));
+  }
+
+  /** The sheet on screen. */
+  get sheet(): Sheet {
+    return this.book[this.state.tab] ?? this.book[0];
+  }
+
+  /** The exercise's own sheet, the first tab, wherever the learner is looking. */
+  get main(): Sheet {
+    return this.book[0];
+  }
+
+  /** The sheet the selection is on: where typing goes. */
+  private get homeSheet(): Sheet {
+    return this.book[this.state.home] ?? this.book[0];
+  }
+
+  /** The workbook's tab names, in order. */
+  tabNames(): string[] {
+    return this.book.map((sheet) => sheet.name);
+  }
+
+  /**
+   * A tap on a sheet's tab. Mid-formula, right after a sign or bracket, it brings that sheet
+   * up to point at, as in Excel; anywhere else it finishes the typing first.
+   */
+  showTab(index: number): void {
+    if (index < 0 || index >= this.book.length || index === this.state.tab) return;
+    const { editing } = this.state;
+    if (this.state.builder) this.cancelBuilder();
+    if (editing && (index === this.state.home || this.canPoint(editing))) {
+      this.set({ ...this.state, tab: index });
+      return;
+    }
+    if (editing && !this.commit()) return;
+    const start = { col: 0, row: 0 };
+    this.set({ ...this.state, tab: index, home: index, selection: start, range: singleCell(start), clipboard: null });
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -259,7 +311,7 @@ export class SheetController {
   reset(spec: SheetSpec, select = 'A1'): void {
     this.spec = spec;
     this.select = select;
-    this.sheet = Sheet.fromSpec(spec);
+    this.book = [...Sheet.fromSpec(spec).tabs()];
     this.history = [];
     this.done = [];
     this.set(this.fresh(this.state.version + 1, a1(select)));
@@ -268,21 +320,37 @@ export class SheetController {
   /** Everything needed to put the sheet back exactly as it is now, half-typed formula included. */
   capture(): SheetCapture {
     const start = Sheet.fromSpec(this.spec);
+    const main = this.main;
     const cells: Record<string, string> = {};
     const formats: Record<string, CellFormat> = {};
-    for (let row = 0; row < this.sheet.rows; row++) {
-      for (let col = 0; col < this.sheet.cols; col++) {
+    for (let row = 0; row < main.rows; row++) {
+      for (let col = 0; col < main.cols; col++) {
         const addr = { col, row };
-        const raw = this.sheet.getRaw(addr);
+        const raw = main.getRaw(addr);
         if (raw !== start.getRaw(addr)) cells[toA1(addr)] = raw;
-        if (!sameFormat(this.sheet.getFormat(addr), start.getFormat(addr))) formats[toA1(addr)] = this.sheet.getFormat(addr);
+        if (!sameFormat(main.getFormat(addr), start.getFormat(addr))) formats[toA1(addr)] = main.getFormat(addr);
       }
     }
+    const onMain = this.state.home === 0;
     const { selection, range, editing } = this.state;
-    const out: SheetCapture = { cells, selection: toA1(selection), editing: editing?.text ?? null };
-    if (!sameRange(range, singleCell(selection))) out.range = rangeToA1(range);
+    const out: SheetCapture = { cells, selection: onMain ? toA1(selection) : this.select, editing: onMain ? (editing?.text ?? null) : null };
+    if (onMain && !sameRange(range, singleCell(selection))) out.range = rangeToA1(range);
     if (Object.keys(formats).length > 0) out.formats = formats;
-    if (!sameExtras(this.sheet.getExtras(), start.getExtras())) out.extras = cloneExtras(this.sheet.getExtras());
+    if (!sameExtras(main.getExtras(), start.getExtras())) out.extras = cloneExtras(main.getExtras());
+    const tabs: Record<string, Record<string, string>> = {};
+    this.book.slice(1).forEach((sheet, i) => {
+      const was = start.tabs()[i + 1];
+      if (!was) return;
+      const changed: Record<string, string> = {};
+      for (let row = 0; row < sheet.rows; row++) {
+        for (let col = 0; col < sheet.cols; col++) {
+          const raw = sheet.getRaw({ col, row });
+          if (raw !== was.getRaw({ col, row })) changed[toA1({ col, row })] = raw;
+        }
+      }
+      if (Object.keys(changed).length > 0) tabs[sheet.name] = changed;
+    });
+    if (Object.keys(tabs).length > 0) out.tabs = tabs;
     return out;
   }
 
@@ -311,7 +379,17 @@ export class SheetController {
     const selection = wanted && sheet.inBounds(wanted) ? wanted : a1(this.select);
     const area = typeof capture.range === 'string' ? parseRange(capture.range) : null;
     const range = area && sheet.inBounds(area.end) && inRange(selection, area) ? area : singleCell(selection);
-    this.sheet = sheet;
+    if (capture.tabs && typeof capture.tabs === 'object') {
+      for (const [name, changed] of Object.entries(capture.tabs)) {
+        const tab = name === sheet.name ? null : sheet.tab(name);
+        if (!tab || !changed || typeof changed !== 'object') continue;
+        for (const [key, raw] of Object.entries(changed)) {
+          const addr = parseA1(key);
+          if (addr && tab.inBounds(addr) && typeof raw === 'string') tab.setRaw(addr, raw);
+        }
+      }
+    }
+    this.book = [...sheet.tabs()];
     this.history = [];
     this.set({
       ...this.fresh(this.state.version + 1, selection),
@@ -339,12 +417,26 @@ export class SheetController {
       } else this.set({ ...this.state, selection: addr, range: singleCell(addr) });
       return;
     }
-    if (sameCell(addr, selection)) return;
+    const away = this.state.tab !== this.state.home;
+    if (!away && sameCell(addr, selection)) return;
     if (this.canPoint(editing)) {
-      this.point(editing, toA1(addr));
+      this.point(editing, this.onTab(toA1(addr)));
       return;
     }
+    // Away on another sheet, a tap can only point.
+    if (away) return;
     if (this.commit()) this.set({ ...this.state, selection: addr, range: singleCell(addr) });
+  }
+
+  /** A reference as typed from the sheet on screen: with that sheet's name when it isn't the one being typed in. */
+  private onTab(ref: string): string {
+    if (this.state.tab === this.state.home) return ref;
+    const prefix = sheetPrefix(this.sheet.name);
+    // The far end of a range typed with the colon key: the sheet is already named at its start.
+    const text = this.state.editing?.text ?? '';
+    const start = /([A-Za-z_][A-Za-z0-9_]*!|'(?:[^']|'')*'!)\$?[A-Z]{1,3}\$?[1-9][0-9]*:$/.exec(text);
+    if (start && start[1].toUpperCase() === prefix.toUpperCase()) return ref;
+    return prefix + ref;
   }
 
   /**
@@ -365,8 +457,9 @@ export class SheetController {
       this.set({ ...this.state, selection: from, range: area });
       return;
     }
-    if (inRange(selection, area) || !this.canPoint(editing)) return;
-    this.point(editing, rangeToA1(area));
+    const away = this.state.tab !== this.state.home;
+    if ((!away && inRange(selection, area)) || !this.canPoint(editing)) return;
+    this.point(editing, this.onTab(rangeToA1(area)));
   }
 
   /** Selects a block by name ("B2:B6"), as a drag across it would. */
@@ -447,7 +540,7 @@ export class SheetController {
     const editing = this.state.editing ?? { text: '', pointed: null, error: null };
     let text = editing.text;
     if (key === 'backspace') {
-      const chunk = TRAILING_REF.exec(text) ?? TRAILING_FUNCTION.exec(text) ?? TRAILING_TEXT.exec(text);
+      const chunk = TRAILING_SHEET_REF.exec(text) ?? TRAILING_FUNCTION.exec(text) ?? TRAILING_TEXT.exec(text);
       // References, function names and ready-made words go in as one tap, so they come out as one tap.
       text = text.slice(0, text.length - (chunk ? chunk[0].length : 1));
     } else if ((FUNCTION_KEYS as readonly string[]).includes(key)) {
@@ -477,6 +570,7 @@ export class SheetController {
   commit(): boolean {
     const { editing, selection } = this.state;
     if (!editing) return true;
+    const sheet = this.homeSheet;
     let text = editing.text;
     if (isFormulaText(text)) {
       text = closeBrackets(text);
@@ -487,25 +581,27 @@ export class SheetController {
       }
     } else {
       // A cell with a drop-down list takes only what is on the list, as in Excel.
-      const list = validationAt(this.sheet.getExtras().validations, selection);
-      if (list && !allowed(list, this.sheet, text)) {
+      const list = validationAt(sheet.getExtras().validations, selection);
+      if (list && !allowed(list, sheet, text)) {
         this.done.push('refused');
         this.set({
           ...this.state,
-          editing: { ...editing, pointed: null, error: `“${text}” isn't on this cell's list. Select one of: ${listItems(list, this.sheet).join(', ')}.` },
+          tab: this.state.home,
+          editing: { ...editing, pointed: null, error: `“${text}” isn't on this cell's list. Select one of: ${listItems(list, sheet).join(', ')}.` },
         });
         return false;
       }
     }
-    this.remember();
-    this.sheet.setRaw(selection, text);
-    this.changed({ range: singleCell(selection), editing: null });
+    this.remember(this.state.home);
+    sheet.setRaw(selection, text);
+    // Enter goes back to the sheet being typed in, as in Excel.
+    this.changed({ range: singleCell(selection), editing: null, tab: this.state.home });
     return true;
   }
 
   /** Escape: stop typing and leave the cell as it was. */
   cancel(): void {
-    if (this.state.editing) this.set({ ...this.state, editing: null });
+    if (this.state.editing) this.set({ ...this.state, editing: null, tab: this.state.home });
   }
 
   // ---- beyond typing: fill, AutoSum, formats, sort, undo, copy and paste -----------------
@@ -613,9 +709,12 @@ export class SheetController {
     const last = this.history.pop();
     if (!last) return false;
     this.done.push('undo');
-    this.sheet.restore(last.cells);
-    this.sheet.setExtras(last.extras);
+    const sheet = this.book[last.tab] ?? this.main;
+    sheet.restore(last.cells);
+    sheet.setExtras(last.extras);
     this.set({
+      tab: last.tab,
+      home: last.tab,
       version: this.state.version + 1,
       selection: last.selection,
       range: last.range,
@@ -989,7 +1088,7 @@ export class SheetController {
   // ---- inside ------------------------------------------------------------------------
 
   private fresh(version: number, selection: CellAddr): SheetViewState {
-    return { version, selection, range: singleCell(selection), editing: null, clipboard: null, canUndo: false, builder: null };
+    return { version, selection, range: singleCell(selection), editing: null, clipboard: null, canUndo: false, builder: null, tab: 0, home: 0 };
   }
 
   private type(text: string): void {
@@ -998,8 +1097,9 @@ export class SheetController {
   }
 
   /** Keeps the sheet as it is now, so the next change can be undone. */
-  private remember(): void {
-    this.history.push({ cells: this.sheet.snapshot(), extras: cloneExtras(this.sheet.getExtras()), selection: this.state.selection, range: this.state.range });
+  private remember(tab = this.state.tab): void {
+    const sheet = this.book[tab] ?? this.main;
+    this.history.push({ tab, cells: sheet.snapshot(), extras: cloneExtras(sheet.getExtras()), selection: this.state.selection, range: this.state.range });
     if (this.history.length > UNDO_LIMIT) this.history.shift();
   }
 
