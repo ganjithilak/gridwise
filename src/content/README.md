@@ -22,3 +22,10 @@ inside the quotes of a formula. Numbers, cell references and IDs never change.
 - Keep a world's word no longer than the farm's where you can, and the same length for
   anything the text lessons count (Apples and Screws are both 6 letters).
 - A line that a word swap leaves reading badly goes in the vocabulary's `lines`, rewritten whole.
+- A world whose business is not weighed out by the kilo (Ledger Lane, the accounting world)
+  also has `lessons`: words and lines for one lesson or checkpoint alone, by its ID. That is
+  where a side story is retold by hand (the water tanks become cash floats, the sell-by dates
+  become invoice due dates). `bracketed` gives the short form for a unit in a heading's
+  brackets: "Stock (kg)" becomes "Stock (qty)".
+- After changing any farm lesson, read how it now tells in each world. A new side story (eggs,
+  hives, weather) passes straight through unless a world has words for it.

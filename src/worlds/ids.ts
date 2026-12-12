@@ -3,7 +3,7 @@
  * by the fence and its own records in every lesson's sheet. The course, the skills and the
  * learner's tree are the same in all of them, so changing world never loses progress.
  */
-export const WORLD_IDS = ['farm', 'build'] as const;
+export const WORLD_IDS = ['farm', 'build', 'books'] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
 
 export const isWorldId = (value: unknown): value is WorldId => (WORLD_IDS as readonly unknown[]).includes(value);
