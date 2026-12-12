@@ -1,7 +1,7 @@
 import type { SheetSpec } from '@/engine';
 import type { Lesson } from '@/lessons/types';
 
-import { choice, demo, table, task } from '../build';
+import { choice, demo, table, task, typing } from '../build';
 import { BASICS, FORMULAS, tipsFor } from '../tips';
 
 const FILTER = 'xl.filter';
@@ -78,6 +78,31 @@ const hillRun: SheetSpec = {
   ...table(['Customer', 'Route', 'Boxes'], [['Hill Market', 'Hill', 14], ['River Cafe', 'River', 6], ['Town Grocer', 'River', 9], ['Bay Deli', 'Hill', 4]], { footer: 'Total' }),
   table: 'A1:C5',
   autofilter: { table: 'A1:C5', col: 'B', show: ['Hill'] },
+};
+
+/** Orders waiting to be picked up from the shed, with a total row still to fill. */
+const pickup: SheetSpec = {
+  ...table(
+    ['Customer', 'Crop', 'Kg'],
+    [
+      ['River Cafe', 'Apples', 30],
+      ['Bay Deli', 'Pears', 12],
+      ['Hill Market', 'Apples', 25],
+      ['Town Grocer', 'Plums', 8],
+    ],
+    { footer: 'Total' },
+  ),
+  table: 'A1:C5',
+};
+/** Practice: the cool room's crates with a pears filter left on. */
+const cratesLeftOn: SheetSpec = { ...crates, table: 'A1:C6', autofilter: { table: 'A1:C6', col: 'B', show: ['Pears'] } };
+/** Practice: the deliveries, filtered to the River route. */
+const riverRun: SheetSpec = { ...hillRun, autofilter: { table: 'A1:C5', col: 'B', show: ['River'] } };
+/** Practice: four crates, filtered to apples, with a total to fill. */
+const appleCrates: SheetSpec = {
+  ...table(['Crate', 'Crop', 'Kg'], [['C1', 'Pears', 15], ['C2', 'Apples', 20], ['C3', 'Pears', 14], ['C5', 'Apples', 18]], { footer: 'Total' }),
+  table: 'A1:C5',
+  autofilter: { table: 'A1:C5', col: 'B', show: ['Apples'] },
 };
 
 export const filterTheTable: Lesson = {
@@ -235,6 +260,32 @@ export const filterTheTable: Lesson = {
         { apply: true, say: 'Apply. The Hill orders only.' },
       ],
     },
+    {
+      id: 'xl.u7.l1.e9',
+      type: 'grid-task',
+      skill: SUBTOTAL,
+      apply: true,
+      sheet: pickup,
+      tools: ['filter'],
+      chips: ['SUBTOTAL'],
+      prompt: 'Show only the apple orders, then total their kg in C6 with SUBTOTAL.',
+      checks: [
+        { type: 'filtered', filter: { table: 'A1:C5', col: 'B', show: ['Apples'] } },
+        { type: 'outcome', cell: 'C6', reference: '=SUBTOTAL(9,C2:C5)' },
+        { type: 'formulaUses', cell: 'C6', fn: 'SUBTOTAL' },
+      ],
+      hints: ['Two jobs: the filter on Crop, then the total.', 'Filter Crop to Apples. Then C6: SUBTOTAL, 9, comma, C2 : C5.', 'C6 should be =SUBTOTAL(9,C2:C5), showing 55.'],
+      explain: 'Two apple orders, 55 kg to load. Switch the filter to pears and the total becomes 12.',
+      tips: ['Filter first, then a total that follows the filter.', 'Together, a filter and SUBTOTAL answer “how much of…?”'],
+      solution: [
+        { tap: 'B2', say: 'Select a Crop cell.' },
+        { tool: 'filter', say: 'Open the filter.' },
+        { choose: { field: 'values', value: 'Pears' }, say: 'Untick Pears...' },
+        { choose: { field: 'values', value: 'Plums' }, say: '...and Plums.' },
+        { apply: true, say: 'Apply. Only apples show.' },
+        ...typing('C6', '=SUBTOTAL(9,C2:C5)', { drag: true }),
+      ],
+    },
   ],
   practice: [
     {
@@ -266,6 +317,65 @@ export const filterTheTable: Lesson = {
       uses: 'SUBTOTAL',
       hints: ['SUBTOTAL totals what the filter shows.', 'SUBTOTAL, 9, a comma, then the Boxes range.'],
       explain: '18 boxes go out on the Hill route. SUBTOTAL left the River orders out.',
+      tips: tipsFor(SUBTOTAL),
+      drag: true,
+    }),
+    {
+      id: 'xl.u7.l1.p3',
+      type: 'grid-task',
+      skill: FILTER,
+      sheet: { ...crates, table: 'A1:C6' },
+      tools: ['filter'],
+      prompt: 'Show only the crates over 15 kg.',
+      checks: [{ type: 'filtered', filter: { table: 'A1:C6', col: 'C', op: '>', value: '15' } }],
+      hints: ['Filter the Kg column with a condition.', 'Open Filter on the Kg column, tap >, then type 15.', 'Two crates should show: 20 and 18.'],
+      explain: 'Greater than 15 keeps the 20 kg and 18 kg crates.',
+      tips: tipsFor(FILTER),
+      solution: [
+        { tap: 'C2', say: 'Select a Kg cell.' },
+        { tool: 'filter', say: 'Open the filter.' },
+        { choose: { field: 'op', value: '>' }, say: 'Greater than...' },
+        { key: '1', say: '...15.' },
+        { key: '5' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l1.p4',
+      type: 'grid-task',
+      skill: FILTER,
+      sheet: cratesLeftOn,
+      tools: ['clearFilter'],
+      prompt: 'A pears filter is still on. Clear it so every crate shows.',
+      checks: [{ type: 'filtered', filter: { table: 'A1:C6' } }],
+      hints: ['One button takes the condition off.', 'Tap Clear filter.', 'All five crates should be back.'],
+      explain: 'Every crate is back in view.',
+      tips: tipsFor(FILTER),
+      solution: [{ tool: 'clearFilter', say: 'Clear filter.' }],
+    },
+    task({
+      id: 'xl.u7.l1.p5',
+      skill: SUBTOTAL,
+      sheet: riverRun,
+      prompt: 'River is showing. Total its boxes in C6 so the total follows the filter.',
+      cell: 'C6',
+      formula: '=SUBTOTAL(9,C2:C5)',
+      uses: 'SUBTOTAL',
+      hints: ['SUBTOTAL totals what the filter shows.', 'SUBTOTAL, 9, a comma, then the Boxes range.'],
+      explain: '15 boxes go out on the River route.',
+      tips: tipsFor(SUBTOTAL),
+      drag: true,
+    }),
+    task({
+      id: 'xl.u7.l1.p6',
+      skill: SUBTOTAL,
+      sheet: appleCrates,
+      prompt: 'Apples are showing. Total their kg in C6 so the total follows the filter.',
+      cell: 'C6',
+      formula: '=SUBTOTAL(9,C2:C5)',
+      uses: 'SUBTOTAL',
+      hints: ['A total that follows the filter needs SUBTOTAL.', 'SUBTOTAL, 9, a comma, then the whole Kg range.'],
+      explain: 'The two apple crates hold 38 kg.',
       tips: tipsFor(SUBTOTAL),
       drag: true,
     }),
