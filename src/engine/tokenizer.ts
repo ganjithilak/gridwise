@@ -6,6 +6,8 @@ export type TokenType =
   | 'str'
   | 'ident'
   | 'ref'
+  /** A sheet's name and its !, in front of a reference: Prices! or 'Week 1'!. */
+  | 'sheet'
   | 'err'
   | 'op'
   | 'lparen'
@@ -94,8 +96,33 @@ export function tokenize(src: string): Token[] {
       continue;
     }
 
+    if (ch === "'") {
+      i++;
+      while (i < n) {
+        if (src[i] === "'") {
+          if (src[i + 1] === "'") {
+            i += 2;
+            continue;
+          }
+          break;
+        }
+        i++;
+      }
+      if (src[i] !== "'" || src[i + 1] !== '!') {
+        throw new FormulaSyntaxError("A sheet name in quotes needs its closing ' and then !, like 'Week 1'!B2.", start);
+      }
+      i += 2;
+      push('sheet', start, i);
+      continue;
+    }
+
     if (isIdentStart(ch)) {
       while (isIdentPart(src[i])) i++;
+      if (src[i] === '!') {
+        i++;
+        push('sheet', start, i);
+        continue;
+      }
       let look = i;
       while (isSpace(src[look])) look++;
       const text = src.slice(start, i);

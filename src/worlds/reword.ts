@@ -51,6 +51,9 @@ const MACHINERY = new Set([
 /** Formulas and their pieces: only the text between double quotes is the learner's data. */
 const FORMULAS = new Set(['chip', 'chips', 'tokens', 'reference', 'formula', 'broken']);
 
+/** The key a sheet tab's name is reworded under: never reworded. */
+const TAB_NAME = '#tab-name';
+
 /** Where a sheet keeps what its cells hold. */
 const CELLS = new Set(['grid', 'cells']);
 
@@ -142,7 +145,8 @@ export function rewordText(text: string, vocabulary: Vocabulary, quotedOnly = fa
 /** A lesson, a unit or a whole course, reworded. Nothing is changed in place. */
 export function reword<T>(value: T, vocabulary: Vocabulary, key = ''): T {
   if (typeof value === 'string') {
-    if (MACHINERY.has(key)) return value;
+    // A sheet's tab name is how formulas reach it (Prices!B2), so it never changes.
+    if (MACHINERY.has(key) || key === 'sheet' || key === TAB_NAME) return value;
     // In a cell, = starts a formula. In a hint it may only be the first key to press.
     return rewordText(value, vocabulary, FORMULAS.has(key) || (CELLS.has(key) && value.startsWith('='))) as T;
   }
@@ -151,7 +155,11 @@ export function reword<T>(value: T, vocabulary: Vocabulary, key = ''): T {
     if (MACHINERY.has(key)) return value;
     const out: Record<string, unknown> = {};
     // A sheet's `cells` and `formats` are keyed by cell address: the address is not a word, what it holds may be.
-    for (const [k, v] of Object.entries(value)) out[k] = reword(v, vocabulary, /^[A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/.test(k) ? key : k);
+    // A sheet's name is its tab's name, which formulas use (Prices!B2): it is kept as it is.
+    const isSheet = 'cols' in value && 'rows' in value;
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = reword(v, vocabulary, isSheet && k === 'name' ? TAB_NAME : /^[A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/.test(k) ? key : k);
+    }
     return out as T;
   }
   return value;

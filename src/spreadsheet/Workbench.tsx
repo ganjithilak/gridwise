@@ -11,12 +11,13 @@ import { radius, useTheme } from '@/theme';
  * `bar` is usually a FormulaBar; leave it out for a sheet that is only read. `children`
  * is the grid, plus anything laid over it (such as "tap anywhere for Next").
  */
-export function Workbench({ bar, children, testID }: { bar?: ReactNode; children: ReactNode; testID?: string }) {
+export function Workbench({ bar, children, tabs, testID }: { bar?: ReactNode; children: ReactNode; tabs?: ReactNode; testID?: string }) {
   const c = useTheme();
   return (
     <View testID={testID ?? 'workbench'} style={[styles.frame, { backgroundColor: c.sunken, borderColor: `${c.accent}55`, shadowColor: '#000' }]}>
       {bar}
       <View style={styles.stage}>{children}</View>
+      {tabs}
     </View>
   );
 }

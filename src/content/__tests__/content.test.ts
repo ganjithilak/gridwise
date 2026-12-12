@@ -236,6 +236,20 @@ describe.each(exercises.map((e) => [e.exercise.id, e.exercise, e.kind] as const)
       expect((exercise.chips ?? []).length).toBeLessThanOrEqual(LIMITS.maxChips);
     });
 
+    if (exercise.sheet.tabs?.length) {
+      it('fits every sheet of its workbook, one row shorter to leave room for the tabs', () => {
+        for (const sheet of [exercise.sheet, ...(exercise.sheet.tabs ?? [])]) {
+          expect(sheet.cols).toBeLessThanOrEqual(LIMITS.maxCols);
+          expect(sheet.rows).toBeLessThanOrEqual(maxRows - 1);
+          expect((sheet.grid ?? []).length).toBeLessThanOrEqual(sheet.rows);
+        }
+        const names = [exercise.sheet.name ?? 'Sheet1', ...(exercise.sheet.tabs ?? []).map((t) => t.name)];
+        expect(new Set(names.map((n) => n.toUpperCase())).size).toBe(names.length);
+        // Short names, so three tabs fit across the narrowest phone.
+        for (const name of names) expect(name.length).toBeLessThanOrEqual(10);
+      });
+    }
+
     it('has at least one check, and is not already solved when it opens', () => {
       expect(exercise.checks.length).toBeGreaterThan(0);
       expect(checkController(exercise.checks, opened(exercise)).status).not.toBe('pass');
@@ -366,7 +380,8 @@ describe('wording', () => {
     ...exercises.flatMap(({ exercise }) => linesOf(exercise).map((text) => ({ where: exercise.id, text }))),
   ];
   const RULES: [string, RegExp][] = [
-    ['an exclamation mark', /!/],
+    // A ! in a reference to another sheet (Prices!B2) is part of the formula, not a shout.
+    ['an exclamation mark', /!(?!\$?[A-Z]{1,3}\$?[0-9])/],
     ['celebratory praise', /\b(oops|great job|well done|excellent|amazing|awesome|superstar|flawless|you got it)\b/i],
     // "Pick" stays for the harvest (apples picked, the Picked column); it is never a word for selecting.
     ['"pick" for select', /\b(pick(s|ed|ing)?|Picks?) (the|a|an|any|one|it|them|all|every|where|cells?|[A-Z]{1,2}[0-9]+)\b/],

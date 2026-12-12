@@ -17,6 +17,7 @@ import { capSetFor, comboLabel, forComputer, modifierKey, type Computer } from '
 import { TokenTray } from '@/spreadsheet/TokenTray';
 import { Toolbar } from '@/spreadsheet/Toolbar';
 import { useSheet } from '@/spreadsheet/useSheet';
+import { SheetTabs } from '@/spreadsheet/SheetTabs';
 import { Workbench } from '@/spreadsheet/Workbench';
 import { space } from '@/theme';
 
@@ -258,7 +259,7 @@ export function GridExercise({
   // A formula that is built from pieces is always open for building: there is no cell to tap.
   const buildCell = exercise.type === 'formula-build' ? exercise.cell : null;
   useEffect(() => {
-    if (buildCell && doing && !editing && controller.sheet.getRaw(a1(buildCell)) === '') controller.startEdit();
+    if (buildCell && doing && !editing && controller.main.getRaw(a1(buildCell)) === '') controller.startEdit();
   }, [buildCell, doing, editing, controller, state.version]);
 
   /** What the card says after a key press: clears an old nudge, or explains a press that did nothing. */
@@ -629,6 +630,7 @@ export function GridExercise({
       celebrate={phase === 'correct' ? celebrate : null}
     />
   );
+  const tabsView = <SheetTabs controller={controller} state={state} locked={locked || tray !== null} flash={player.flashKey} />;
   // A chart sits under its table, inside the sheet's window, and redraws as cells change.
   const charts = controller.sheet.getExtras().charts;
   const chartViews = charts.length > 0 ? <View style={styles.charts}>{charts.map((chart, i) => <ChartView key={`${chart.type}:${chart.range}:${i}`} chart={chart} sheet={controller.sheet} height={metrics.cardHeight >= 76 ? 150 : 124} />)}</View> : null;
@@ -645,7 +647,7 @@ export function GridExercise({
         layout={metrics.layout}
         onSheetSide={onSheetSide}
         sheet={
-          <Workbench bar={barView}>
+          <Workbench bar={barView} tabs={tabsView}>
             {gridView}
             {chartViews}
             {nextAnywhere}
@@ -664,7 +666,7 @@ export function GridExercise({
   return (
     <View style={styles.fill}>
       {cardView}
-      <Workbench bar={barView}>
+      <Workbench bar={barView} tabs={tabsView}>
         {gridView}
         {chartViews}
         {nextAnywhere}

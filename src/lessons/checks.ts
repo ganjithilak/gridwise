@@ -469,7 +469,7 @@ export function runChecks(checks: Check[], sheet: Sheet, view?: CheckView): Chec
 
 /** Runs the checks against everything a controller holds: cells, selection and shortcuts pressed. */
 export function checkController(checks: Check[], controller: SheetController): CheckOutcome {
-  return runChecks(checks, controller.sheet, {
+  return runChecks(checks, controller.main, {
     range: controller.getState().range,
     actions: controller.actions(),
   });

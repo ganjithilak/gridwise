@@ -41,6 +41,10 @@ export interface SheetSpec {
   validations?: Validation[];
   charts?: Chart[];
   pivots?: Pivot[];
+  /** This sheet's tab name. Sheet1 when not given. */
+  name?: string;
+  /** The workbook's other sheets, in tab order after this one. Formulas reach them as Name!B2. */
+  tabs?: (SheetSpec & { name: string })[];
 }
 
 export type SheetSnapshot = ReadonlyMap<string, CellData>;
@@ -117,6 +121,10 @@ export class Sheet {
   /** The filter, rules, lists, charts and pivot tables on this sheet. */
   private extras: SheetExtras = cloneExtras(NO_EXTRAS);
   private hidden: Set<number> | null = null;
+  /** This sheet's tab name. */
+  name = 'Sheet1';
+  /** Every sheet of the workbook, this one included, in tab order. Shared by all of them. */
+  private book: Sheet[] = [this];
 
   constructor(cols: number, rows: number, context: EngineContext = fixedContext) {
     this.cols = cols;
@@ -128,11 +136,48 @@ export class Sheet {
       context,
       getCell: (addr) => (this.inBounds(addr) ? this.getValue(addr) : null),
       isHidden: (row) => this.hiddenRows().has(row),
+      other: (name) => this.tab(name)?.env ?? null,
     };
   }
 
+  /** Every sheet of the workbook, in tab order. Just this one when it stands alone. */
+  tabs(): readonly Sheet[] {
+    return this.book;
+  }
+
+  /** The workbook's sheet with this name, in any case. */
+  tab(name: string): Sheet | null {
+    const wanted = name.toUpperCase();
+    return this.book.find((sheet) => sheet.name.toUpperCase() === wanted) ?? null;
+  }
+
+  /** Makes these sheets one workbook, in this order, so their formulas can reach each other. */
+  static link(sheets: Sheet[]): void {
+    for (const sheet of sheets) {
+      sheet.book = sheets;
+      sheet.cache.clear();
+      sheet.hidden = null;
+    }
+  }
+
+  /** A change anywhere in the workbook can change what any of its formulas show. */
+  private invalidate(): void {
+    for (const sheet of this.book) {
+      sheet.cache.clear();
+      sheet.hidden = null;
+    }
+  }
+
+  /** The sheet `spec` describes, joined to the other tabs it lists. */
   static fromSpec(spec: SheetSpec, context: EngineContext = fixedContext): Sheet {
+    const home = Sheet.alone(spec, context);
+    if (spec.tabs?.length) Sheet.link([home, ...spec.tabs.map((tab) => Sheet.alone(tab, context))]);
+    return home;
+  }
+
+  private static alone(spec: SheetSpec, context: EngineContext): Sheet {
     const sheet = new Sheet(spec.cols, spec.rows, context);
+    if (spec.name) sheet.name = spec.name;
     spec.grid?.forEach((line, row) => {
       line.forEach((value, col) => sheet.setInput({ col, row }, value));
     });
@@ -150,8 +195,16 @@ export class Sheet {
     return sheet;
   }
 
+  /** A copy of the whole workbook, to try things on. Returns the copy of this sheet. */
   clone(): Sheet {
+    const copies = this.book.map((sheet) => sheet.cloneAlone());
+    if (copies.length > 1) Sheet.link(copies);
+    return copies[this.book.indexOf(this)];
+  }
+
+  private cloneAlone(): Sheet {
     const copy = new Sheet(this.cols, this.rows, this.context);
+    copy.name = this.name;
     copy.cells = new Map(this.cells);
     copy.extras = cloneExtras(this.extras);
     return copy;
@@ -213,8 +266,7 @@ export class Sheet {
   }
 
   private changedExtras(): void {
-    this.hidden = null;
-    this.cache.clear();
+    this.invalidate();
   }
 
   snapshot(): SheetSnapshot {
@@ -223,8 +275,7 @@ export class Sheet {
 
   restore(snapshot: SheetSnapshot): void {
     this.cells = new Map(snapshot);
-    this.hidden = null;
-    this.cache.clear();
+    this.invalidate();
   }
 
   inBounds(addr: CellAddr): boolean {
@@ -254,8 +305,7 @@ export class Sheet {
     if (implied && !format?.numFmt) format = { ...format, numFmt: implied };
     if (raw === '' && !format) this.cells.delete(key);
     else this.cells.set(key, { raw, format });
-    this.hidden = null;
-    this.cache.clear();
+    this.invalidate();
   }
 
   setInput(addr: CellAddr, value: CellInput): void {
@@ -281,7 +331,7 @@ export class Sheet {
     if (format.numFmt && format.numFmt !== 'general') clean.numFmt = format.numFmt;
     if (raw === '' && Object.keys(clean).length === 0) this.cells.delete(key);
     else this.cells.set(key, { raw, format: Object.keys(clean).length === 0 ? undefined : clean });
-    this.cache.clear();
+    this.invalidate();
   }
 
   /**
@@ -328,8 +378,7 @@ export class Sheet {
         else this.cells.set(key, { ...cell, raw: shiftFormula(cell.raw, 0, row - line.from) });
       });
     });
-    this.hidden = null;
-    this.cache.clear();
+    this.invalidate();
   }
 
   clear(target: RangeAddr): void {
