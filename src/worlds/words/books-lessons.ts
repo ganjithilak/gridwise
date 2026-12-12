@@ -430,4 +430,66 @@ export const BOOKS_LESSONS: NonNullable<Vocabulary['lessons']> = {
       'jam': 'seconds',
     },
   },
+  'xl.u8.l1': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+  },
+  'xl.u8.l2': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+    lines: {
+      'Apple kg':
+        'Stamp qty',
+    },
+  },
+  'xl.u8.l3': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+    lines: {
+      'What is the average milk from a cow in the North paddock? Use E2.':
+        'What is the average number of leads for a North rep? Use E2.',
+      'What is the average milk from a cow in the River paddock? Use E2.':
+        'What is the average number of leads for a River rep? Use E2.',
+    },
+  },
+  'xl.u8.l4': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+  },
+  'xl.u8.l5': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+    lines: {
+      'What is the least milk a North cow gave? Find it in E2.':
+        'What is the fewest leads a North rep won? Find it in E2.',
+    },
+  },
+  'xl.u8.test': {
+    words: {
+      'litres': 'leads',
+      'gave': 'won',
+      'picking': 'entry',
+      'weighed': 'held',
+    },
+  },
 };

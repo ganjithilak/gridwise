@@ -101,6 +101,7 @@ export const BOOKS_WORDS: Vocabulary = {
     barley: 'bond',
     wheat: 'gloss',
     oats: 'matte',
+    oat: 'matte',
     corn: 'green',
     'ear tag': 'staff tag',
     hive: 'safe',
