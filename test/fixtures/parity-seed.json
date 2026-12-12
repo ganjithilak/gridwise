@@ -1639,6 +1639,229 @@
           "note": "comparing text ignores case"
         }
       ]
+    },
+    {
+      "name": "ifs",
+      "data": [
+        [
+          "Crop",
+          "Picker",
+          "Kg",
+          "Day",
+          "Grade",
+          "Mixed"
+        ],
+        [
+          "Apples",
+          "Ana",
+          40,
+          1,
+          "A",
+          10
+        ],
+        [
+          "Pears",
+          "Ben",
+          30,
+          1,
+          "B",
+          "text"
+        ],
+        [
+          "Apples",
+          "Ben",
+          60,
+          2,
+          "A",
+          null
+        ],
+        [
+          "Plums",
+          "Ana",
+          20,
+          2,
+          null,
+          "=1/0"
+        ],
+        [
+          "apples",
+          "Cy",
+          55,
+          3,
+          "B",
+          5
+        ],
+        [
+          "Pears",
+          "Ana",
+          35,
+          3,
+          "A",
+          true
+        ],
+        [
+          null,
+          "Cy",
+          "'25",
+          4,
+          "A",
+          7
+        ]
+      ],
+      "cases": [
+        {
+          "f": "=COUNTIFS(A2:A8,\"Apples\")",
+          "note": "one pair is COUNTIF"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"Apples\",B2:B8,\"Ana\")",
+          "note": "two rules"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"apples\",B2:B8,\"Ben\")",
+          "note": "text ignores case"
+        },
+        {
+          "f": "=COUNTIFS(C2:C8,\">30\",D2:D8,\"<3\")",
+          "note": "two number rules"
+        },
+        {
+          "f": "=COUNTIFS(C2:C8,\">=30\",C2:C8,\"<=55\")",
+          "note": "between, same column twice"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"P*\",E2:E8,\"A\")",
+          "note": "wildcard"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"\",B2:B8,\"Cy\")",
+          "note": "blank rule"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"<>Apples\",B2:B8,\"Ana\")",
+          "note": "not equal"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"Apples\",B2:B7,\"Ana\")",
+          "note": "ranges of different sizes"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,\"Figs\",B2:B8,\"Ana\")",
+          "note": "nothing matches"
+        },
+        {
+          "f": "=COUNTIFS(C2:C8,25)",
+          "note": "number rule against text that looks like a number"
+        },
+        {
+          "f": "=COUNTIFS(F2:F8,\">0\")",
+          "note": "errors and text are not counted"
+        },
+        {
+          "f": "=COUNTIFS(A2:A8,A2,B2:B8,B2)",
+          "note": "rules from cells"
+        },
+        {
+          "f": "=COUNTIFS(C2:C8,\">\"&C3)",
+          "note": "rule joined to a cell"
+        },
+        {
+          "f": "=SUMIFS(C2:C8,A2:A8,\"Apples\")",
+          "note": "one rule"
+        },
+        {
+          "f": "=SUMIFS(C2:C8,A2:A8,\"Apples\",B2:B8,\"Ana\")",
+          "note": "two rules"
+        },
+        {
+          "f": "=SUMIFS(C2:C8,C2:C8,\">=30\",C2:C8,\"<=55\")",
+          "note": "between"
+        },
+        {
+          "f": "=SUMIFS(C2:C8,B2:B8,\"Cy\")",
+          "note": "text that looks like a number is not added"
+        },
+        {
+          "f": "=SUMIFS(F2:F8,B2:B8,\"Ana\")",
+          "note": "error on a matching row"
+        },
+        {
+          "f": "=SUMIFS(F2:F8,B2:B8,\"Ben\")",
+          "note": "text and blank in the sum range"
+        },
+        {
+          "f": "=SUMIFS(C2:C8,A2:A8,\"Figs\")",
+          "note": "nothing matches"
+        },
+        {
+          "f": "=SUMIFS(C2:C7,A2:A8,\"Apples\")",
+          "note": "sum range a different size"
+        },
+        {
+          "f": "=SUMIFS(D2:D8,E2:E8,\"A\",D2:D8,\">1\")",
+          "note": "rule on the summed column"
+        },
+        {
+          "f": "=AVERAGEIF(A2:A8,\"Apples\",C2:C8)",
+          "note": "averageif"
+        },
+        {
+          "f": "=AVERAGEIF(C2:C8,\">30\")",
+          "note": "averageif without an average range"
+        },
+        {
+          "f": "=AVERAGEIF(A2:A8,\"Figs\",C2:C8)",
+          "note": "averageif nothing matches"
+        },
+        {
+          "f": "=AVERAGEIF(A2:A8,\"Pears\",C2)",
+          "note": "average range grows to the shape of the range"
+        },
+        {
+          "f": "=AVERAGEIF(B2:B8,\"Ana\",F2:F8)",
+          "note": "averageif error on a matching row"
+        },
+        {
+          "f": "=AVERAGEIFS(C2:C8,A2:A8,\"Apples\",D2:D8,\"<3\")",
+          "note": "averageifs"
+        },
+        {
+          "f": "=AVERAGEIFS(C2:C8,A2:A8,\"Figs\")",
+          "note": "averageifs nothing matches"
+        },
+        {
+          "f": "=AVERAGEIFS(C2:C8,B2:B8,\"Cy\",D2:D8,4)",
+          "note": "averageifs only text matches"
+        },
+        {
+          "f": "=MAXIFS(C2:C8,A2:A8,\"Apples\")",
+          "note": "maxifs"
+        },
+        {
+          "f": "=MAXIFS(C2:C8,A2:A8,\"Pears\",B2:B8,\"Ana\")",
+          "note": "maxifs two rules"
+        },
+        {
+          "f": "=MINIFS(C2:C8,A2:A8,\"Apples\")",
+          "note": "minifs"
+        },
+        {
+          "f": "=MINIFS(C2:C8,B2:B8,\"Ana\",D2:D8,\">1\")",
+          "note": "minifs two rules"
+        },
+        {
+          "f": "=MAXIFS(C2:C8,A2:A8,\"Figs\")",
+          "note": "maxifs nothing matches gives 0"
+        },
+        {
+          "f": "=MINIFS(C2:C8,B2:B8,\"Cy\",D2:D8,4)",
+          "note": "minifs only text matches gives 0"
+        },
+        {
+          "f": "=MAXIFS(C2:C8,A2:A7,\"Apples\")",
+          "note": "maxifs ranges of different sizes"
+        }
+      ]
     }
   ]
 }

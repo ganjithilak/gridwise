@@ -79,6 +79,13 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.highlight': ['A rule colours the cells that fit it, and follows the numbers.', 'Select the cells first, then Highlight, then the rule.'],
   'xl.dropdown': ['A drop-down list lets only its entries into a cell.', 'Tap a cell with a list twice to open the list.'],
   'xl.pivot': ['A pivot table gives one line per value, with a total.', 'A pivot table does not update by itself. Press Refresh.'],
+  'xl.countifs': ['COUNTIFS counts the rows where every rule matches.', 'Each rule is a pair: the range to look in, then what for.'],
+  'xl.sumifs': ['SUMIFS starts with the cells to add, then each rule.', 'Each rule is a range to look in, then what to look for.'],
+  'xl.averageif': ['AVERAGEIF: where to look, what for, then what to average.', 'If nothing matches, AVERAGEIF shows #DIV/0!.'],
+  'xl.averageifs': ['AVERAGEIFS starts with the cells to average, then each rule.', 'Like SUMIFS, the cells to work on come first.'],
+  'xl.between': ['Between is two rules on the same column: ">=" and "<=".', '>= includes the number itself. > leaves it out.'],
+  'xl.rulecell': ['& joins a sign to a cell: ">"&F1 is ">" and the number in F1.', 'Change the cell and the answer follows.'],
+  'xl.maxifs': ['MAXIFS finds the biggest number where every rule matches.', 'MINIFS finds the smallest. With no match, both show 0.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 

@@ -23,6 +23,9 @@ import type { Metrics, StepNav } from './GridExercise';
 import { MessageCard, type Tone } from './MessageCard';
 import { SplitScreen } from './SplitScreen';
 
+/** Longer than this, a formula to predict wraps onto a second, smaller line so none of it is cut off. */
+const LONG_FORMULA = 26;
+
 export interface PickExerciseProps {
   exercise: PickKind;
   computer?: Computer;
@@ -169,11 +172,17 @@ export function PickExercise({
   const cardView = <MessageCard mood={card.mood} tone={card.tone} text={say(card.text)} height={metrics.cardHeight} lines={metrics.cardLines} />;
 
   // "What will this show?" puts the formula in the bar; a question about a sheet only reads it.
+  // The whole formula is the question, so a long one gets a second line rather than an ellipsis.
+  const long = predicting && exercise.formula.length > LONG_FORMULA;
   const formulaView = predicting ? (
-    <BarFrame name={exercise.cell} height={metrics.barHeight}>
+    <BarFrame name={exercise.cell} height={long ? metrics.barHeight + 18 : metrics.barHeight}>
       <Fx />
-      <Text testID="predict-formula" numberOfLines={1} style={[styles.formulaText, { color: c.ink, fontFamily: mono }]}>
-        {exercise.formula}
+      <Text
+        testID="predict-formula"
+        numberOfLines={long ? 2 : 1}
+        style={[styles.formulaText, long && styles.formulaLong, { color: c.ink, fontFamily: mono }]}
+      >
+        {long ? exercise.formula.replace(/,/g, ',\u200B') : exercise.formula}
       </Text>
     </BarFrame>
   ) : null;
@@ -279,6 +288,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { gap: space.sm },
   formulaText: { flex: 1, alignSelf: 'center', paddingRight: 10, fontSize: 16 },
+  formulaLong: { fontSize: 14, lineHeight: 18 },
   sheet: { flex: 1, minHeight: 0 },
   options: { gap: 6 },
   option: {

@@ -7,6 +7,11 @@ export interface FunctionDef {
   /** Fewest and most arguments allowed. */
   min: number;
   max: number;
+  /**
+   * After this many arguments the rest come in pairs (a range, then its rule), as in
+   * COUNTIFS and SUMIFS. Left out for functions that take any count.
+   */
+  pairsAfter?: number;
   /** Shown as a hint while typing, e.g. "SUM(number1, [number2], ...)". */
   signature: string;
   /** One line a beginner can understand. */
@@ -154,6 +159,52 @@ function criteriaArg(arg: Value): Criteria | CellError {
 }
 
 const NEEDS_RANGE = 'This needs a range of cells here, like B2:B6.';
+const SAME_SIZE = 'Every range here must be the same size, like B2:B6 and C2:C6.';
+
+/**
+ * Which cells meet every rule, for the -IFS functions: `pairs` is range, rule, range, rule...
+ * Every range must be the shape of `shape`. A cell counts only when the cell in the same place
+ * of every range meets its rule.
+ */
+function meetsAll(pairs: Value[], shape: RangeValue): boolean[][] | CellError {
+  const height = shape.rows.length;
+  const width = shape.rows[0]?.length ?? 0;
+  const mask = shape.rows.map((row) => row.map(() => true));
+  for (let i = 0; i < pairs.length; i += 2) {
+    const range = pairs[i];
+    if (!isRange(range)) return err('#VALUE!', NEEDS_RANGE);
+    if (range.rows.length !== height || (range.rows[0]?.length ?? 0) !== width) return err('#VALUE!', SAME_SIZE);
+    const criteria = criteriaArg(pairs[i + 1]);
+    if (isError(criteria)) return criteria;
+    range.rows.forEach((row, r) =>
+      row.forEach((v, c) => {
+        if (mask[r][c] && !meets(v, criteria)) mask[r][c] = false;
+      }),
+    );
+  }
+  return mask;
+}
+
+/** The numbers of `range` where `mask` is true. An error on a matching row is the answer. */
+function numbersWhere(range: RangeValue, mask: boolean[][]): number[] | CellError {
+  const out: number[] = [];
+  for (let r = 0; r < mask.length; r++) {
+    for (let c = 0; c < mask[r].length; c++) {
+      if (!mask[r][c]) continue;
+      const v = range.rows[r][c];
+      if (isError(v)) return v;
+      if (typeof v === 'number') out.push(v);
+    }
+  }
+  return out;
+}
+
+/** The -IFS functions that work on numbers: SUMIFS, AVERAGEIFS, MAXIFS, MINIFS. */
+function numbersMatching(target: Value, pairs: Value[]): number[] | CellError {
+  if (!isRange(target)) return err('#VALUE!', NEEDS_RANGE);
+  const mask = meetsAll(pairs, target);
+  return isError(mask) ? mask : numbersWhere(target, mask);
+}
 
 // ---- lookups ----------------------------------------------------------------------------
 
@@ -430,6 +481,105 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
     },
   }),
 
+  COUNTIFS: define({
+    name: 'COUNTIFS',
+    min: 2,
+    max: 254,
+    pairsAfter: 0,
+    signature: 'COUNTIFS(range1, criteria1, [range2, criteria2], ...)',
+    summary: 'Counts the rows that match every rule, such as "Apples" and ">20".',
+    run(args) {
+      const first = args[0];
+      if (!isRange(first)) return err('#VALUE!', NEEDS_RANGE);
+      const mask = meetsAll(args, first);
+      if (isError(mask)) return mask;
+      return mask.reduce((n, row) => n + row.filter(Boolean).length, 0);
+    },
+  }),
+
+  SUMIFS: define({
+    name: 'SUMIFS',
+    min: 3,
+    max: 255,
+    pairsAfter: 1,
+    signature: 'SUMIFS(sum_range, criteria_range1, criteria1, ...)',
+    summary: 'Adds up the rows that match every rule. What to add comes first.',
+    run([target, ...pairs]) {
+      const numbers = numbersMatching(target, pairs);
+      return isError(numbers) ? numbers : numbers.reduce((a, b) => a + b, 0);
+    },
+  }),
+
+  AVERAGEIF: define({
+    name: 'AVERAGEIF',
+    min: 2,
+    max: 3,
+    signature: 'AVERAGEIF(range, criteria, [average_range])',
+    summary: 'Averages only the rows that match a rule.',
+    run([range, rule, averageRange], env) {
+      if (!isRange(range)) return err('#VALUE!', NEEDS_RANGE);
+      if (averageRange !== undefined && !isRange(averageRange)) return err('#VALUE!', NEEDS_RANGE);
+      const criteria = criteriaArg(rule);
+      if (isError(criteria)) return criteria;
+      // As in SUMIF, the cells to average start at the top-left of average_range and follow the shape of `range`.
+      const from = (averageRange ?? range).addr.start;
+      const numbers: number[] = [];
+      for (let r = 0; r < range.rows.length; r++) {
+        for (let c = 0; c < range.rows[r].length; c++) {
+          if (!meets(range.rows[r][c], criteria)) continue;
+          const v = env.getCell({ col: from.col + c, row: from.row + r });
+          if (isError(v)) return v;
+          if (typeof v === 'number') numbers.push(v);
+        }
+      }
+      if (numbers.length === 0) return err('#DIV/0!', 'Nothing matched the rule, so there is nothing to average.');
+      return numbers.reduce((a, b) => a + b, 0) / numbers.length;
+    },
+  }),
+
+  AVERAGEIFS: define({
+    name: 'AVERAGEIFS',
+    min: 3,
+    max: 255,
+    pairsAfter: 1,
+    signature: 'AVERAGEIFS(average_range, criteria_range1, criteria1, ...)',
+    summary: 'Averages the rows that match every rule. What to average comes first.',
+    run([target, ...pairs]) {
+      const numbers = numbersMatching(target, pairs);
+      if (isError(numbers)) return numbers;
+      if (numbers.length === 0) return err('#DIV/0!', 'Nothing matched every rule, so there is nothing to average.');
+      return numbers.reduce((a, b) => a + b, 0) / numbers.length;
+    },
+  }),
+
+  MAXIFS: define({
+    name: 'MAXIFS',
+    min: 3,
+    max: 255,
+    pairsAfter: 1,
+    signature: 'MAXIFS(max_range, criteria_range1, criteria1, ...)',
+    summary: 'The biggest number on the rows that match every rule.',
+    run([target, ...pairs]) {
+      const numbers = numbersMatching(target, pairs);
+      if (isError(numbers)) return numbers;
+      return numbers.length === 0 ? 0 : Math.max(...numbers);
+    },
+  }),
+
+  MINIFS: define({
+    name: 'MINIFS',
+    min: 3,
+    max: 255,
+    pairsAfter: 1,
+    signature: 'MINIFS(min_range, criteria_range1, criteria1, ...)',
+    summary: 'The smallest number on the rows that match every rule.',
+    run([target, ...pairs]) {
+      const numbers = numbersMatching(target, pairs);
+      if (isError(numbers)) return numbers;
+      return numbers.length === 0 ? 0 : Math.min(...numbers);
+    },
+  }),
+
   VLOOKUP: define({
     name: 'VLOOKUP',
     min: 3,
@@ -646,7 +796,10 @@ export const functionNames = (): string[] => Object.keys(FUNCTIONS).sort();
 export function arityProblem(name: string, count: number): string | null {
   const def = FUNCTIONS[name];
   if (!def) return null;
-  if (count >= def.min && count <= def.max) return null;
+  if (count >= def.min && count <= def.max) {
+    if (def.pairsAfter === undefined || (count - def.pairsAfter) % 2 === 0) return null;
+    return `${name} needs each range followed by its rule: ${def.signature}`;
+  }
   if (def.max === 0) return `${name} takes nothing inside its brackets: ${def.signature}`;
   const needs =
     def.max === Infinity
