@@ -2049,6 +2049,229 @@
           "note": "ifs returns a calculation"
         }
       ]
+    },
+    {
+      "name": "dates",
+      "data": [
+        [
+          "Date",
+          "Num",
+          "Text",
+          "Holiday"
+        ],
+        [
+          46097,
+          2.341,
+          "golden apples farm",
+          46101
+        ],
+        [
+          46053,
+          -2.341,
+          "o'neil's 2nd STALL",
+          46115
+        ],
+        [
+          45351,
+          1.1,
+          "ana-lee",
+          null
+        ],
+        [
+          46112,
+          0.5,
+          "mIXED cAse",
+          null
+        ],
+        [
+          46102,
+          1234.5,
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "f": "=DATE(2026,3,16)",
+          "note": "date"
+        },
+        {
+          "f": "=DATE(2026,13,1)",
+          "note": "month past 12 rolls on"
+        },
+        {
+          "f": "=DATE(2026,3,0)",
+          "note": "day 0 is the last of the month before"
+        },
+        {
+          "f": "=DATE(2026,2,30)",
+          "note": "day past the month's end"
+        },
+        {
+          "f": "=DATE(26,3,1)",
+          "note": "two-digit year counts from 1900"
+        },
+        {
+          "f": "=DATE(2026,-1,1)",
+          "note": "month below 1"
+        },
+        {
+          "f": "=YEAR(A2)",
+          "note": "year"
+        },
+        {
+          "f": "=MONTH(A2)",
+          "note": "month"
+        },
+        {
+          "f": "=DAY(A2)",
+          "note": "day"
+        },
+        {
+          "f": "=MONTH(A3)",
+          "note": "month of 31 Jan"
+        },
+        {
+          "f": "=DAY(A4)",
+          "note": "leap day"
+        },
+        {
+          "f": "=YEAR(B2)",
+          "note": "year of a small number"
+        },
+        {
+          "f": "=EDATE(A2,1)",
+          "note": "one month on"
+        },
+        {
+          "f": "=EDATE(A3,1)",
+          "note": "31 Jan plus a month"
+        },
+        {
+          "f": "=EDATE(A4,12)",
+          "note": "leap day plus a year"
+        },
+        {
+          "f": "=EDATE(A2,-3)",
+          "note": "months back"
+        },
+        {
+          "f": "=EDATE(A2,1.9)",
+          "note": "months are truncated"
+        },
+        {
+          "f": "=EOMONTH(A2,0)",
+          "note": "end of this month"
+        },
+        {
+          "f": "=EOMONTH(A2,1)",
+          "note": "end of next month"
+        },
+        {
+          "f": "=EOMONTH(A3,-1)",
+          "note": "end of last month"
+        },
+        {
+          "f": "=EOMONTH(A4,0)",
+          "note": "end of a leap February"
+        },
+        {
+          "f": "=WEEKDAY(A2)",
+          "note": "weekday, Sunday first"
+        },
+        {
+          "f": "=WEEKDAY(A2,2)",
+          "note": "weekday, Monday first"
+        },
+        {
+          "f": "=WEEKDAY(A2,3)",
+          "note": "weekday, Monday 0"
+        },
+        {
+          "f": "=WEEKDAY(A6)",
+          "note": "a Saturday"
+        },
+        {
+          "f": "=WEEKDAY(A6,2)",
+          "note": "Saturday, Monday first"
+        },
+        {
+          "f": "=WEEKDAY(A2,9)",
+          "note": "bad type"
+        },
+        {
+          "f": "=NETWORKDAYS(A2,A5)",
+          "note": "weekdays from 16 to 31 Mar"
+        },
+        {
+          "f": "=NETWORKDAYS(A2,A5,D2:D3)",
+          "note": "less holidays"
+        },
+        {
+          "f": "=NETWORKDAYS(A5,A2)",
+          "note": "backwards"
+        },
+        {
+          "f": "=NETWORKDAYS(A2,A2)",
+          "note": "the same day"
+        },
+        {
+          "f": "=NETWORKDAYS(A6,A6)",
+          "note": "a Saturday alone"
+        },
+        {
+          "f": "=ROUNDUP(B2,1)",
+          "note": "round up"
+        },
+        {
+          "f": "=ROUNDUP(B3,1)",
+          "note": "round up a negative"
+        },
+        {
+          "f": "=ROUNDDOWN(B2,2)",
+          "note": "round down"
+        },
+        {
+          "f": "=ROUNDDOWN(B3,1)",
+          "note": "round down a negative"
+        },
+        {
+          "f": "=ROUNDUP(B4,1)",
+          "note": "exact already"
+        },
+        {
+          "f": "=ROUNDUP(B6,-2)",
+          "note": "to hundreds"
+        },
+        {
+          "f": "=ROUNDDOWN(B6,-1)",
+          "note": "down to tens"
+        },
+        {
+          "f": "=ROUNDUP(B5,0)",
+          "note": "half up"
+        },
+        {
+          "f": "=ROUNDUP(2.3*100,0)",
+          "note": "binary slip"
+        },
+        {
+          "f": "=PROPER(C2)",
+          "note": "proper"
+        },
+        {
+          "f": "=PROPER(C3)",
+          "note": "after an apostrophe and a digit"
+        },
+        {
+          "f": "=PROPER(C4)",
+          "note": "after a dash"
+        },
+        {
+          "f": "=PROPER(C5)",
+          "note": "mixed case"
+        }
+      ]
     }
   ]
 }

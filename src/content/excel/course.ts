@@ -45,6 +45,11 @@ import { theAverageThatMatches } from './unit-08-totals-that-match/lesson-03-the
 import { rulesFromTheSheet } from './unit-08-totals-that-match/lesson-04-rules-from-the-sheet';
 import { bestAndWorst } from './unit-08-totals-that-match/lesson-05-best-and-worst';
 import { unit9Test } from './unit-09-find-anything/checkpoint';
+import { unit10Test } from './unit-10-dates-and-numbers/checkpoint';
+import { makeADate } from './unit-10-dates-and-numbers/lesson-01-make-a-date';
+import { monthsAhead } from './unit-10-dates-and-numbers/lesson-02-months-ahead';
+import { weekdays } from './unit-10-dates-and-numbers/lesson-03-weekdays';
+import { upDownAndProper } from './unit-10-dates-and-numbers/lesson-04-up-down-and-proper';
 import { whereIsIt } from './unit-09-find-anything/lesson-01-where-is-it';
 import { indexAndMatch } from './unit-09-find-anything/lesson-02-index-and-match';
 import { inWhichBand } from './unit-09-find-anything/lesson-03-in-which-band';
@@ -132,6 +137,14 @@ export const excelCourse: Course = {
     { id: 'xl.indexmatch', name: 'INDEX and MATCH' },
     { id: 'xl.bands', name: 'Lookups in bands' },
     { id: 'xl.ifs', name: 'IFS' },
+    { id: 'xl.date', name: 'DATE' },
+    { id: 'xl.dateparts', name: 'YEAR, MONTH and DAY' },
+    { id: 'xl.edate', name: 'EDATE' },
+    { id: 'xl.monthend', name: 'EOMONTH' },
+    { id: 'xl.weekday', name: 'WEEKDAY' },
+    { id: 'xl.workdays', name: 'NETWORKDAYS' },
+    { id: 'xl.roundupdown', name: 'ROUNDUP and ROUNDDOWN' },
+    { id: 'xl.proper', name: 'PROPER' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -208,6 +221,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(whereIsIt, indexAndMatch, inWhichBand, manyChoices),
       checkpoint: unit9Test,
+    },
+    {
+      id: 'xl.u10',
+      title: 'Dates and Numbers',
+      summary: 'Build and move dates, count workdays, round up or down, and tidy names.',
+      stage: 'branches',
+      lessons: lessons(makeADate, monthsAhead, weekdays, upDownAndProper),
+      checkpoint: unit10Test,
     },
     {
       id: 'xl.u4',

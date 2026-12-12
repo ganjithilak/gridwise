@@ -53,7 +53,7 @@ export const inputToRaw = (v: CellInput): string => {
 
 export const isFormulaText = (raw: string): boolean => raw.startsWith('=');
 
-const STARTS_WITH_TODAY = /^=\s*TODAY\s*\(\s*\)/i;
+const STARTS_WITH_TODAY = /^=\s*(TODAY\s*\(\s*\)|DATE\s*\()/i;
 const NUMBER_LITERAL = /^[+-]?\$?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)%?$/;
 
 /**
@@ -249,7 +249,7 @@ export class Sheet {
     const key = toA1(addr);
     const previous = this.cells.get(key);
     let format = previous?.format;
-    // What is typed can bring a number format with it: $4.50, 15%, and =TODAY() as a date.
+    // What is typed can bring a number format with it: $4.50, 15%, and =TODAY() or =DATE(...) as a date.
     const implied = isFormulaText(raw) ? (STARTS_WITH_TODAY.test(raw) ? 'date' : undefined) : parseLiteral(raw).numFmt;
     if (implied && !format?.numFmt) format = { ...format, numFmt: implied };
     if (raw === '' && !format) this.cells.delete(key);

@@ -138,6 +138,20 @@ more than the five ready-made pieces a task may show. The unit test uses the see
 trailer's hire rates and the morning's milking. Engine cases for MATCH, INDEX and IFS are in
 `functions.test.ts` and the `find` sheet of `parity-seed.json`.
 
+## Branches — Dates and Numbers (new, 12 Dec 2026, Pro)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Make a Date | DATE (a month past 12 rolls on); YEAR, MONTH and DAY (one skill) | dates as numbers | Planting dates sent as three numbers; market sales by month; when each machine was bought; same day next year; the 1st of an invoice's month |
+| Months Ahead | EDATE (forward and back; 31 Jan plus a month is 28 Feb); EOMONTH (0 this month, 1 next, +1 for the 1st of the next) | date arithmetic | Machine warranties and services; invoices due at month end; suppliers' end-of-next-month terms; lease reminders; when new pickers start on the payroll; days left in the month |
+| Weekdays | WEEKDAY (Sunday 1, or Monday 1 with 2; weekend test with >5); NETWORKDAYS (with a holiday range) | comparisons | Market days; the roster; farm jobs in workdays; the Easter job without Good Friday and Easter Monday |
+| Up, Down and Proper | ROUNDUP and ROUNDDOWN (one skill; 0 places and -1 for tens); PROPER (with TRIM inside) | ROUND, TRIM, UPPER | Crates for apple orders; full egg boxes; fence posts in bundles of ten; names from the sign-up form |
+
+The unit test uses a seed order, licences and deliveries, the harvest job with a holiday,
+compost bags and supplier names. DATE and TODAY formulas show as dates by themselves. Engine
+cases for DATE, YEAR, MONTH, DAY, EDATE, EOMONTH, WEEKDAY, NETWORKDAYS, ROUNDUP, ROUNDDOWN
+and PROPER are in `functions.test.ts` and the `dates` sheet of `parity-seed.json`.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2
