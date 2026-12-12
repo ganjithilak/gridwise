@@ -157,6 +157,10 @@ const DOES: Record<string, string> = {
   MINIFS: 'finds the smallest that matches',
   MATCH: 'gives a position, not a value',
   INDEX: 'fetches what sits at a position',
+  ROUNDUP: 'always rounds up',
+  ROUNDDOWN: 'always rounds down',
+  UPPER: 'makes every letter a capital',
+  PROPER: 'capitalises the first letter of each word',
 };
 
 /** The -IFS functions that put the cells to work on first, before the ranges and rules. */

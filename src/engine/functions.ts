@@ -259,6 +259,33 @@ const DAY_MS = 86_400_000;
 /** Excel counts days from here, so 1 Jan 1900 is day 1 (with its famous 1900 leap-year slip). */
 const DAY_ZERO = Date.UTC(1899, 11, 30);
 
+/** Excel's day number as a calendar date, in UTC. */
+function serialToDate(serial: number): Date {
+  return new Date(DAY_ZERO + Math.floor(serial) * DAY_MS);
+}
+
+/** A year, month and day as Excel's day number. Months and days past their end roll over, as in Excel. */
+function serialOf(year: number, month: number, day: number): number {
+  return Math.round((Date.UTC(year, month, day) - DAY_ZERO) / DAY_MS);
+}
+
+/** A date argument as a whole day number, or the error Excel gives for it. */
+function dateArg(arg: Value): number | CellError {
+  const n = numberArg(arg);
+  if (isError(n)) return n;
+  if (n < 0) return err('#NUM!', 'A date cannot be before 1900.');
+  return Math.floor(n);
+}
+
+/** Rounds away from zero (up) or towards it (down), to `digits` places, without binary slips. */
+function roundAway(n: number, digits: number, up: boolean): number {
+  if (!Number.isFinite(n) || n === 0) return n;
+  const sign = n < 0 ? -1 : 1;
+  const shifted = Number((Math.abs(n) * 10 ** digits).toPrecision(15));
+  const whole = up ? Math.ceil(shifted) : Math.floor(shifted);
+  return Number(((sign * whole) / 10 ** digits).toPrecision(15));
+}
+
 /** A calendar date as Excel's day number. */
 export function dateToSerial(date: Date): number {
   return Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAY_ZERO) / DAY_MS);
@@ -374,6 +401,36 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
       const digits = numberArg(places);
       if (isError(digits)) return digits;
       return roundHalfAway(n, Math.trunc(digits));
+    },
+  }),
+
+  ROUNDUP: define({
+    name: 'ROUNDUP',
+    min: 2,
+    max: 2,
+    signature: 'ROUNDUP(number, digits)',
+    summary: 'Rounds up, away from zero, to the decimal places you choose.',
+    run([value, places]) {
+      const n = numberArg(value);
+      if (isError(n)) return n;
+      const digits = numberArg(places);
+      if (isError(digits)) return digits;
+      return roundAway(n, Math.trunc(digits), true);
+    },
+  }),
+
+  ROUNDDOWN: define({
+    name: 'ROUNDDOWN',
+    min: 2,
+    max: 2,
+    signature: 'ROUNDDOWN(number, digits)',
+    summary: 'Rounds down, towards zero, to the decimal places you choose.',
+    run([value, places]) {
+      const n = numberArg(value);
+      if (isError(n)) return n;
+      const digits = numberArg(places);
+      if (isError(digits)) return digits;
+      return roundAway(n, Math.trunc(digits), false);
     },
   }),
 
@@ -850,6 +907,165 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
       if (fn === 1) return numbers.reduce((a, b) => a + b, 0) / numbers.length;
       if (fn === 4) return Math.max(...numbers);
       return Math.min(...numbers);
+    },
+  }),
+
+  PROPER: define({
+    name: 'PROPER',
+    min: 1,
+    max: 1,
+    signature: 'PROPER(text)',
+    summary: 'Gives each word a capital first letter and small letters after it.',
+    run([value]) {
+      const text = textArg(value);
+      if (isError(text)) return text;
+      let out = '';
+      let afterLetter = false;
+      for (const ch of text) {
+        const letter = ch.toLowerCase() !== ch.toUpperCase();
+        out += letter ? (afterLetter ? ch.toLowerCase() : ch.toUpperCase()) : ch;
+        afterLetter = letter;
+      }
+      return out;
+    },
+  }),
+
+  DATE: define({
+    name: 'DATE',
+    min: 3,
+    max: 3,
+    signature: 'DATE(year, month, day)',
+    summary: 'Makes a date from a year, a month and a day.',
+    run([y, m, d]) {
+      const parts = [numberArg(y), numberArg(m), numberArg(d)];
+      for (const p of parts) if (isError(p)) return p;
+      let [year, month, day] = (parts as number[]).map(Math.trunc);
+      // As in Excel, a year below 1900 counts from 1900: DATE(26,3,1) is 1 Mar 1926.
+      if (year >= 0 && year < 1900) year += 1900;
+      if (year < 0 || year > 9999) return err('#NUM!', 'The year must be from 1900 to 9999.');
+      const serial = serialOf(year, month - 1, day);
+      return serial < 1 ? err('#NUM!', 'That date is before 1900.') : serial;
+    },
+  }),
+
+  YEAR: define({
+    name: 'YEAR',
+    min: 1,
+    max: 1,
+    signature: 'YEAR(date)',
+    summary: 'The year of a date.',
+    run([value]) {
+      const serial = dateArg(value);
+      return isError(serial) ? serial : serialToDate(serial).getUTCFullYear();
+    },
+  }),
+
+  MONTH: define({
+    name: 'MONTH',
+    min: 1,
+    max: 1,
+    signature: 'MONTH(date)',
+    summary: 'The month of a date, from 1 for January to 12 for December.',
+    run([value]) {
+      const serial = dateArg(value);
+      return isError(serial) ? serial : serialToDate(serial).getUTCMonth() + 1;
+    },
+  }),
+
+  DAY: define({
+    name: 'DAY',
+    min: 1,
+    max: 1,
+    signature: 'DAY(date)',
+    summary: 'The day of the month of a date, from 1 to 31.',
+    run([value]) {
+      const serial = dateArg(value);
+      return isError(serial) ? serial : serialToDate(serial).getUTCDate();
+    },
+  }),
+
+  EDATE: define({
+    name: 'EDATE',
+    min: 2,
+    max: 2,
+    signature: 'EDATE(start_date, months)',
+    summary: 'The same day a number of months later (or earlier, with a minus).',
+    run([start, monthsArg]) {
+      const serial = dateArg(start);
+      if (isError(serial)) return serial;
+      const months = numberArg(monthsArg);
+      if (isError(months)) return months;
+      const date = serialToDate(serial);
+      const target = date.getUTCMonth() + Math.trunc(months);
+      // The 31st of a short month becomes its last day: EDATE(31 Jan, 1) is 28 or 29 Feb.
+      const last = new Date(Date.UTC(date.getUTCFullYear(), target + 1, 0)).getUTCDate();
+      const result = serialOf(date.getUTCFullYear(), target, Math.min(date.getUTCDate(), last));
+      return result < 0 ? err('#NUM!', 'That date is before 1900.') : result;
+    },
+  }),
+
+  EOMONTH: define({
+    name: 'EOMONTH',
+    min: 2,
+    max: 2,
+    signature: 'EOMONTH(start_date, months)',
+    summary: 'The last day of the month, a number of months on: 0 for this month.',
+    run([start, monthsArg]) {
+      const serial = dateArg(start);
+      if (isError(serial)) return serial;
+      const months = numberArg(monthsArg);
+      if (isError(months)) return months;
+      const date = serialToDate(serial);
+      const result = serialOf(date.getUTCFullYear(), date.getUTCMonth() + Math.trunc(months) + 1, 0);
+      return result < 0 ? err('#NUM!', 'That date is before 1900.') : result;
+    },
+  }),
+
+  WEEKDAY: define({
+    name: 'WEEKDAY',
+    min: 1,
+    max: 2,
+    signature: 'WEEKDAY(date, [return_type])',
+    summary: 'The day of the week as a number: 1 for Sunday, or with 2, 1 for Monday.',
+    run([value, typeArg]) {
+      const serial = dateArg(value);
+      if (isError(serial)) return serial;
+      const type = typeArg === undefined ? 1 : numberArg(typeArg);
+      if (isError(type)) return type;
+      const sunday0 = serialToDate(serial).getUTCDay();
+      const monday0 = (sunday0 + 6) % 7;
+      if (Math.trunc(type) === 1) return sunday0 + 1;
+      if (Math.trunc(type) === 2) return monday0 + 1;
+      if (Math.trunc(type) === 3) return monday0;
+      return err('#NUM!', 'WEEKDAY’s second part is 1 (Sunday first), 2 (Monday first) or 3 (Monday is 0).');
+    },
+  }),
+
+  NETWORKDAYS: define({
+    name: 'NETWORKDAYS',
+    min: 2,
+    max: 3,
+    signature: 'NETWORKDAYS(start_date, end_date, [holidays])',
+    summary: 'Counts the weekdays from one date to another, both included, less any holidays.',
+    run([startArg, endArg, holidaysArg]) {
+      const start = dateArg(startArg);
+      if (isError(start)) return start;
+      const end = dateArg(endArg);
+      if (isError(end)) return end;
+      const off = new Set<number>();
+      if (holidaysArg !== undefined) {
+        for (const v of flatten([holidaysArg])) {
+          if (isError(v)) return v;
+          if (typeof v === 'number') off.add(Math.floor(v));
+        }
+      }
+      const [from, to] = start <= end ? [start, end] : [end, start];
+      let n = 0;
+      for (let day = from; day <= to; day++) {
+        const weekday = serialToDate(day).getUTCDay();
+        if (weekday !== 0 && weekday !== 6 && !off.has(day)) n++;
+      }
+      return start <= end ? n : -n;
     },
   }),
 

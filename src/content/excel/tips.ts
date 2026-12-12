@@ -91,6 +91,14 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.indexmatch': ['MATCH finds the place. INDEX fetches from that place.', 'INDEX and MATCH can fetch from any column, left or right.'],
   'xl.bands': ['A band table lists where each band starts, smallest first.', 'VLOOKUP with TRUE, or XLOOKUP with -1, finds the band.'],
   'xl.ifs': ['IFS stops at the first true test, so the strictest goes first.', 'End IFS with TRUE and a value to catch the rest.'],
+  'xl.date': ['DATE takes the year first, then the month, then the day.', 'A month past 12 rolls on into the next year.'],
+  'xl.dateparts': ['YEAR, MONTH and DAY each take one part out of a date.', 'MONTH gives 1 for January up to 12 for December.'],
+  'xl.edate': ['EDATE moves a date by whole months, forward or back.', 'A day the month lacks becomes its last day.'],
+  'xl.monthend': ['EOMONTH gives the last day of a month: 0 is this month.', 'End of the month plus 1 is the 1st of the next.'],
+  'xl.weekday': ['WEEKDAY counts Sunday as 1, unless you add 2 for Monday.', 'With 2, Saturday and Sunday are 6 and 7.'],
+  'xl.workdays': ['NETWORKDAYS counts Monday to Friday, both ends included.', 'Holidays go in third, as a range of dates.'],
+  'xl.roundupdown': ['ROUNDUP always goes up, ROUNDDOWN always goes down.', 'Places of -1 round to tens.'],
+  'xl.proper': ['PROPER gives each word a capital first letter.', 'Put TRIM inside to clear stray spaces as well.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 
