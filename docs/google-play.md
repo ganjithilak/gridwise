@@ -104,9 +104,9 @@ financial info, crash logs) is collected.
 | Field | Where it comes from |
 |---|---|
 | App name, short description, full description | `store-listing.md` |
-| App icon, 512 × 512 PNG | project files `google-play-upload/app-icon-512.png` (the same icon saved as a 32-bit PNG, which Play asks for) |
-| Feature graphic, 1024 × 500 | project files `store-screenshots/google-play/feature-graphic.png` |
-| Phone screenshots | project files `store-screenshots/android-phone/1-farm.png` to `6-welcome.png`, in that order |
+| App icon, 512 × 512 PNG | `docs/store-assets/google-play/app-icon-512.png` (32-bit PNG, which Play asks for) |
+| Feature graphic, 1024 × 500 | `docs/store-assets/google-play/feature-graphic.png` |
+| Phone screenshots | `docs/store-assets/google-play/1-farm.png` to `6-welcome.png`, in that order |
 | Tablet screenshots | Leave empty: the app is phone-only |
 | Category | Education (Store settings). Tags are optional. |
 | Contact email | gridwise.app.team@gmail.com (shown publicly) |
