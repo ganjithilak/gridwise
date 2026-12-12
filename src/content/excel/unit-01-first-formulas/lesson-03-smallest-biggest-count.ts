@@ -1,7 +1,7 @@
 import type { SheetSpec } from '@/engine';
 import type { Lesson } from '@/lessons/types';
 
-import { demo, fix, predict, table, task, typing } from '../build';
+import { demo, fix, predict, table, task, typing, withCells } from '../build';
 import { BASICS, FORMULAS, tipsFor } from '../tips';
 
 const MINMAX = 'xl.minmax';
@@ -38,6 +38,13 @@ const orders = table(
   ],
   { footer: 'How many' },
 );
+
+/** The show's pumpkin weigh-in: the farm entered four pumpkins. */
+const weighIn = answers(['Pumpkin', 'Kg'], [['Gold', 38], ['Jack', 45], ['Bell', 29], ['Moon', 41]], ['Lightest', 'Heaviest', 'Pumpkins', 'Gap']);
+/** Practice: bids for the farm's old trailer at the clearing sale. */
+const bids = answers(['Bidder', 'Bid'], [['Ash', 120], ['Bo', 95], ['Cal', 140], ['Dot', 110]], ['Lowest', 'Highest', 'How many']);
+/** Practice: market fees paid. Saturday is not paid yet, and Monday the market was shut. */
+const fees = table(['Market', 'Fee paid'], [['Fri', 45], ['Sat', null], ['Sun', 60], ['Mon', 'shut']], { footer: 'How many' });
 
 export const smallestBiggestCount: Lesson = {
   id: 'xl.u1.l3',
@@ -147,6 +154,61 @@ export const smallestBiggestCount: Lesson = {
       explain: 'MIN gave the cheapest, $2.75. MAX gives the dearest: $6, for tomatoes.',
       tips: ['Typing into a selected cell replaces its formula.', FORMULAS.check],
     }),
+    task({
+      id: 'xl.u1.l3.e7',
+      skill: MINMAX,
+      apply: true,
+      sheet: weighIn,
+      prompt: 'The show’s pumpkin weigh-in. Find the lightest pumpkin in D2.',
+      cell: 'D2',
+      formula: '=MIN(B2:B5)',
+      uses: 'MIN',
+      moreChips: ['MAX', 'COUNT'],
+      hints: ['Lightest means the smallest number of kg.', 'MIN, the first Kg cell, : , the last one.'],
+      explain: 'MIN finds the smallest weight: Bell, at 29 kg.',
+      tips: ['Lightest, cheapest, fastest: all point to the smallest number.', 'Read the question beside the answer cell.'],
+    }),
+    task({
+      id: 'xl.u1.l3.e8',
+      skill: MINMAX,
+      apply: true,
+      sheet: withCells(weighIn, { D2: '=MIN(B2:B5)' }),
+      prompt: 'Now the heaviest pumpkin, in D3.',
+      cell: 'D3',
+      formula: '=MAX(B2:B5)',
+      uses: 'MAX',
+      moreChips: ['MIN', 'COUNT'],
+      hints: ['Heaviest means the biggest number.', 'MAX, the first Kg cell, : , the last one.'],
+      explain: 'MAX finds the biggest weight: Jack, at 45 kg.',
+      tips: ['Heaviest, dearest, slowest: all point to the biggest number.', 'MIN and MAX take the same range.'],
+    }),
+    task({
+      id: 'xl.u1.l3.e9',
+      skill: COUNT,
+      apply: true,
+      sheet: withCells(weighIn, { D2: '=MIN(B2:B5)', D3: '=MAX(B2:B5)' }),
+      prompt: 'How many pumpkins were weighed? Answer in D4.',
+      cell: 'D4',
+      formula: '=COUNT(B2:B5)',
+      uses: 'COUNT',
+      moreChips: ['MIN', 'MAX'],
+      hints: ['Count the weights: how many, not how heavy.', 'COUNT, the first Kg cell, : , the last one.'],
+      explain: 'Four Kg cells hold a number, so four pumpkins were weighed.',
+      tips: ['“How many” is a job for COUNT.', 'COUNT gives a number of cells, never a weight.'],
+    }),
+    task({
+      id: 'xl.u1.l3.e10',
+      skill: MINMAX,
+      apply: true,
+      sheet: withCells(weighIn, { D2: '=MIN(B2:B5)', D3: '=MAX(B2:B5)', D4: '=COUNT(B2:B5)' }),
+      prompt: 'How much heavier is the heaviest than the lightest? Use D5.',
+      cell: 'D5',
+      formula: '=MAX(B2:B5)-MIN(B2:B5)',
+      moreChips: ['COUNT'],
+      hints: ['The gap is the heaviest take away the lightest.', 'MAX of the weights, then - , then MIN of the weights.'],
+      explain: '45 - 29: the heaviest pumpkin is 16 kg heavier. D3 - D2 works too.',
+      tips: ['Two functions can share one formula, joined by a sign.', 'Cells that already hold answers can be used again.'],
+    }),
   ],
   practice: [
     task({
@@ -173,6 +235,57 @@ export const smallestBiggestCount: Lesson = {
       moreChips: ['MAX'],
       hints: ['You want how many numbers there are.', 'COUNT, the first temperature, : , the last one.'],
       explain: 'Four cells hold a number, so COUNT gives 4.',
+      tips: tipsFor(COUNT),
+    }),
+    task({
+      id: 'xl.u1.l3.p3',
+      skill: MINMAX,
+      sheet: temps,
+      prompt: 'Find the coolest temperature in D2.',
+      cell: 'D2',
+      formula: '=MIN(B2:B5)',
+      uses: 'MIN',
+      moreChips: ['MAX'],
+      hints: ['Coolest means the smallest number.', 'MIN, the first temperature, : , the last one.'],
+      explain: 'MIN finds the smallest of the four: 11 °C, on Wednesday.',
+      tips: tipsFor(MINMAX),
+    }),
+    task({
+      id: 'xl.u1.l3.p4',
+      skill: MINMAX,
+      sheet: bids,
+      prompt: 'Bids for the farm’s old trailer. Find the highest bid in D3.',
+      cell: 'D3',
+      formula: '=MAX(B2:B5)',
+      uses: 'MAX',
+      moreChips: ['MIN'],
+      hints: ['Highest means the biggest number.', 'MAX, the first Bid cell, : , the last one.'],
+      explain: 'MAX finds the biggest bid: Cal’s 140.',
+      tips: tipsFor(MINMAX),
+    }),
+    task({
+      id: 'xl.u1.l3.p5',
+      skill: COUNT,
+      sheet: bids,
+      prompt: 'How many bids came in? Count them in D4.',
+      cell: 'D4',
+      formula: '=COUNT(B2:B5)',
+      uses: 'COUNT',
+      moreChips: ['MAX'],
+      hints: ['You want how many numbers there are.', 'COUNT, the first Bid cell, : , the last one.'],
+      explain: 'Four cells hold a bid, so COUNT gives 4.',
+      tips: tipsFor(COUNT),
+    }),
+    task({
+      id: 'xl.u1.l3.p6',
+      skill: COUNT,
+      sheet: fees,
+      prompt: 'How many market fees have been paid? Count them in B6.',
+      cell: 'B6',
+      formula: '=COUNT(B2:B5)',
+      uses: 'COUNT',
+      hints: ['Only cells holding a number are paid fees.', 'COUNT over all four Fee paid cells.'],
+      explain: 'COUNT skips the empty cell and the word “shut”: 2 fees paid.',
       tips: tipsFor(COUNT),
     }),
   ],
