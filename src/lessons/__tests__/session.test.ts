@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { addItUp } from '@/content/excel/unit-01-first-formulas/lesson-01-add-it-up';
+import { addItUp as fullLesson } from '@/content/excel/unit-01-first-formulas/lesson-01-add-it-up';
 
 import {
   advance,
@@ -15,6 +15,9 @@ import {
   summarize,
   type Session,
 } from '../session';
+
+// These tests walk a session step by step, so they keep the lesson's first six exercises fixed.
+const addItUp = { ...fullLesson, exercises: fullLesson.exercises.filter((e) => !['xl.u1.l1.e7', 'xl.u1.l1.e8', 'xl.u1.l1.e9'].includes(e.id)) };
 
 const start = () => startSession(addItUp, 1_000);
 const pass = (s: Session, at = 2_000) => advance(recordCheck(s, 'pass'), at);
