@@ -330,6 +330,10 @@ describe.each(exercises.map((e) => [e.exercise.id, e.exercise, e.kind] as const)
         expect(exercise.options).toContain(exercise.options[correctOptions(exercise)[0]]);
         expect(shownBy(exercise).toUpperCase()).toBe(exercise.options[correctOptions(exercise)[0]].trim().toUpperCase());
       });
+
+      it('has a formula short enough to read in full: two lines of the bar at most', () => {
+        expect(exercise.formula.length).toBeLessThanOrEqual(56);
+      });
     }
     if (exercise.sheet) {
       it('shows a sheet small enough to read above the options', () => {

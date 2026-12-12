@@ -218,6 +218,18 @@ describe('the right cells with the wrong function', () => {
   });
 });
 
+describe('SUMIFS written in SUMIF’s order', () => {
+  it('says the cells to add come first', () => {
+    const c = make();
+    enter(c, 'C2', '=SUMIFS(A2:A5,"Pens",B2:B5)');
+    const outcome = checkController([{ type: 'outcome', cell: 'C2', reference: '=SUMIFS(B2:B5,A2:A5,"Pens")' }], c);
+    expect(outcome).toMatchObject({ status: 'fail', code: 'wrong-order' });
+    expect(outcome.status === 'fail' && outcome.message).toBe(
+      'SUMIFS wants the cells to work on first, then each range and its rule. That is the other way round from SUMIF.',
+    );
+  });
+});
+
 describe('questions with options', () => {
   const base = { id: 'x', skill: 's', prompt: 'p', explain: 'e', tips: ['a', 'b'], hints: ['1', '2', '3'] as const };
   const predict: PredictExercise = {

@@ -14,7 +14,7 @@ The learner has been entrusted with running Golden Apples Farm for a growing sea
 |---|---|---|
 | Roots: foundations | Recording produce, stock and prices; reading and correcting the records | Start here |
 | Trunk: developing the business | Totals, averages, stock left, revenue and profit with formulas | First formulas |
-| Branches: improving operations | Comparing crops, suppliers and customers; categorising; working faster; filtering, highlighting, summarising and charting the records | Make it think; Getting around faster (side); Sharper formulas; Words and dates; Data tools |
+| Branches: improving operations | Comparing crops, suppliers and customers; categorising; working faster; filtering, highlighting, summarising and charting the records; answering questions with several conditions | Make it think; Getting around faster (side); Sharper formulas; Words and dates; Data tools; Totals that match |
 | Fruit: applying knowledge | Independent projects, including beyond the farm | Put it to work |
 
 ## Roots — Start here (rewritten)
@@ -104,6 +104,25 @@ Grocer, plus Bay Deli. The games use the same customers and the same produce lis
 The tools are checked by the sheet's state, not the taps, so any route to the right filter, rule, list, pivot or chart passes. The unit test (8 questions) mixes all five tools with SUBTOTAL.
 
 Exercises always see 16 Mar 2026 as today. Crop names in the dates sheets are short (Leeks, Garlic) so three dates fit a small phone.
+
+## Branches — Totals That Match (new, 12 Dec 2026, Pro)
+
+The first of the Pro units that take the course past the everyday core. Each exercise sheet
+is a record of five rows with the question beside it: column D asks, column E answers.
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Two Rules at Once | COUNTIFS | COUNTIF | Saturday's harvest log (crop, picker, kg): Ana's apple pickings; apple pickings over 50 kg; North orders over 10 boxes; North cows over 20 litres; three rules at once |
+| Add Up What Matches | SUMIFS (what to add comes first) | SUMIF | Ana's and Ben's apple kg; SUMIFS written in SUMIF's order and corrected; the River Cafe's North boxes; Saturday's apple takings; Ana's Saturday hours |
+| The Average That Matches | AVERAGEIF; AVERAGEIFS | AVERAGE, IFERROR | Sunday's average picking per crop (apples 50, pears 33); no plums gives #DIV/0!, shown as None with IFERROR; North cows' average milk; the River Cafe's average North order |
+| Rules From the Sheet | between (">=" and "<=" on one column); a rule from a cell (">"&C2, or the cell alone) | COUNTIFS, SUMIFS, & | Bins weighed 30 to 50 kg; > against >= at the edges; a target in C2 that the count follows when it changes; a band in D2:D3; a pay period between two dates |
+| Best and Worst | MAXIFS and MINIFS (one skill) | MAX, MIN | Each picker's biggest and smallest picking; no figs gives 0, not an error; MAX corrected to MAXIFS; the warmest cool-room reading; the cheapest hay; the spread between the biggest and smallest apple picking |
+
+The unit test (8 questions) uses a new record, the farmers' market weekend (day, produce,
+boxes). Practice rounds reuse the feed deliveries, the milking and the wholesale orders.
+The engine's COUNTIFS, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS and MINIFS are checked in
+`src/engine/__tests__/functions.test.ts`; their cases also sit in the `ifs` sheet of
+`test/fixtures/parity-seed.json`, waiting for the next run of the parity script in desktop Excel.
 
 ## Fruit — Put It to Work (reviewed, Stage 8)
 

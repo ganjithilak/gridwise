@@ -47,7 +47,8 @@ export type MistakeCode =
   | 'wrong-chart'
   | 'no-pivot'
   | 'wrong-pivot'
-  | 'stale-pivot';
+  | 'stale-pivot'
+  | 'wrong-order';
 
 export interface Mistake {
   code: MistakeCode;
@@ -148,7 +149,32 @@ const DOES: Record<string, string> = {
   COUNTIF: 'counts the ones that match',
   SUMIF: 'adds up the ones that match',
   SUBTOTAL: 'works on the rows a filter leaves showing',
+  COUNTIFS: 'counts the rows that match every rule',
+  SUMIFS: 'adds up the rows that match every rule',
+  AVERAGEIF: 'averages the ones that match',
+  AVERAGEIFS: 'averages the rows that match every rule',
+  MAXIFS: 'finds the biggest that matches',
+  MINIFS: 'finds the smallest that matches',
 };
+
+/** The -IFS functions that put the cells to work on first, before the ranges and rules. */
+const TARGET_FIRST = new Set(['SUMIFS', 'AVERAGEIFS', 'MAXIFS', 'MINIFS']);
+
+/**
+ * SUMIFS written in SUMIF's order: the range to look in first and the cells to add last.
+ * It is the slip everyone makes moving from SUMIF to SUMIFS.
+ */
+function targetNotFirst(mine: Node, wanted: Node): Mistake | null {
+  if (mine.type !== 'call' || wanted.type !== 'call' || mine.name !== wanted.name || !TARGET_FIRST.has(wanted.name)) return null;
+  if (mine.args.length < 3 || wanted.args.length < 3) return null;
+  const target = printNode(wanted.args[0]);
+  if (printNode(mine.args[0]) === target) return null;
+  if (printNode(mine.args[0]) !== printNode(wanted.args[1]) || printNode(mine.args[mine.args.length - 1]) !== target) return null;
+  return {
+    code: 'wrong-order',
+    message: `${wanted.name} wants the cells to work on first, then each range and its rule. That is the other way round from SUMIF.`,
+  };
+}
 
 /** SUM over the range where SUBTOTAL was wanted: the rows the filter hides were added in too. */
 function sumNotSubtotal(mine: Node, wanted: Node): Mistake | null {
@@ -181,6 +207,7 @@ export function diagnose(learnerRaw: string, referenceRaw: string, sheet: Sheet)
     wrongRangeLength(myRefs, wantedRefs) ??
     wrongOperation(mine, wanted) ??
     sumNotSubtotal(mine, wanted) ??
+    targetNotFirst(mine, wanted) ??
     wrongFunction(mine, wanted)
   );
 }

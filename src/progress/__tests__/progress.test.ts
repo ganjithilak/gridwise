@@ -210,8 +210,8 @@ describe('the path through the course', () => {
     expect(states(path, intro.id)).toEqual(intro.lessons.map(() => 'done'));
     expect(states(path, unit1.id)[0]).toBe('open');
     expect(nextUp(path)?.lesson.id).toBe(unit1.lessons[0].id);
-    // The intro and the side unit have no number; the projects are the sixth unit on the main path.
-    expect(path.map((n) => n.number)).toEqual([null, 1, 2, null, 3, 4, 5, 6]);
+    // The intro and the side unit have no number; the projects are the seventh unit on the main path.
+    expect(path.map((n) => n.number)).toEqual([null, 1, 2, null, 3, 4, 5, 6, 7]);
   });
 
   it('teases the lesson that follows the one just finished, locked or not, and skips the side unit', () => {
