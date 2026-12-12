@@ -43,6 +43,23 @@ const costs = table(['Supply', 'Cost'], [['Twine', 3], ['Gloves', 6], ['Labels',
 /** Practice: hay shared among the cows in each paddock. The river paddock is resting. */
 const shares = table(['Paddock', 'Bales', 'Cows', 'Each'], [['North', 60, 20], ['River', 0, 0], ['Hill', 80, 16]]);
 
+/** The stall's price list again. Plums are out of season and off the list. */
+const plums: SheetSpec = { ...menu, grid: menu.grid!.map((row, i) => (i === 1 ? ['Carrots', 3, null, 'Plums'] : row)) };
+/** Rain gauge readings: the gauge has only just gone in, so nothing is logged yet. */
+const rain = table(['Day', 'Rain (mm)'], [['Mon', null], ['Tue', null], ['Wed', null]], { footer: 'Average' });
+/** Practice: the feed supplier's price list. Lucerne is not on it. */
+const feed: SheetSpec = {
+  cols: 5,
+  rows: 4,
+  grid: [
+    ['Feed', 'Price', '', 'Find', 'Price'],
+    ['Hay', 12, null, 'Lucerne'],
+    ['Oats', 9],
+    ['Barley', 7],
+  ],
+  formats: { 'A1:E1': bold },
+};
+
 export const whenThingsGoWrong: Lesson = {
   id: 'xl.u2.l5',
   title: 'When Things Go Wrong',
@@ -142,6 +159,45 @@ export const whenThingsGoWrong: Lesson = {
       explain: 'SUMM is not a function, so the sheet did not recognise the name. SUM is.',
       tips: ['Some errors should be corrected, not hidden: a spelling slip is one.', FORMULAS.check],
     }),
+    task({
+      id: 'xl.u2.l5.e7',
+      skill: IFERROR,
+      apply: true,
+      sheet: withCells(trips, { D3: '=IFERROR(B3/C3,0)' }),
+      prompt: 'Now Ana’s kg per hour in D2, protected with IFERROR in the same way.',
+      cell: 'D2',
+      formula: '=IFERROR(B2/C2,0)',
+      uses: 'IFERROR',
+      hints: ['The same formula as Ben’s, one row up.', 'IFERROR , B2 / C2 , comma , 0'],
+      explain: 'Ana’s division works, so IFERROR shows its answer, 60. It only steps in on an error.',
+      tips: ['When the formula works, IFERROR changes nothing.', 'The same protected formula suits every row.'],
+    }),
+    task({
+      id: 'xl.u2.l5.e8',
+      skill: IFERROR,
+      apply: true,
+      sheet: plums,
+      prompt: 'Plums are off the list. Look up their price in E2, showing "Not sold".',
+      cell: 'E2',
+      formula: '=IFERROR(XLOOKUP(D2,A2:A5,B2:B5),"Not sold")',
+      uses: 'IFERROR',
+      hints: ['An XLOOKUP inside IFERROR, then the words to show.', 'IFERROR , XLOOKUP(D2, products, prices) , comma , "Not sold"'],
+      explain: 'The lookup finds no plums, so IFERROR shows Not sold instead of #N/A.',
+      tips: ['A clear word reads better than #N/A on a price list.', 'Write the inner formula first, then wrap it.'],
+    }),
+    task({
+      id: 'xl.u2.l5.e9',
+      skill: IFERROR,
+      apply: true,
+      sheet: rain,
+      prompt: 'No rain is logged yet, so AVERAGE fails. Show "No data" in B5 instead.',
+      cell: 'B5',
+      formula: '=IFERROR(AVERAGE(B2:B4),"No data")',
+      uses: 'IFERROR',
+      hints: ['AVERAGE of the readings, inside IFERROR.', 'IFERROR , AVERAGE , B2 : B4 , ) , comma , "No data"'],
+      explain: 'An average of nothing divides by 0. Once readings go in, the real average appears.',
+      tips: ['AVERAGE of only empty cells gives #DIV/0!.', 'IFERROR suits a sheet that is still being filled in.'],
+    }),
   ],
   practice: [
     task({
@@ -167,6 +223,31 @@ export const whenThingsGoWrong: Lesson = {
       uses: 'IFERROR',
       hints: ['Type over the cell: the same division, inside IFERROR.', 'IFERROR , B3 / C3 , comma , 0'],
       explain: 'The division still fails, but IFERROR now shows 0 in its place.',
+      tips: tipsFor(IFERROR),
+    }),
+    task({
+      id: 'xl.u2.l5.p3',
+      skill: IFERROR,
+      sheet: shares,
+      prompt: 'Write Each for the North paddock in D2, protected with IFERROR.',
+      cell: 'D2',
+      formula: '=IFERROR(B2/C2,0)',
+      uses: 'IFERROR',
+      hints: ['Bales divided by Cows, wrapped in IFERROR.', 'IFERROR , B2 / C2 , comma , 0'],
+      explain: 'The division works, so IFERROR shows its answer: 3 bales each.',
+      tips: tipsFor(IFERROR),
+    }),
+    fix({
+      id: 'xl.u2.l5.p4',
+      skill: IFERROR,
+      sheet: feed,
+      prompt: 'Lucerne is not on the list, so E2 shows #N/A. Make it say "None".',
+      cell: 'E2',
+      broken: '=XLOOKUP(D2,A2:A4,B2:B4)',
+      formula: '=IFERROR(XLOOKUP(D2,A2:A4,B2:B4),"None")',
+      uses: 'IFERROR',
+      hints: ['Put the whole lookup inside IFERROR, then the text to show.', 'IFERROR , the XLOOKUP as before , ) , comma , "None"'],
+      explain: 'The lookup found nothing, so IFERROR shows None in its place.',
       tips: tipsFor(IFERROR),
     }),
   ],

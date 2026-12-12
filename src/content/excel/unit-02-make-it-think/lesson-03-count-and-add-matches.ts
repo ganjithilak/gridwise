@@ -27,6 +27,16 @@ const fruit = table(['Crop', 'Kg'], [['Apples', 40], ['Pears', 30], ['Apples', 6
 const pets = table(['Animal', 'Bags'], [['Hens', 2], ['Cows', 5], ['Hens', 1], ['Cows', 3]], { footer: 'Cow rows' });
 const petVisits = table(['Animal', 'Bags'], [['Hens', 2], ['Cows', 5], ['Hens', 1], ['Cows', 3]], { footer: 'Cow bags' });
 
+/** Another week's harvest log: pears were picked twice. */
+const pickings: [string, number][] = [['Pears', 30], ['Apples', 45], ['Pears', 35], ['Plums', 25]];
+/** The week's orders again, this time to total the big ones. */
+const bigOrders = table(['Customer', 'Order'], [['River Cafe', 120], ['Hill Market', 80], ['Town Grocer', 200], ['Bay Deli', 50]], { footer: 'Over 100' });
+/** Practice: litres from each cow this morning. */
+const cows: [string, number][] = [['Daisy', 24], ['Bella', 36], ['Rosie', 12], ['Mabel', 30]];
+/** Practice: the weather at the stall each day. */
+const weather = table(['Day', 'Weather'], [['Mon', 'Sunny'], ['Tue', 'Rain'], ['Wed', 'Sunny'], ['Thu', 'Sunny']], { footer: 'Sunny days' });
+const hensBags = table(['Animal', 'Bags'], [['Hens', 2], ['Cows', 5], ['Hens', 1], ['Cows', 3]], { footer: 'Hen bags' });
+
 export const countAndAddMatches: Lesson = {
   id: 'xl.u2.l3',
   title: 'Count and Add What Matches',
@@ -137,6 +147,47 @@ export const countAndAddMatches: Lesson = {
       explain: 'The sign was the wrong way round. Over 100 is ">100".',
       tips: ['The open side of > faces the bigger number.', FORMULAS.check],
     }),
+    task({
+      id: 'xl.u2.l3.e7',
+      skill: COUNTIF,
+      apply: true,
+      sheet: table(['Crop', 'Kg'], pickings, { footer: 'Pear picks' }),
+      prompt: 'Another week’s harvest log. How many pickings were pears? Use B6.',
+      cell: 'B6',
+      formula: '=COUNTIF(A2:A5,"Pears")',
+      uses: 'COUNTIF',
+      moreChips: ['SUMIF'],
+      hints: ['Count the Crop cells that say Pears.', 'COUNTIF , the Crop cells , comma , "Pears"'],
+      explain: 'Pears appear twice in the log, so COUNTIF gives 2.',
+      tips: ['“How many” with a condition is COUNTIF.', 'Text to match goes in quote marks.'],
+    }),
+    task({
+      id: 'xl.u2.l3.e8',
+      skill: SUMIF,
+      apply: true,
+      sheet: table(['Crop', 'Kg'], pickings, { footer: 'Pear kg' }),
+      prompt: 'Now add up the kilograms of pears picked, in B6.',
+      cell: 'B6',
+      formula: '=SUMIF(A2:A5,"Pears",B2:B5)',
+      uses: 'SUMIF',
+      moreChips: ['COUNTIF'],
+      hints: ['Look in the Crop column, add from the Kg column.', 'SUMIF , the Crops , comma , "Pears" , comma , the Kg cells'],
+      explain: 'The two pear pickings were 30 and 35 kg: 65 in all.',
+      tips: ['“How much” with a condition is SUMIF.', 'Look in one column, add from another.'],
+    }),
+    task({
+      id: 'xl.u2.l3.e9',
+      skill: SUMIF,
+      apply: true,
+      sheet: bigOrders,
+      prompt: 'What do the orders over 100 come to? Total them in B6.',
+      cell: 'B6',
+      formula: '=SUMIF(B2:B5,">100")',
+      uses: 'SUMIF',
+      hints: ['The rule is about the orders themselves, so look and add in one column.', 'SUMIF , the Order cells , comma , ">100"'],
+      explain: 'When the cells to check are the ones to add, SUMIF needs only two parts: 320.',
+      tips: ['Leave out the third part to add the very cells you checked.', 'A rule with a sign works in SUMIF as in COUNTIF.'],
+    }),
   ],
   practice: [
     task({
@@ -161,6 +212,54 @@ export const countAndAddMatches: Lesson = {
       uses: 'SUMIF',
       hints: ['Three parts: where to look, what for, and what to add up.', 'SUMIF , the Animals , comma , "Cows" , comma , the Bags'],
       explain: 'The two Cows rows have 5 and 3 bags: 8 in all.',
+      tips: tipsFor(SUMIF),
+    }),
+    task({
+      id: 'xl.u2.l3.p3',
+      skill: COUNTIF,
+      sheet: table(['Cow', 'Litres'], cows, { footer: 'Over 25' }),
+      prompt: 'How many cows gave over 25 litres? Count them in B6.',
+      cell: 'B6',
+      formula: '=COUNTIF(B2:B5,">25")',
+      uses: 'COUNTIF',
+      hints: ['The rule goes in quote marks, sign first.', 'COUNTIF , the Litres cells , comma , ">25"'],
+      explain: 'Bella and Mabel gave over 25 litres, so COUNTIF gives 2.',
+      tips: tipsFor(COUNTIF),
+    }),
+    task({
+      id: 'xl.u2.l3.p4',
+      skill: COUNTIF,
+      sheet: weather,
+      prompt: 'How many days were sunny? Count them in B6.',
+      cell: 'B6',
+      formula: '=COUNTIF(B2:B5,"Sunny")',
+      uses: 'COUNTIF',
+      hints: ['Where to look, then what to look for.', 'COUNTIF , the Weather cells , comma , "Sunny"'],
+      explain: 'Three of the four days say Sunny.',
+      tips: tipsFor(COUNTIF),
+    }),
+    task({
+      id: 'xl.u2.l3.p5',
+      skill: SUMIF,
+      sheet: hensBags,
+      prompt: 'Add up the bags of feed the hens had, in B6.',
+      cell: 'B6',
+      formula: '=SUMIF(A2:A5,"Hens",B2:B5)',
+      uses: 'SUMIF',
+      hints: ['Three parts: where to look, what for, and what to add up.', 'SUMIF , the Animals , comma , "Hens" , comma , the Bags'],
+      explain: 'The two Hens rows have 2 and 1 bags: 3 in all.',
+      tips: tipsFor(SUMIF),
+    }),
+    task({
+      id: 'xl.u2.l3.p6',
+      skill: SUMIF,
+      sheet: table(['Cow', 'Litres'], cows, { footer: 'Litres' }),
+      prompt: 'Add up the milk from cows that gave over 25 litres, in B6.',
+      cell: 'B6',
+      formula: '=SUMIF(B2:B5,">25")',
+      uses: 'SUMIF',
+      hints: ['Check and add the same cells, so two parts are enough.', 'SUMIF , the Litres cells , comma , ">25"'],
+      explain: 'Bella’s 36 and Mabel’s 30: 66 litres.',
       tips: tipsFor(SUMIF),
     }),
   ],
