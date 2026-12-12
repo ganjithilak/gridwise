@@ -148,7 +148,7 @@ function CellHuntScreen() {
 
   const begin = () => play.start((seed) => huntRound(g.taught, g.tier, seed));
 
-  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} />;
+  if (play.result) return <GameResults {...play.result} best={null} onAgain={begin} onLeave={leave} gameId="hunt" />;
 
   if (!play.go) {
     const open = g.taught.has('xl.cell.address');

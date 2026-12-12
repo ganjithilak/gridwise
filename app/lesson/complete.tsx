@@ -47,8 +47,9 @@ export default function LessonCompleteScreen() {
   const next = nextUp(path);
   const open = (id: string) => router.replace({ pathname: '/lesson/[lessonId]', params: { lessonId: id } });
   // A look at what the next lesson holds: the pull towards one more. After a practice round
-  // the lesson that follows it is the one to look forward to.
-  const teaser = kind === 'review' ? null : teaserAfter(path, lessonIdOf(result.id));
+  // the lesson that follows it is the one to look forward to; after a review round, the
+  // earliest unfinished lesson on the main path.
+  const teaser = teaserAfter(path, lessonIdOf(result.id));
   // The skills this touched, with how far along each one is now.
   const touched = kind === 'test' ? [] : Object.keys(summary.skills);
 
@@ -84,16 +85,17 @@ export default function LessonCompleteScreen() {
     { label: 'XP', value: `+${result.xp}` },
   ];
 
-  // One main button: whatever makes most sense next.
+  // One main button, and it always moves on: whatever makes most sense next. After a review
+  // round that is the next lesson too; with the whole course done, the games.
   let main: { label: string; onPress: () => void; testID: string };
   if (needsPractice) {
     main = { label: 'Practise now', onPress: () => open(practiceIdFor(lessonIdOf(result.id))), testID: 'practise-now' };
-  } else if (next && kind !== 'review') {
+  } else if (next) {
     const label = next.state === 'practice' ? 'Practise now' : 'Next lesson';
     const id = next.state === 'practice' ? practiceIdFor(next.lesson.id) : next.lesson.id;
     main = { label, onPress: () => open(id), testID: 'next-lesson' };
   } else {
-    main = { label: 'Done', onPress: () => backToWorld(), testID: 'done' };
+    main = { label: 'Next: play a game', onPress: () => router.replace('/practice'), testID: 'next-games' };
   }
   const celebrate = !needsPractice && !(kind === 'test' && !result.passedTest);
 
@@ -198,7 +200,7 @@ export default function LessonCompleteScreen() {
         </ScrollView>
 
         <Button testID={main.testID} label={main.label} onPress={main.onPress} />
-        {main.testID !== 'done' ? <Button testID="done" kind="quiet" label="Back to the farm" onPress={() => backToWorld()} /> : null}
+        <Button testID="done" kind="quiet" label="Back to the farm" onPress={() => backToWorld()} />
       </View>
       {celebrate ? <Confetti /> : null}
     </View>

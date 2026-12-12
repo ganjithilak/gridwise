@@ -269,7 +269,8 @@ function SpeedTrialScreen() {
         onAgain={() => start(done.level, done.mode)}
         onLeave={() => setDone(null)}
         leaveLabel="All levels"
-        extra={next >= 0 ? <Choice testID="trial-next" label={`Next level: ${GAME_LEVELS[next].title}`} onPress={() => start(next, done.mode)} /> : null}
+        gameId="trial"
+        next={next >= 0 ? { label: `Next level: ${GAME_LEVELS[next].title}`, onPress: () => start(next, done.mode) } : undefined}
       />
     );
   }
