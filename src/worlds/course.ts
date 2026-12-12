@@ -1,17 +1,29 @@
 import { excelCourse } from '@/content/excel/course';
-import type { Course } from '@/lessons/types';
+import type { Course, Unit } from '@/lessons/types';
 
 import type { WorldId } from './ids';
-import { reword, type Vocabulary } from './reword';
+import { reword, vocabularyFor, type Vocabulary } from './reword';
+import { BOOKS_WORDS } from './words/books';
 import { BUILD_WORDS } from './words/build';
 
 /** Each world's vocabulary. The farm has none: its lessons are the master copy. */
 export const VOCABULARY: Record<WorldId, Vocabulary | null> = {
   farm: null,
   build: BUILD_WORDS,
+  books: BOOKS_WORDS,
 };
 
 const made = new Map<WorldId, Course>();
+
+/** A unit retold: each lesson and the checkpoint with any words of their own. */
+function retell(unit: Unit, vocabulary: Vocabulary): Unit {
+  const { lessons, checkpoint, ...rest } = unit;
+  return {
+    ...reword(rest, vocabulary),
+    lessons: lessons.map((lesson) => reword(lesson, vocabularyFor(vocabulary, lesson.id))),
+    ...(checkpoint ? { checkpoint: reword(checkpoint, vocabularyFor(vocabulary, checkpoint.id)) } : {}),
+  };
+}
 
 /**
  * The course as it is told in a world. Lesson, exercise and skill IDs are the same in every
@@ -21,7 +33,7 @@ export function courseFor(world: WorldId): Course {
   const known = made.get(world);
   if (known) return known;
   const vocabulary = VOCABULARY[world];
-  const course = vocabulary ? { ...excelCourse, units: reword(excelCourse.units, vocabulary) } : excelCourse;
+  const course = vocabulary ? { ...excelCourse, units: excelCourse.units.map((unit) => retell(unit, vocabulary)) } : excelCourse;
   made.set(world, course);
   return course;
 }

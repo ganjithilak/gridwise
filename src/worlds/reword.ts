@@ -16,6 +16,30 @@ export interface Vocabulary {
   words: Record<string, string>;
   /** Whole lines that a word swap would leave reading badly, rewritten by hand. */
   lines?: Record<string, string>;
+  /** What a word becomes when it stands alone in brackets, as a unit does in a heading: "Stock (kg)". */
+  bracketed?: Record<string, string>;
+  /**
+   * Words and lines for one lesson or checkpoint alone, by its ID. A side story (the cows, the
+   * hives) is told differently from lesson to lesson, so its words can be too. They win over
+   * the world's own.
+   */
+  lessons?: Record<string, { words?: Record<string, string>; lines?: Record<string, string> }>;
+}
+
+const scoped = new WeakMap<Vocabulary, Map<string, Vocabulary>>();
+
+/** The vocabulary as one lesson or checkpoint uses it. */
+export function vocabularyFor(vocabulary: Vocabulary, id: string): Vocabulary {
+  const own = vocabulary.lessons?.[id];
+  if (!own) return vocabulary;
+  const known = scoped.get(vocabulary) ?? new Map<string, Vocabulary>();
+  scoped.set(vocabulary, known);
+  let made = known.get(id);
+  if (!made) {
+    made = { words: { ...vocabulary.words, ...own.words }, lines: { ...vocabulary.lines, ...own.lines }, bracketed: vocabulary.bracketed };
+    known.set(id, made);
+  }
+  return made;
 }
 
 /** Parts of a lesson that are the app's own machinery, never something a learner reads. */
@@ -60,6 +84,7 @@ interface Compiled {
   /** Phrases by their first word, longest first. */
   byFirst: Map<string, Phrase[]>;
   lines: Record<string, string>;
+  bracketed: Record<string, string>;
 }
 
 const compiled = new WeakMap<Vocabulary, Compiled>();
@@ -80,8 +105,9 @@ function compile(vocabulary: Vocabulary): Compiled {
     list.push({ parts, to, exact });
     byFirst.set(first, list);
   }
-  for (const list of byFirst.values()) list.sort((a, b) => b.parts.length - a.parts.length);
-  const made = { byFirst, lines: vocabulary.lines ?? {} };
+  // Longest first, and a key written with capitals before the same word written without.
+  for (const list of byFirst.values()) list.sort((a, b) => b.parts.length - a.parts.length || Number(b.exact) - Number(a.exact));
+  const made = { byFirst, lines: vocabulary.lines ?? {}, bracketed: vocabulary.bracketed ?? {} };
   compiled.set(vocabulary, made);
   return made;
 }
@@ -100,12 +126,18 @@ function matches(token: string, part: string, exact: boolean, last: boolean): bo
 
 const VOWEL_SOUND = /^(?:[aeio]|u(?![ns]i|se)|h(?:our|rs?\b))/i;
 
-function swapWords(text: string, { byFirst }: Compiled): string {
+function swapWords(text: string, { byFirst, bracketed }: Compiled): string {
   const tokens = split(text);
   const out: string[] = [];
   let i = 0;
   while (i < tokens.length) {
     const token = tokens[i];
+    const short = isWord(token) && (tokens[i - 1] ?? '').endsWith('(') && (tokens[i + 1] ?? '').startsWith(')') ? bracketed[token.toLowerCase()] : undefined;
+    if (short !== undefined) {
+      out.push(recase(short, token));
+      i++;
+      continue;
+    }
     const candidates = isWord(token) ? byFirst.get(token.toLowerCase()) : undefined;
     const hit = candidates?.find((phrase) => phrase.parts.every((part, k) => matches(tokens[i + k] ?? '', part, phrase.exact, k === phrase.parts.length - 1)));
     if (!hit) {
