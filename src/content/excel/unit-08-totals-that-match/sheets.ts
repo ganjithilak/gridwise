@@ -7,8 +7,8 @@ const bold = { bold: true };
  * question, column E holds its answer. The learner reads the question on the sheet, the
  * way a real report is laid out, and the record stays whole above the keyboard.
  */
-export function asking(headings: [string, string, string], rows: CellInput[][], asks: string[], answer = 'Answer'): SheetSpec {
-  const grid: CellInput[][] = [[...headings, 'Ask', answer]];
+export function asking(headings: [string, string, string], rows: CellInput[][], asks: CellInput[], answer = 'Answer', ask = 'Ask'): SheetSpec {
+  const grid: CellInput[][] = [[...headings, ask, answer]];
   rows.forEach((row, i) => grid.push([...row, asks[i] ?? null]));
   return {
     cols: 5,

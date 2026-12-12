@@ -44,6 +44,11 @@ import { addUpWhatMatches } from './unit-08-totals-that-match/lesson-02-add-up-w
 import { theAverageThatMatches } from './unit-08-totals-that-match/lesson-03-the-average-that-matches';
 import { rulesFromTheSheet } from './unit-08-totals-that-match/lesson-04-rules-from-the-sheet';
 import { bestAndWorst } from './unit-08-totals-that-match/lesson-05-best-and-worst';
+import { unit9Test } from './unit-09-find-anything/checkpoint';
+import { whereIsIt } from './unit-09-find-anything/lesson-01-where-is-it';
+import { indexAndMatch } from './unit-09-find-anything/lesson-02-index-and-match';
+import { inWhichBand } from './unit-09-find-anything/lesson-03-in-which-band';
+import { manyChoices } from './unit-09-find-anything/lesson-04-many-choices';
 import { cafeWeek } from './unit-04-put-it-to-work/lesson-01-cafe-week';
 import { markTheClass } from './unit-04-put-it-to-work/lesson-02-mark-the-class';
 import { seasonReport } from './unit-04-put-it-to-work/lesson-03-season-report';
@@ -122,6 +127,11 @@ export const excelCourse: Course = {
     { id: 'xl.between', name: 'Rules for between' },
     { id: 'xl.rulecell', name: 'A rule from a cell' },
     { id: 'xl.maxifs', name: 'MAXIFS and MINIFS' },
+    { id: 'xl.match', name: 'MATCH' },
+    { id: 'xl.index', name: 'INDEX' },
+    { id: 'xl.indexmatch', name: 'INDEX and MATCH' },
+    { id: 'xl.bands', name: 'Lookups in bands' },
+    { id: 'xl.ifs', name: 'IFS' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -190,6 +200,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(twoRulesAtOnce, addUpWhatMatches, theAverageThatMatches, rulesFromTheSheet, bestAndWorst),
       checkpoint: unit8Test,
+    },
+    {
+      id: 'xl.u9',
+      title: 'Find Anything',
+      summary: 'Look up by position, in any direction, in bands, and choose between many outcomes.',
+      stage: 'branches',
+      lessons: lessons(whereIsIt, indexAndMatch, inWhichBand, manyChoices),
+      checkpoint: unit9Test,
     },
     {
       id: 'xl.u4',

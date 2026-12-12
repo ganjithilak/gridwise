@@ -606,6 +606,81 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
     },
   }),
 
+  MATCH: define({
+    name: 'MATCH',
+    min: 2,
+    max: 3,
+    signature: 'MATCH(lookup_value, lookup_range, [match_type])',
+    summary: 'Says where in a list a value is: 1 for the first cell, 2 for the second.',
+    run([wantedArg, rangeArg, typeArg]) {
+      const wanted = single(wantedArg);
+      if (isError(wanted)) return wanted;
+      if (!isRange(rangeArg)) return err('#N/A', NEEDS_RANGE);
+      const values = vector(rangeArg);
+      if (!values) return err('#N/A', 'MATCH looks along one row or down one column, not a block.');
+      const type = typeArg === undefined ? 1 : numberArg(typeArg);
+      if (isError(type)) return type;
+      let at = -1;
+      if (type === 0) at = values.findIndex((v) => matches(v, wanted, true));
+      else if (type > 0) at = lastNotAbove(values, wanted);
+      else {
+        // Sorted biggest first: the last value that is still no smaller than the one wanted.
+        for (let i = 0; i < values.length; i++) {
+          const v = values[i];
+          if (isError(v) || !sameKind(v, wanted)) continue;
+          if (compareValues(v, wanted) >= 0) at = i;
+          else break;
+        }
+      }
+      return at < 0 ? err('#N/A', NOT_FOUND) : at + 1;
+    },
+  }),
+
+  INDEX: define({
+    name: 'INDEX',
+    min: 2,
+    max: 3,
+    signature: 'INDEX(range, row_number, [column_number])',
+    summary: 'The value at a row and column of a range: INDEX(B2:B6, 3) is the third.',
+    run([range, rowArg, colArg]) {
+      if (!isRange(range)) return err('#VALUE!', NEEDS_RANGE);
+      const rowNumber = numberArg(rowArg);
+      if (isError(rowNumber)) return rowNumber;
+      const colNumber = colArg === undefined ? null : numberArg(colArg);
+      if (isError(colNumber)) return colNumber;
+      const height = range.rows.length;
+      const width = range.rows[0]?.length ?? 0;
+      let r = Math.trunc(rowNumber);
+      let c = colNumber === null ? 1 : Math.trunc(colNumber);
+      // A range that is one row across counts along it with a single number.
+      if (colNumber === null && height === 1 && width > 1) {
+        c = r;
+        r = 1;
+      }
+      if (r < 0 || c < 0) return err('#VALUE!', 'Row and column numbers start at 1.');
+      if (r === 0 || c === 0) return err('#VALUE!', 'Here INDEX needs a row and a column number from 1 up.');
+      if (r > height || c > width) return err('#REF!', `That is outside the range: it has ${height} rows and ${width} columns.`);
+      return range.rows[r - 1][c - 1];
+    },
+  }),
+
+  IFS: define({
+    name: 'IFS',
+    min: 2,
+    max: 254,
+    pairsAfter: 0,
+    signature: 'IFS(test1, value_if_true1, [test2, value_if_true2], ...)',
+    summary: 'Checks tests in order and gives the value of the first one that is true.',
+    run(args) {
+      for (let i = 0; i < args.length; i += 2) {
+        const test = toBool(single(args[i]));
+        if (isError(test)) return test;
+        if (test) return single(args[i + 1]);
+      }
+      return err('#N/A', 'None of the tests was true. End with TRUE and a value to catch the rest.');
+    },
+  }),
+
   XLOOKUP: define({
     name: 'XLOOKUP',
     min: 3,
@@ -798,7 +873,7 @@ export function arityProblem(name: string, count: number): string | null {
   if (!def) return null;
   if (count >= def.min && count <= def.max) {
     if (def.pairsAfter === undefined || (count - def.pairsAfter) % 2 === 0) return null;
-    return `${name} needs each range followed by its rule: ${def.signature}`;
+    return name === 'IFS' ? `IFS needs each test followed by its value: ${def.signature}` : `${name} needs each range followed by its rule: ${def.signature}`;
   }
   if (def.max === 0) return `${name} takes nothing inside its brackets: ${def.signature}`;
   const needs =
