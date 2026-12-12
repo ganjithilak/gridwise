@@ -24,8 +24,10 @@ Rough timeline for a new **personal** account:
 2. **Play Console** at play.google.com/console/signup, signed in with that Gmail.
    - Account type: **Yourself** (personal). An organisation account skips the closed test
      but needs a D-U-N-S number; you can move to one later without losing the app.
-   - Developer name: **Gridwise**. While the app is free, the store shows the developer
-     name and country. Once it sells subscriptions, it also shows the legal name and address.
+   - Developer name: **Gridwise Learning** (plain "Gridwise" was already taken; it can be
+     changed later in Settings → Developer account).
+   - Trader status (EU Digital Services Act): **Trader**, because subscriptions are planned.
+     That makes the legal name, address and phone public on the store listing.
    - Contact email: the shared Gmail. Phone: THILAK's.
    - Pay US$25, upload a driver's licence or passport (name and address must match exactly),
      and verify an Android phone through the Play Console app.
@@ -63,7 +65,7 @@ change.
 | Privacy policy | https://gridwise.expo.app/privacy |
 | App access | **All functionality is available without any special access.** Signing in is optional. |
 | Ads | **No, my app does not contain ads.** |
-| Content rating | Email: the shared Gmail. Category: **Reference, News, or Educational**. Answer No to every content question (no violence, sexual content, language, drugs, gambling). Users interacting or sharing content: **No**. Shares location: **No**. Digital purchases: **No** for v1. Expected result: Everyone / PEGI 3 / ACB G. |
+| Content rating | Email: the shared Gmail. Category: **All other app types** (not Game, not Social). Answer No to every content question (no violence, sexual content, language, drugs, gambling). Users interacting or sharing content: **No**. Shares location: **No**. Digital purchases: **No** for v1. Expected result: Everyone / PEGI 3 / ACB G. |
 | Target audience | **13 to 15, 16 to 17 and 18 and over.** Do not pick under-13 groups: that pulls in the Families policy. Appeal to children: **No**. |
 | News app | No |
 | Health apps | None |
@@ -81,14 +83,16 @@ The same answers as `store-listing.md`, laid out the way the form asks:
 - **Which account creation methods?** Username and password or other authentication
   (email code), OAuth (Google, Apple). Account creation is **optional**.
 - **Delete account URL:** https://gridwise.expo.app/delete-account
-- **Can users request that some data is deleted without deleting the account?** Yes: Profile →
-  Start over clears progress on the phone and in the account.
+- **Can users request that some data is deleted without deleting the account?** Leave blank.
+  Profile → Start over does clear progress, but the form then wants a web link that explains
+  it, and the delete-account page does not.
 
 | Data type | Collected | Shared | Optional? | Purposes |
 |---|---|---|---|---|
 | Personal info → Email address | Yes | No | Optional (only with an account) | Account management, App functionality |
 | Personal info → Name (the name typed on Profile, kept with the account) | Yes | No | Optional (only with an account) | App functionality |
-| App activity → App interactions | Yes | No | Required | Analytics, App functionality |
+| Personal info → User IDs (the Supabase account id) | Yes | No | Optional (only with an account) | App functionality, Analytics, Account management |
+| App activity → App interactions | Yes | No | Required | Analytics |
 | App activity → Other user-generated content (learning progress) | Yes | No | Optional (cloud copy only with an account) | App functionality |
 | Device or other IDs (random install ID, not the advertising ID) | Yes | No | Required | Analytics |
 
@@ -100,13 +104,13 @@ financial info, crash logs) is collected.
 | Field | Where it comes from |
 |---|---|
 | App name, short description, full description | `store-listing.md` |
-| App icon, 512 × 512 PNG | project files `store-screenshots/app-icon.png` |
+| App icon, 512 × 512 PNG | project files `google-play-upload/app-icon-512.png` (the same icon saved as a 32-bit PNG, which Play asks for) |
 | Feature graphic, 1024 × 500 | project files `store-screenshots/google-play/feature-graphic.png` |
 | Phone screenshots | project files `store-screenshots/android-phone/1-farm.png` to `6-welcome.png`, in that order |
 | Tablet screenshots | Leave empty: the app is phone-only |
-| Category | Education. Tags: Education, Productivity (Store settings) |
+| Category | Education (Store settings). Tags are optional. |
 | Contact email | gridwise.app.team@gmail.com (shown publicly) |
-| Website | https://gridwise.expo.app/support |
+| Website | https://gridwise.expo.app (switch to /support once the web redeploy makes it live) |
 | Countries | Store settings → All countries, or start with Australia, NZ, UK, US, Canada and India |
 
 ## 6. First build: internal testing
