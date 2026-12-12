@@ -24,6 +24,11 @@ const pickers = table(['Picker', 'Kg'], [['Ana', 52], ['Ben', 47], ['Cy', 61], [
 /** Practice: the cool room's temperature through the day. */
 const coolRoom = table(['Time', 'Degrees'], [['6 am', 3], ['9 am', 4], ['Noon', 6], ['3 pm', 5], ['6 pm', 4]]);
 
+/** The farm's costs this month. */
+const costs = table(['Cost', 'Amount'], [['Feed', 600], ['Fuel', 300], ['Seed', 60], ['Wages', 900]]);
+/** Practice: eggs collected through the week. */
+const eggs = table(['Day', 'Eggs'], [['Mon', 18], ['Tue', 22], ['Wed', 20], ['Thu', 24]]);
+
 export const charts: Lesson = {
   id: 'xl.u7.l5',
   title: 'Charts',
@@ -160,6 +165,44 @@ export const charts: Lesson = {
         { apply: true, say: 'Apply.' },
       ],
     },
+    {
+      id: 'xl.u7.l5.e8',
+      type: 'grid-task',
+      skill: CHART,
+      apply: true,
+      sheet: market,
+      tools: ['chart'],
+      prompt: 'Now show how apples and pears rose and fell over the 4 weeks.',
+      checks: [{ type: 'chartOf', range: 'A1:C5', chartType: 'line' }],
+      hints: ['Rising and falling over time is a line chart.', 'Select A1:C5, tap Chart, then Line.', 'Two lines should appear, one for each fruit.'],
+      explain: 'Two lines side by side: apples jump about, pears climb steadily until week 4.',
+      tips: ['Over time, a line chart. Comparing amounts, columns.', 'Each column of numbers becomes its own line.'],
+      solution: [
+        { drag: 'A1:C5', say: 'Select the weeks and both fruits.' },
+        { tool: 'chart', say: 'Chart.' },
+        { choose: { field: 'type', value: 'line' }, say: 'Line.' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l5.e9',
+      type: 'grid-task',
+      skill: CHART,
+      apply: true,
+      sheet: costs,
+      tools: ['chart'],
+      prompt: 'Show what share of this month’s costs each item takes.',
+      checks: [{ type: 'chartOf', range: 'A1:B5', chartType: 'pie' }],
+      hints: ['Shares of a whole: a pie chart.', 'Select A1:B5, tap Chart, then Pie.', 'Wages should be the biggest slice.'],
+      explain: 'Wages and feed take most of the pie. Seed is only a sliver.',
+      tips: ['A pie works when the parts make up one whole.', 'Keep a pie to a few slices so it stays readable.'],
+      solution: [
+        { drag: 'A1:B5', say: 'Select the costs and amounts.' },
+        { tool: 'chart', say: 'Chart.' },
+        { choose: { field: 'type', value: 'pie' }, say: 'Pie.' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
   ],
   practice: [
     {
@@ -193,6 +236,42 @@ export const charts: Lesson = {
       tips: ['A line chart is for things measured over time.', 'Include the headings: they become the chart’s title and legend.'],
       solution: [
         { drag: 'A1:B6', say: 'Select the times and degrees.' },
+        { tool: 'chart', say: 'Chart.' },
+        { choose: { field: 'type', value: 'line' }, say: 'Line.' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l5.p3',
+      type: 'grid-task',
+      skill: CHART,
+      sheet: pickers,
+      tools: ['chart'],
+      prompt: 'Compare the pickers’ kilograms in a bar chart of A1:B5.',
+      checks: [{ type: 'chartOf', range: 'A1:B5', chartType: 'bar' }],
+      hints: ['Select the names and the kilograms.', 'Select A1:B5, tap Chart, then Bar.', 'Four bars, one for each picker.'],
+      explain: 'Cy’s bar is the longest: 61 kg.',
+      tips: tipsFor(CHART),
+      solution: [
+        { drag: 'A1:B5', say: 'Select the pickers and kilograms.' },
+        { tool: 'chart', say: 'Chart.' },
+        { choose: { field: 'type', value: 'bar' }, say: 'Bar.' },
+        { apply: true, say: 'Apply.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l5.p4',
+      type: 'grid-task',
+      skill: CHART,
+      sheet: eggs,
+      tools: ['chart'],
+      prompt: 'Show how the eggs changed through the week as a line chart.',
+      checks: [{ type: 'chartOf', range: 'A1:B5', chartType: 'line' }],
+      hints: ['Change over time is a line chart.', 'Select A1:B5, tap Chart, then Line.', 'One line, from Monday to Thursday.'],
+      explain: 'The line climbs from 18 to 24, with a dip on Wednesday.',
+      tips: tipsFor(CHART),
+      solution: [
+        { drag: 'A1:B5', say: 'Select the days and eggs.' },
         { tool: 'chart', say: 'Chart.' },
         { choose: { field: 'type', value: 'line' }, say: 'Line.' },
         { apply: true, say: 'Apply.' },

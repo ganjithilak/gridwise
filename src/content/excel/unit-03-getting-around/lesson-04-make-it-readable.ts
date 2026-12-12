@@ -43,6 +43,38 @@ const trip = plain([
   ['Lunch', 35.5],
 ]);
 
+/** The stall's week, to tidy from top to bottom in three steps. */
+const week = plain([
+  ['Produce', 'Takings', 'Share'],
+  ['Apples', 420, 0.5],
+  ['Pears', 252, 0.3],
+  ['Plums', 168, 0.2],
+  ['Total', 840, 1],
+]);
+const weekBold: SheetSpec = { ...week, formats: { 'A1:C1': { bold: true }, 'A5:C5': { bold: true } } };
+const weekMoney: SheetSpec = { ...weekBold, formats: { ...weekBold.formats, 'B2:B5': { numFmt: 'currency' } } };
+
+/** Practice: dozens of eggs sold at the weekend. */
+const eggSales = plain([
+  ['Day', 'Dozens'],
+  ['Sat', 12],
+  ['Sun', 9],
+  ['Total', 21],
+]);
+/** Practice: the farm shop's jam prices. */
+const jams = plain([
+  ['Jam', 'Price'],
+  ['Plum', 6],
+  ['Fig', 8.5],
+]);
+/** Practice: what the cows' feed is made of. */
+const feedMix = plain([
+  ['Feed', 'Share'],
+  ['Hay', 0.7],
+  ['Oats', 0.2],
+  ['Barley', 0.1],
+]);
+
 export const makeItReadable: Lesson = {
   id: 'xl.u3.l4',
   title: 'Make It Readable',
@@ -158,6 +190,62 @@ export const makeItReadable: Lesson = {
         { tool: 'currency', say: 'Tap $.' },
       ],
     },
+    {
+      id: 'xl.u3.l4.e7',
+      type: 'grid-task',
+      skill: BOLD,
+      apply: true,
+      sheet: week,
+      tools: ['bold'],
+      prompt: 'The stall’s week, to tidy. First, bold the headings and the Total row.',
+      checks: [
+        { type: 'cellFormat', range: 'A1:C1', bold: true },
+        { type: 'cellFormat', range: 'A5:C5', bold: true },
+      ],
+      hints: ['Two rows to bold: row 1 and row 5.', 'Drag A1 to C1 and tap B. Then drag A5 to C5 and tap B.', 'Both rows should be bold, and nothing in between.'],
+      explain: 'Headings at the top, total at the bottom: the two rows a reader looks for first.',
+      tips: ['Bold only what matters, or nothing stands out.', 'Each row needs its own select and press.'],
+      solution: [
+        { drag: 'A1:C1', say: 'Drag across the headings.' },
+        { tool: 'bold', say: 'Tap B.' },
+        { drag: 'A5:C5', say: 'Now drag across the Total row.' },
+        { tool: 'bold', say: 'Tap B.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.e8',
+      type: 'grid-task',
+      skill: NUMFMT,
+      apply: true,
+      sheet: weekBold,
+      tools: ['currency'],
+      prompt: 'Next, show every takings figure, total included, as currency.',
+      checks: [{ type: 'cellFormat', range: 'B2:B5', numFmt: 'currency' }],
+      hints: ['The total is money too, so include it.', 'Drag from B2 down to B5, then tap $.', '840 should now read $840.00.'],
+      explain: 'All four figures are money, so all four get the same format.',
+      tips: ['A total takes the same format as the numbers it adds.', 'Consistent formats make a column easy to scan.'],
+      solution: [
+        { drag: 'B2:B5', say: 'Drag from B2 down to B5.' },
+        { tool: 'currency', say: 'Tap $.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.e9',
+      type: 'grid-task',
+      skill: NUMFMT,
+      apply: true,
+      sheet: weekMoney,
+      tools: ['percent'],
+      prompt: 'Last, show each share of the week’s takings as a percentage.',
+      checks: [{ type: 'cellFormat', range: 'C2:C5', numFmt: 'percent' }],
+      hints: ['The Share column, total included.', 'Drag from C2 down to C5, then tap %.', 'The total share should read 100%.'],
+      explain: 'Apples took 50%, pears 30%, plums 20%: 100% in all. The sheet now reads at a glance.',
+      tips: ['Shares of a whole read best as percentages.', 'All the shares of a whole add up to 100%.'],
+      solution: [
+        { drag: 'C2:C5', say: 'Drag from C2 down to C5.' },
+        { tool: 'percent', say: 'Tap %.' },
+      ],
+    },
   ],
   practice: [
     {
@@ -186,6 +274,70 @@ export const makeItReadable: Lesson = {
       checks: [{ type: 'cellFormat', range: 'B2:B4', numFmt: 'percent' }],
       hints: ['Select the three Share numbers first.', 'Drag from B2 down to B4, then tap %.', '0.6 should now read 60%.'],
       explain: '0.6, 0.3 and 0.1 now read 60%, 30% and 10%.',
+      tips: tipsFor(NUMFMT),
+      solution: [
+        { drag: 'B2:B4', say: 'Drag from B2 down to B4.' },
+        { tool: 'percent', say: 'Tap %.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.p3',
+      type: 'grid-task',
+      skill: BOLD,
+      sheet: eggSales,
+      tools: ['bold'],
+      prompt: 'Make the Total row bold.',
+      checks: [{ type: 'cellFormat', range: 'A4:B4', bold: true }],
+      hints: ['The Total row is row 4.', 'Drag from A4 across to B4, then tap B.', 'Total and 21 should both be bold.'],
+      explain: 'The total now stands out from the days above it.',
+      tips: tipsFor(BOLD),
+      solution: [
+        { drag: 'A4:B4', say: 'Drag from A4 across to B4.' },
+        { tool: 'bold', say: 'Tap B.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.p4',
+      type: 'grid-task',
+      skill: BOLD,
+      sheet: jams,
+      tools: ['bold'],
+      prompt: 'Make the jam list’s headings bold.',
+      checks: [{ type: 'cellFormat', range: 'A1:B1', bold: true }],
+      hints: ['The headings are in row 1.', 'Drag from A1 across to B1, then tap B.', 'Jam and Price should both be bold.'],
+      explain: 'Bold headings say what each column holds.',
+      tips: tipsFor(BOLD),
+      solution: [
+        { drag: 'A1:B1', say: 'Drag from A1 across to B1.' },
+        { tool: 'bold', say: 'Tap B.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.p5',
+      type: 'grid-task',
+      skill: NUMFMT,
+      sheet: jams,
+      tools: ['currency'],
+      prompt: 'Show the two jam prices in currency format.',
+      checks: [{ type: 'cellFormat', range: 'B2:B3', numFmt: 'currency' }],
+      hints: ['Select both prices first.', 'Drag from B2 down to B3, then tap $.', '8.5 should now read $8.50.'],
+      explain: 'Currency format: $6.00 and $8.50.',
+      tips: tipsFor(NUMFMT),
+      solution: [
+        { drag: 'B2:B3', say: 'Drag from B2 down to B3.' },
+        { tool: 'currency', say: 'Tap $.' },
+      ],
+    },
+    {
+      id: 'xl.u3.l4.p6',
+      type: 'grid-task',
+      skill: NUMFMT,
+      sheet: feedMix,
+      tools: ['percent'],
+      prompt: 'Show each feed’s share as a percentage.',
+      checks: [{ type: 'cellFormat', range: 'B2:B4', numFmt: 'percent' }],
+      hints: ['Select the three Share numbers first.', 'Drag from B2 down to B4, then tap %.', '0.7 should now read 70%.'],
+      explain: '70% hay, 20% oats, 10% barley.',
       tips: tipsFor(NUMFMT),
       solution: [
         { drag: 'B2:B4', say: 'Drag from B2 down to B4.' },

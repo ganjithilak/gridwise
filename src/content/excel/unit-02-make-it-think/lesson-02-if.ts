@@ -25,6 +25,12 @@ const post = table(['Order', 'Kg', 'Box'], [['River Cafe', 6], ['Bay Deli', 1], 
 /** Practice: pick-your-own entry, cheaper for children. */
 const fares = table(['Visitor', 'Age', 'Entry'], [['Sam', 9], ['Jo', 34], ['Lin', 15]]);
 
+/** The farm's water tanks: each needs refilling below 400 litres. */
+const tanks = table(['Tank', 'Litres', 'Action'], [['House', 300], ['Shed', 450], ['Orchard', 800]]);
+/** Delivery is free over 20 kg; smaller orders pay $2 a kg. */
+const delivery = table(['Order', 'Kg', 'Delivery'], [['Bay Deli', 8], ['River Cafe', 30], ['Hill Market', 15]]);
+delivery.formats = { ...delivery.formats, 'C2:C4': { numFmt: 'currency' } };
+
 export const ifLesson: Lesson = {
   id: 'xl.u2.l2',
   title: 'IF',
@@ -136,6 +142,47 @@ export const ifLesson: Lesson = {
       explain: 'The two answers were the wrong way round. The first is shown when the question is TRUE.',
       tips: ['If IF gives the opposite answer, its two answers may be swapped.', FORMULAS.check],
     }),
+    task({
+      id: 'xl.u2.l2.e7',
+      skill: IF,
+      apply: true,
+      sheet: exam,
+      prompt: 'Bin 3 scored exactly 50. Pass at 50 or more. Label it in C4.',
+      cell: 'C4',
+      formula: '=IF(B4>=50,"Pass","Fail")',
+      uses: 'IF',
+      moreChips: ['>'],
+      hints: ['“50 or more” is >= 50.', 'IF , B4 >= 50 , comma , "Pass" , comma , "Fail"'],
+      explain: '50 is at least 50, so Bin 3 passes. With > it would have failed by a whisker.',
+      tips: ['Check the edge case: what should exactly the mark give?', 'Write the question first, then the two answers.'],
+    }),
+    task({
+      id: 'xl.u2.l2.e8',
+      skill: IF,
+      apply: true,
+      sheet: tanks,
+      prompt: 'Show "Refill" for a tank under 400 litres, otherwise "OK". Use C2.',
+      cell: 'C2',
+      formula: '=IF(B2<400,"Refill","OK")',
+      uses: 'IF',
+      moreChips: ['>'],
+      hints: ['The question: is Litres less than 400?', 'IF , B2 < 400 , comma , "Refill" , comma , "OK"'],
+      explain: '300 is under 400, so the house tank shows Refill.',
+      tips: ['IF turns TRUE and FALSE into words people can act on.', 'Short labels are easiest to read down a column.'],
+    }),
+    task({
+      id: 'xl.u2.l2.e9',
+      skill: IF,
+      apply: true,
+      sheet: delivery,
+      prompt: 'Free delivery over 20 kg, otherwise $2 a kg. Work out Bay Deli’s in C2.',
+      cell: 'C2',
+      formula: '=IF(B2>20,0,B2*2)',
+      uses: 'IF',
+      hints: ['If over 20 kg, show 0. If not, show the kg times 2.', 'IF , B2 > 20 , comma , 0 , comma , B2 * 2'],
+      explain: '8 kg is not over 20, so IF works out the second answer: 8 × $2 = $16.',
+      tips: ['An answer in IF can be a calculation, not just a value.', 'Only the answer that is chosen gets worked out.'],
+    }),
   ],
   practice: [
     task({
@@ -160,6 +207,30 @@ export const ifLesson: Lesson = {
       uses: 'IF',
       hints: ['The two answers are numbers, so no quote marks.', 'IF , B2 < 16 , comma , 2 , comma , 5'],
       explain: 'Sam is 9, which is under 16, so entry is 2.',
+      tips: tipsFor(IF),
+    }),
+    task({
+      id: 'xl.u2.l2.p3',
+      skill: IF,
+      sheet: post,
+      prompt: 'Box up Bay Deli’s order in C3: "Big" over 5 kg, otherwise "Small".',
+      cell: 'C3',
+      formula: '=IF(B3>5,"Big","Small")',
+      uses: 'IF',
+      hints: ['Three parts: the question, the text if true, the text if not.', 'IF , B3 > 5 , comma , "Big" , comma , "Small"'],
+      explain: 'Bay Deli’s 1 kg is not over 5, so IF shows Small.',
+      tips: tipsFor(IF),
+    }),
+    task({
+      id: 'xl.u2.l2.p4',
+      skill: IF,
+      sheet: fares,
+      prompt: 'Work out Jo’s entry in C3: 2 for under 16, otherwise 5.',
+      cell: 'C3',
+      formula: '=IF(B3<16,2,5)',
+      uses: 'IF',
+      hints: ['The two answers are numbers, so no quote marks.', 'IF , B3 < 16 , comma , 2 , comma , 5'],
+      explain: 'Jo is 34, which is not under 16, so entry is 5.',
       tips: tipsFor(IF),
     }),
   ],

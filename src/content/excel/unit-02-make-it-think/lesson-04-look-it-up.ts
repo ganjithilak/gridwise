@@ -31,6 +31,51 @@ const desks = lookup(['Picker', 'Row'], [['Ana', 12], ['Ben', 7], ['Cy', 3], ['D
 /** Practice on a different record: the feed supplier's price per bag. */
 const phones = lookup(['Feed', 'Price'], [['Hay', 12], ['Oats', 9], ['Barley', 7], ['Wheat', 8]], ['Find', 'Price'], ['Barley', 'Wheat']);
 
+/** Which animals graze which paddock. */
+const paddocks = lookup(['Paddock', 'Animals'], [['North', 'Cows'], ['River', 'Sheep'], ['Hill', 'Goats'], ['Creek', 'Horses']], ['Find', 'Animals'], ['Hill']);
+
+/** The orchard's apple varieties: a three-column table, so the answer is in column 3. */
+const varieties: SheetSpec = {
+  cols: 5,
+  rows: 4,
+  grid: [
+    ['Variety', 'Trees', 'Kg each', 'Find', 'Kg each'],
+    ['Gala', 40, 55, 'Fuji'],
+    ['Fuji', 25, 70],
+    ['Pink Lady', 30, 60],
+  ],
+  formats: { 'A1:E1': bold },
+};
+
+/** A phone order: look up the price, then times it by the kilograms wanted. */
+const phoneOrder: SheetSpec = {
+  cols: 6,
+  rows: 5,
+  grid: [
+    ['Produce', 'Price', '', 'Order', 'Kg', 'Cost'],
+    ['Carrots', 3, null, 'Tomatoes', 3],
+    ['Pears', 5],
+    ['Tomatoes', 6],
+    ['Apples', 4],
+  ],
+  formats: { 'A1:F1': bold, 'B2:B5': { numFmt: 'currency' }, F2: { numFmt: 'currency' } },
+};
+
+/** Practice: which driver has which truck. */
+const trucks = lookup(['Driver', 'Truck'], [['Kim', 4], ['Lou', 2], ['Max', 1]], ['Truck', 'Driver'], [2]);
+/** Practice: the farm's beehives, a three-column table. */
+const hives: SheetSpec = {
+  cols: 5,
+  rows: 4,
+  grid: [
+    ['Hive', 'Frames', 'Honey kg', 'Find', 'Honey kg'],
+    ['Hive 1', 8, 12, 'Hive 3'],
+    ['Hive 2', 10, 18],
+    ['Hive 3', 9, 15],
+  ],
+  formats: { 'A1:E1': bold },
+};
+
 export const lookItUp: Lesson = {
   id: 'xl.u2.l4',
   title: 'Look It Up',
@@ -137,6 +182,46 @@ export const lookItUp: Lesson = {
       explain: 'Ben is on row 7. XLOOKUP can return a column to the left; VLOOKUP cannot.',
       tips: ['XLOOKUP can look in any column and answer from any other.', FORMULAS.swap],
     }),
+    task({
+      id: 'xl.u2.l4.e7',
+      skill: XLOOKUP,
+      apply: true,
+      sheet: paddocks,
+      prompt: 'Which animals graze the paddock in D2? Look it up in E2.',
+      cell: 'E2',
+      formula: '=XLOOKUP(D2,A2:A5,B2:B5)',
+      uses: 'XLOOKUP',
+      moreChips: ['VLOOKUP'],
+      hints: ['Find the paddock, return the animals beside it.', 'XLOOKUP , D2 , comma , the Paddocks , comma , the Animals'],
+      explain: 'Hill is the third paddock, and goats graze there. A lookup can return text, too.',
+      tips: ['A lookup returns whatever is in the cell: a number or words.', 'Put the thing to find in its own cell, not in the formula.'],
+    }),
+    task({
+      id: 'xl.u2.l4.e8',
+      skill: VLOOKUP,
+      apply: true,
+      sheet: varieties,
+      prompt: 'How many kg does each Fuji tree give? Use VLOOKUP in E2.',
+      cell: 'E2',
+      formula: '=VLOOKUP(D2,A2:C4,3,FALSE)',
+      uses: 'VLOOKUP',
+      hints: ['The table is all three columns. Kg each is its 3rd column.', 'VLOOKUP , D2 , comma , A2 : C4 , comma , 3 , comma , FALSE'],
+      explain: 'Fuji is in the table, and its 3rd column says 70 kg a tree.',
+      tips: ['Count the table’s columns from its left edge: 1, 2, 3.', 'The column number changes with the answer you want.'],
+    }),
+    task({
+      id: 'xl.u2.l4.e9',
+      skill: XLOOKUP,
+      apply: true,
+      sheet: phoneOrder,
+      prompt: 'A phone order for 3 kg of tomatoes. Look up the price, times the kg.',
+      cell: 'F2',
+      formula: '=XLOOKUP(D2,A2:A5,B2:B5)*E2',
+      uses: 'XLOOKUP',
+      hints: ['First XLOOKUP the price. Then * the Kg cell.', 'XLOOKUP , D2 , comma , the products , comma , the prices , ) , * , E2'],
+      explain: 'XLOOKUP found $6 a kg, and times 3 kg makes $18. A lookup can be part of a sum.',
+      tips: ['A lookup’s answer can go straight into a calculation.', 'Close the lookup’s bracket before the next sign.'],
+    }),
   ],
   practice: [
     task({
@@ -161,6 +246,54 @@ export const lookItUp: Lesson = {
       uses: 'VLOOKUP',
       hints: ['Four parts: what to find, the whole table, which column, FALSE.', 'VLOOKUP , D3 , comma , A2 : B5 , comma , 2 , comma , FALSE'],
       explain: 'VLOOKUP found Wheat in the first column and read the 2nd: 8.',
+      tips: tipsFor(VLOOKUP),
+    }),
+    task({
+      id: 'xl.u2.l4.p3',
+      skill: XLOOKUP,
+      sheet: phones,
+      prompt: 'Look up the price of the feed in D3, in E3.',
+      cell: 'E3',
+      formula: '=XLOOKUP(D3,A2:A5,B2:B5)',
+      uses: 'XLOOKUP',
+      hints: ['Three parts: what to find, where to look, where the answer is.', 'XLOOKUP , D3 , comma , the feeds , comma , the prices'],
+      explain: 'It found Wheat and returned its price per bag: 8.',
+      tips: tipsFor(XLOOKUP),
+    }),
+    task({
+      id: 'xl.u2.l4.p4',
+      skill: XLOOKUP,
+      sheet: trucks,
+      prompt: 'Who drives truck 2? Look in Truck, return the Driver, in E2.',
+      cell: 'E2',
+      formula: '=XLOOKUP(D2,B2:B4,A2:A4)',
+      uses: 'XLOOKUP',
+      hints: ['Look in the second column and answer from the first.', 'XLOOKUP , D2 , comma , the Trucks , comma , the Drivers'],
+      explain: 'Truck 2 is Lou’s. XLOOKUP can return a column to the left.',
+      tips: tipsFor(XLOOKUP),
+    }),
+    task({
+      id: 'xl.u2.l4.p5',
+      skill: VLOOKUP,
+      sheet: phones,
+      prompt: 'Look up the price of the feed in D2, with VLOOKUP.',
+      cell: 'E2',
+      formula: '=VLOOKUP(D2,A2:B5,2,FALSE)',
+      uses: 'VLOOKUP',
+      hints: ['Four parts: what to find, the whole table, which column, FALSE.', 'VLOOKUP , D2 , comma , A2 : B5 , comma , 2 , comma , FALSE'],
+      explain: 'VLOOKUP found Barley in the first column and read the 2nd: 7.',
+      tips: tipsFor(VLOOKUP),
+    }),
+    task({
+      id: 'xl.u2.l4.p6',
+      skill: VLOOKUP,
+      sheet: hives,
+      prompt: 'How much honey did Hive 3 give? Use VLOOKUP in E2.',
+      cell: 'E2',
+      formula: '=VLOOKUP(D2,A2:C4,3,FALSE)',
+      uses: 'VLOOKUP',
+      hints: ['The table is all three columns. Honey kg is the 3rd.', 'VLOOKUP , D2 , comma , A2 : C4 , comma , 3 , comma , FALSE'],
+      explain: 'Hive 3 is in the table, and its 3rd column says 15 kg.',
       tips: tipsFor(VLOOKUP),
     }),
   ],

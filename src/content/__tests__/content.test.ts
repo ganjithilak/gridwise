@@ -125,6 +125,14 @@ describe.each(lessons.map((lesson) => [lesson.id, lesson] as const))('lesson %s'
     }
   });
 
+  it('never needs a key that the lesson hides', () => {
+    const hidden = new Set<string>(lesson.hideKeys ?? []);
+    const needed = [...lesson.exercises, ...(lesson.practice ?? [])]
+      .filter(isGrid)
+      .flatMap((e) => scriptsOf(e).flatMap((step) => ('key' in step && hidden.has(step.key) ? [`${e.id}: ${step.key}`] : [])));
+    expect(needed).toEqual([]);
+  });
+
   it('never shows the same tip twice', () => {
     const tips = lesson.exercises.flatMap((e) => e.tips.map((tip) => tip.trim().toLowerCase()));
     expect(tips.filter((tip, i) => tips.indexOf(tip) !== i)).toEqual([]);
@@ -143,8 +151,10 @@ describe.each(lessons.map((lesson) => [lesson.id, lesson] as const))('lesson %s'
     for (const skill of lesson.newSkills) {
       // A skill that is tested must have something to practise it with.
       const tested = lesson.exercises.some((e) => isScored(e) && e.skill === skill);
-      if (tested) expect(pool.some((e) => e.skill === skill)).toBe(true);
+      if (tested) expect(pool.filter((e) => e.skill === skill).length).toBeGreaterThanOrEqual(LIMITS.minPracticePerSkill);
     }
+    // Lessons that teach nothing new (the projects) have no pool: their skills come from earlier ones.
+    if (lesson.newSkills.length > 0) expect(pool.length).toBeGreaterThanOrEqual(LIMITS.minPractice);
   });
 });
 

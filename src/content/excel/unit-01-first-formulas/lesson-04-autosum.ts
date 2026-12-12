@@ -1,6 +1,6 @@
 import type { Lesson } from '@/lessons/types';
 
-import { choice, table } from '../build';
+import { choice, table, withCells } from '../build';
 import { BASICS, FORMULAS, tipsFor } from '../tips';
 
 const AUTOSUM = 'xl.autosum';
@@ -68,6 +68,32 @@ const laps = table(
     ['Ana', 12, 14],
     ['Ben', 10, 9],
   ],
+);
+
+/** The farm's bills this month. The phone bill has not come in yet. */
+const bills = table(
+  ['Bill', 'Amount'],
+  [
+    ['Power', 180],
+    ['Water', 60],
+    ['Phone', null],
+    ['Fuel', 90],
+    ['Feed', 150],
+  ],
+  { footer: 'Total' },
+);
+
+/** Practice: eggs collected. Nobody collected on Tuesday. */
+const eggs = table(
+  ['Day', 'Eggs'],
+  [
+    ['Mon', 18],
+    ['Tue', null],
+    ['Wed', 20],
+    ['Thu', 24],
+    ['Fri', 22],
+  ],
+  { footer: 'Total' },
 );
 
 export const autoSum: Lesson = {
@@ -193,6 +219,69 @@ export const autoSum: Lesson = {
         { key: 'enter', say: 'Enter.' },
       ],
     },
+    {
+      id: 'xl.u1.l4.e7',
+      type: 'grid-task',
+      skill: AUTOSUM,
+      apply: true,
+      sheet: withCells(fruit, { B5: '=SUM(B2:B4)' }),
+      tools: ['autosum'],
+      prompt: 'Monday is totalled. Now total Tuesday and Wednesday with Σ.',
+      checks: [
+        { type: 'outcome', cell: 'C5', reference: '=SUM(C2:C4)' },
+        { type: 'outcome', cell: 'D5', reference: '=SUM(D2:D4)' },
+      ],
+      hints: ['Each total goes in the Total row, under its own day.', 'Select C5, Σ, Enter. Then select D5, Σ, Enter.', 'C5 is =SUM(C2:C4) and D5 is =SUM(D2:D4).'],
+      explain: 'Tuesday sold 9 crates and Wednesday 16: the best day of the three.',
+      tips: ['One total per column, each under its own numbers.', 'Σ works the same in every column.'],
+      solution: [
+        { tap: 'C5', say: 'Select C5, under Tuesday.' },
+        { tool: 'autosum', say: 'Tap Σ.' },
+        { key: 'enter', say: 'Enter.' },
+        { tap: 'D5', say: 'Now D5, under Wednesday.' },
+        { tool: 'autosum', say: 'Tap Σ again.' },
+        { key: 'enter', say: 'Enter.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l4.e8',
+      type: 'grid-task',
+      skill: AUTOSUM,
+      apply: true,
+      sheet: fruitAcross,
+      tools: ['autosum'],
+      prompt: 'Total the plums’ three days at the end of their row, in E4.',
+      checks: [{ type: 'outcome', cell: 'E4', reference: '=SUM(B4:D4)' }],
+      hints: ['Nothing is above E4, so Σ will look along the row.', 'Select E4, tap Σ, then press Enter.', '=SUM(B4:D4)'],
+      explain: 'Σ looked left and added B4 to D4: 13 crates of plums.',
+      tips: ['With nothing above, AutoSum adds the numbers to the left.', 'Check each suggested range: a row, not a column.'],
+      solution: [
+        { tap: 'E4', say: 'Select E4, at the end of the plums’ row.' },
+        { tool: 'autosum', say: 'Tap Σ. It looks left.' },
+        { key: 'enter', say: 'Enter.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l4.e9',
+      type: 'grid-task',
+      skill: AUTOSUM,
+      apply: true,
+      sheet: bills,
+      tools: ['autosum'],
+      prompt: 'The phone bill has not come in. Total every bill in B7 anyway.',
+      checks: [{ type: 'outcome', cell: 'B7', reference: '=SUM(B2:B6)' }],
+      hints: ['Read the range Σ suggests. Does it reach Power?', 'After Σ, tap B2, press : and tap B6, then Enter.', '=SUM(B2:B6)'],
+      explain: 'Σ stopped at the gap. The full range B2:B6 gives $480 so far.',
+      tips: ['A gap in the numbers is where AutoSum stops.', 'When the phone bill comes in, the total will update.'],
+      solution: [
+        { tap: 'B7', say: 'Select B7, under the bills.' },
+        { tool: 'autosum', say: 'Tap Σ. It stopped at the gap.' },
+        { tap: 'B2', say: 'Tap B2 to start the range again...' },
+        { key: ':' },
+        { tap: 'B6', say: '...and finish it at B6.' },
+        { key: 'enter', say: 'Enter. $480 so far.' },
+      ],
+    },
   ],
   practice: [
     {
@@ -227,6 +316,43 @@ export const autoSum: Lesson = {
         { tap: 'D2', say: 'Select D2, at the end of Ana’s row.' },
         { tool: 'autosum', say: 'Tap Σ. It looks left.' },
         { key: 'enter', say: 'Enter accepts the range.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l4.p3',
+      type: 'grid-task',
+      skill: AUTOSUM,
+      sheet: laps,
+      tools: ['autosum'],
+      prompt: 'Use Σ to add Ben’s two days of bins, in D3.',
+      checks: [{ type: 'outcome', cell: 'D3', reference: '=SUM(B3:C3)' }],
+      hints: ['There are no numbers above D3, so Σ will look left.', 'Select D3, tap Σ, then press Enter.', '=SUM(B3:C3)'],
+      explain: 'Σ looked left and added B3 and C3: 19 bins.',
+      tips: tipsFor(AUTOSUM),
+      solution: [
+        { tap: 'D3', say: 'Select D3, at the end of Ben’s row.' },
+        { tool: 'autosum', say: 'Tap Σ. It looks left.' },
+        { key: 'enter', say: 'Enter accepts the range.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l4.p4',
+      type: 'grid-task',
+      skill: AUTOSUM,
+      sheet: eggs,
+      tools: ['autosum'],
+      prompt: 'Nobody collected eggs on Tuesday. Total the week in B7.',
+      checks: [{ type: 'outcome', cell: 'B7', reference: '=SUM(B2:B6)' }],
+      hints: ['Read the range Σ suggests. Does it reach Monday?', 'After Σ, tap B2, press : and tap B6, then Enter.', '=SUM(B2:B6)'],
+      explain: 'Σ stopped at the gap. The full range gives 84 eggs.',
+      tips: tipsFor(AUTOSUM),
+      solution: [
+        { tap: 'B7', say: 'Select B7.' },
+        { tool: 'autosum', say: 'Tap Σ. It stopped at the gap.' },
+        { tap: 'B2', say: 'Tap B2...' },
+        { key: ':' },
+        { tap: 'B6', say: '...to B6.' },
+        { key: 'enter', say: 'Enter.' },
       ],
     },
   ],

@@ -66,6 +66,50 @@ const trips = table(
   ],
 );
 
+/** Crates sold over three days, with a column for each fruit's total. */
+const fruitAll = withCells(
+  table(
+    ['Crates', 'Mon', 'Tue', 'Wed', 'All'],
+    [
+      ['Apples', 4, 6, 5],
+      ['Pears', 3, 2, 7],
+      ['Plums', 8, 1, 4],
+    ],
+  ),
+  { E2: '=B2+C2+D2' },
+);
+
+/** Bins each picker filled on two days, and their average. */
+const pickers = table(
+  ['Picker', 'Mon', 'Tue', 'Average'],
+  [
+    ['Ana', 12, 14],
+    ['Ben', 10, 9],
+    ['Cy', 15, 11],
+  ],
+);
+
+/** Next season's price list: every price goes up by a dollar. */
+const prices = table(
+  ['Produce', 'Price', 'Next season'],
+  [
+    ['Carrots', 3],
+    ['Tomatoes', 6],
+    ['Apples', 4],
+    ['Plums', 5],
+  ],
+);
+
+/** Practice: jam jars sold at the stall. */
+const jam = table(
+  ['Jam', 'Jars', 'Price', 'Takings'],
+  [
+    ['Plum', 12, 6],
+    ['Apple', 9, 5],
+    ['Fig', 4, 8],
+  ],
+);
+
 export const fillDown: Lesson = {
   id: 'xl.u1.l5',
   title: 'Fill Down',
@@ -169,6 +213,52 @@ export const fillDown: Lesson = {
       tips: [FORMULAS.equals, FORMULAS.tapCell],
       solution: [...typing('D2', '=B2-C2'), { fill: 'D2:D6', say: 'Now drag the corner of D2 down to D6.' }],
     },
+    {
+      id: 'xl.u1.l5.e7',
+      type: 'grid-task',
+      skill: FILL,
+      apply: true,
+      sheet: fruitAll,
+      tools: ['fill'],
+      prompt: 'E2 adds up the apples’ three days. Fill it down for the pears and plums.',
+      checks: [{ type: 'filledResults', range: 'E2:E4', reference: '=B2+C2+D2' }],
+      hints: ['Select E2 first: it is the cell to copy.', 'Drag the corner of E2 down to E4.', 'E4 should end up as =B4+C4+D4.'],
+      explain: 'Every reference in the formula moved down together: 15, 12 and 13 crates.',
+      tips: ['However long the formula, every reference moves.', 'Check the last copy: it shows the fill worked.'],
+      solution: [
+        { tap: 'E2', say: 'Select E2, the cell to copy.' },
+        { fill: 'E2:E4', say: 'Drag its corner down to E4.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l5.e8',
+      type: 'grid-task',
+      skill: FILL,
+      apply: true,
+      sheet: pickers,
+      tools: ['fill'],
+      chips: ['AVERAGE'],
+      prompt: 'Average Ana’s two days in D2, then fill it down for Ben and Cy.',
+      checks: [{ type: 'filledResults', range: 'D2:D4', reference: '=AVERAGE(B2:C2)' }],
+      hints: ['AVERAGE of Ana’s Mon and Tue cells, then drag the corner down.', 'In D2: AVERAGE, B2 , : , C2. Enter, then fill down to D4.', '=AVERAGE(B2:C2)'],
+      explain: 'Functions fill like any formula: 13, 9.5 and 13 bins a day.',
+      tips: ['A function’s range moves when it is filled, too.', 'Write the first row, check it, then fill.'],
+      solution: [...typing('D2', '=AVERAGE(B2:C2)'), { fill: 'D2:D4', say: 'Now drag the corner of D2 down to D4.' }],
+    },
+    {
+      id: 'xl.u1.l5.e9',
+      type: 'grid-task',
+      skill: FILL,
+      apply: true,
+      sheet: prices,
+      tools: ['fill'],
+      prompt: 'Every price goes up $1 next season. Work them all out in column C.',
+      checks: [{ type: 'filledResults', range: 'C2:C5', reference: '=B2+1' }],
+      hints: ['Write the first new price, then fill it down.', 'In C2: = , the Price cell, + 1. Then drag the corner down to C5.', '=B2+1'],
+      explain: 'A typed number like 1 stays the same in every copy. Only the cell references move.',
+      tips: ['A number typed into a formula never moves when filled.', 'Change B2 and its new price follows.'],
+      solution: [...typing('C2', '=B2+1'), { fill: 'C2:C5', say: 'Now drag the corner of C2 down to C5.' }],
+    },
   ],
   practice: [
     {
@@ -199,6 +289,35 @@ export const fillDown: Lesson = {
       explain: 'One formula, filled down: 60, 30 and 50 kg an hour.',
       tips: tipsFor(FILL),
       solution: [...typing('D2', '=B2/C2'), { fill: 'D2:D4', say: 'Now drag the corner of D2 down to D4.' }],
+    },
+    {
+      id: 'xl.u1.l5.p3',
+      type: 'grid-task',
+      skill: FILL,
+      sheet: withCells(pickers, { D2: '=AVERAGE(B2:C2)' }),
+      tools: ['fill'],
+      prompt: 'D2 averages Ana’s two days. Fill it down to D4.',
+      checks: [{ type: 'filledResults', range: 'D2:D4', reference: '=AVERAGE(B2:C2)' }],
+      hints: ['Select D2 first: it is the cell to copy.', 'Drag the small square on its corner down to D4.', 'D3 should end up as =AVERAGE(B3:C3).'],
+      explain: 'Each copy averages its own row: 13, 9.5 and 13.',
+      tips: tipsFor(FILL),
+      solution: [
+        { tap: 'D2', say: 'Select D2, the cell to copy.' },
+        { fill: 'D2:D4', say: 'Drag its corner down to D4.' },
+      ],
+    },
+    {
+      id: 'xl.u1.l5.p4',
+      type: 'grid-task',
+      skill: FILL,
+      sheet: jam,
+      tools: ['fill'],
+      prompt: 'Put jars times price in D2, then fill it down to D4.',
+      checks: [{ type: 'filledResults', range: 'D2:D4', reference: '=B2*C2' }],
+      hints: ['Write the formula for the first row only.', 'In D2: = , the Jars cell, * , the Price cell. Then drag the corner down.', '=B2*C2'],
+      explain: 'One formula, filled down: 72, 45 and 32.',
+      tips: tipsFor(FILL),
+      solution: [...typing('D2', '=B2*C2'), { fill: 'D2:D4', say: 'Now drag the corner of D2 down to D4.' }],
     },
   ],
 };

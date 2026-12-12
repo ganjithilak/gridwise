@@ -19,6 +19,15 @@ const planting = table(['Crop', 'Field', 'Fields'], [['Apples', null, 'North'], 
 /** Practice: the same planting sheet with its list made. */
 const planted: SheetSpec = { ...planting, validations: [{ range: 'B2:B5', source: 'C2:C4' }] };
 
+/** The grading sheet with its list made and the first two bins graded. */
+const gradedList: SheetSpec = { ...grading, cells: { B2: 'Top', B3: 'Good' }, validations: [{ range: 'B2:B5', source: 'C2:C4' }] };
+/** The evening gate check: each gate is shut, or not. */
+const gates = table(['Gate', 'Shut?', 'Choices'], [['North', null, 'Yes'], ['River', null, 'No'], ['Hill']]);
+/** The order form with its sizes list in place and Apples set. */
+const sizedForm: SheetSpec = { ...orderForm, cells: { B2: 'Large' }, validations: [{ range: 'B2:B6', source: 'C2:C4' }] };
+/** Practice: which picker works which orchard row. */
+const roster = table(['Row', 'Picker', 'Pickers'], [['Row 1', null, 'Kim'], ['Row 2', null, 'Lee'], ['Row 3', null, 'Mo']]);
+
 export const dropDownLists: Lesson = {
   id: 'xl.u7.l3',
   title: 'Drop-down Lists',
@@ -143,6 +152,77 @@ export const dropDownLists: Lesson = {
         { choose: { field: 'item', value: 'Large' }, say: 'Large.' },
       ],
     },
+    {
+      id: 'xl.u7.l3.e7',
+      type: 'grid-task',
+      skill: DROPDOWN,
+      apply: true,
+      sheet: gradedList,
+      prompt: 'Grade the last two bins from their lists: Bin 3 is Jam, Bin 4 is Top.',
+      checks: [
+        { type: 'cellValue', cell: 'B4', equals: 'Jam' },
+        { type: 'cellValue', cell: 'B5', equals: 'Top' },
+      ],
+      hints: ['One list at a time: B4, then B5.', 'Tap B4 twice, choose Jam. Then tap B5 twice, choose Top.', 'B4 should show Jam and B5 should show Top.'],
+      explain: 'Four bins, four grades, every one spelled the same way as the list.',
+      tips: ['Each cell in the range has its own copy of the list.', 'Lists make long forms quick to fill.'],
+      solution: [
+        { tap: 'B4', say: 'Select B4.' },
+        { tap: 'B4', say: 'Open its list.' },
+        { choose: { field: 'item', value: 'Jam' }, say: 'Jam.' },
+        { tap: 'B5', say: 'Now B5.' },
+        { tap: 'B5', say: 'Open its list.' },
+        { choose: { field: 'item', value: 'Top' }, say: 'Top.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l3.e8',
+      type: 'grid-task',
+      skill: DROPDOWN,
+      apply: true,
+      sheet: gates,
+      tools: ['validate'],
+      prompt: 'Make the gate check a Yes or No list, then mark the North gate Yes.',
+      checks: [
+        { type: 'listOffers', range: 'B2:B4', items: ['Yes', 'No'] },
+        { type: 'cellValue', cell: 'B2', equals: 'Yes' },
+      ],
+      hints: ['The list is B2:B4, drawn from C2:C3.', 'Select B2:B4, tap List, drag C2:C3, Apply. Then open B2’s list.', 'B2 should show Yes, and each gate should offer Yes and No.'],
+      explain: 'A two-item list is the simplest check of all: no maybes, no typos.',
+      tips: ['Yes and No lists suit checklists.', 'The list can be as short as two entries.'],
+      solution: [
+        { drag: 'B2:B4', say: 'Select the Shut? cells.' },
+        { tool: 'validate', say: 'Tap List.' },
+        { drag: 'C2:C3', say: 'The choices are in C2:C3.' },
+        { apply: true, say: 'Apply.' },
+        { tap: 'B2', say: 'Select B2...' },
+        { tap: 'B2', say: '...and open its list.' },
+        { choose: { field: 'item', value: 'Yes' }, say: 'Yes.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l3.e9',
+      type: 'grid-task',
+      skill: DROPDOWN,
+      apply: true,
+      sheet: sizedForm,
+      prompt: 'Finish the order form: Pears are Small and Plums are Medium.',
+      checks: [
+        { type: 'cellValue', cell: 'B3', equals: 'Small' },
+        { type: 'cellValue', cell: 'B4', equals: 'Medium' },
+      ],
+      hints: ['Open each list in turn.', 'Tap B3 twice, choose Small. Then tap B4 twice, choose Medium.', 'B3 should show Small and B4 should show Medium.'],
+      explain: 'Every size came from the list, so the packing shed can count them without surprises.',
+      tips: ['Clean entries make COUNTIF and filters reliable later.', 'Check each row against what was asked.'],
+      solution: [
+        { tap: 'B3', say: 'Select B3.' },
+        { tap: 'B3', say: 'Open its list.' },
+        { choose: { field: 'item', value: 'Small' }, say: 'Small.' },
+        { tap: 'B4', say: 'Now B4.' },
+        { tap: 'B4', say: 'Open its list.' },
+        { choose: { field: 'item', value: 'Medium' }, say: 'Medium.' },
+      ],
+    },
   ],
   practice: [
     {
@@ -177,6 +257,40 @@ export const dropDownLists: Lesson = {
         { tap: 'B4', say: 'Select B4.' },
         { tap: 'B4', say: 'Tap again to open the list.' },
         { choose: { field: 'item', value: 'Hill' }, say: 'Hill.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l3.p3',
+      type: 'grid-task',
+      skill: DROPDOWN,
+      sheet: planted,
+      prompt: 'The apples are in the North field. Enter North in B2 from its list.',
+      checks: [{ type: 'cellValue', cell: 'B2', equals: 'North' }],
+      hints: ['Open the list on B2.', 'Tap B2, tap it again, then North.', 'B2 should show North.'],
+      explain: 'North went in from the list.',
+      tips: tipsFor(DROPDOWN),
+      solution: [
+        { tap: 'B2', say: 'Select B2.' },
+        { tap: 'B2', say: 'Tap again to open the list.' },
+        { choose: { field: 'item', value: 'North' }, say: 'North.' },
+      ],
+    },
+    {
+      id: 'xl.u7.l3.p4',
+      type: 'grid-task',
+      skill: DROPDOWN,
+      sheet: roster,
+      tools: ['validate'],
+      prompt: 'Give the Picker cells, B2:B4, a list of the pickers in C2:C4.',
+      checks: [{ type: 'listOffers', range: 'B2:B4', items: ['Kim', 'Lee', 'Mo'] }],
+      hints: ['Select the cells that get the list first.', 'Select B2:B4, tap List, then drag across C2:C4.', 'Each Picker cell should offer Kim, Lee and Mo.'],
+      explain: 'Every row of the roster now offers the same three pickers.',
+      tips: tipsFor(DROPDOWN),
+      solution: [
+        { drag: 'B2:B4', say: 'Select the Picker cells.' },
+        { tool: 'validate', say: 'Tap List.' },
+        { drag: 'C2:C4', say: 'The pickers are in C2:C4.' },
+        { apply: true, say: 'Apply.' },
       ],
     },
   ],

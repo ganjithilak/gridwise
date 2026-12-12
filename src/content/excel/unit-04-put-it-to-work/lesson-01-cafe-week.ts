@@ -35,6 +35,9 @@ const rent: SheetSpec = {
   formats: { 'A1:E1': bold, E2: { numFmt: 'percent' } },
 };
 
+/** Each day's sales, with room to label it. */
+const labelled = table(['Day', 'Sales', 'Verdict'], days.map(([day, amount]) => [day, amount]));
+
 /**
  * Fruit: a week of a cafe's books, start to finish. Nothing new is taught here. Every
  * step is a real job done with what the "First formulas" unit covered.
@@ -132,5 +135,45 @@ export const cafeWeek: Lesson = {
       tips: ['$ locks a reference, so a fill cannot move it.', 'Tap a cell, then $, to lock it. A1 becomes $A$1.'],
       solution: [...typing('C2', '=B2*$E$2'), { fill: 'C2:C6', say: 'Now drag the corner of C2 down to C6.' }],
     },
+    task({
+      id: 'xl.u4.l1.e7',
+      skill: 'xl.minmax',
+      apply: true,
+      sheet: sales('Slowest'),
+      prompt: 'And the slowest day? Find the smallest sales figure in D2.',
+      cell: 'D2',
+      formula: '=MIN(B2:B6)',
+      uses: 'MIN',
+      moreChips: ['MAX'],
+      hints: ['The slowest day took the least.', 'MIN , the first Sales cell , : , the last Sales cell'],
+      explain: 'MIN finds 95, on Tuesday: 65 less than the best day.',
+      tips: ['The gap between best and worst shows how steady trade is.', 'MIN and MAX are a pair: ask both.'],
+    }),
+    task({
+      id: 'xl.u4.l1.e8',
+      skill: 'xl.if',
+      apply: true,
+      sheet: labelled,
+      prompt: 'A good day takes 120 or more. Label Monday "Good" or "Quiet" in C2.',
+      cell: 'C2',
+      formula: '=IF(B2>=120,"Good","Quiet")',
+      uses: 'IF',
+      hints: ['IF: is the sales figure at least 120? Then the two labels.', 'IF , B2 >= 120 , comma , "Good" , comma , "Quiet"'],
+      explain: 'Monday took exactly 120, which is at least 120: Good.',
+      tips: ['A label makes a column of numbers quick to read.', 'Choose >= when the mark itself counts.'],
+    }),
+    task({
+      id: 'xl.u4.l1.e9',
+      skill: 'xl.countif',
+      apply: true,
+      sheet: sales('Good days'),
+      prompt: 'How many days took 120 or more? Count them in D2.',
+      cell: 'D2',
+      formula: '=COUNTIF(B2:B6,">=120")',
+      uses: 'COUNTIF',
+      hints: ['Count only the sales that meet the rule.', 'COUNTIF , the Sales cells , comma , ">=120"'],
+      explain: 'Monday, Wednesday and Friday reached 120: 3 good days out of 5.',
+      tips: ['A count with a rule is COUNTIF.', 'The rule goes in quote marks, sign first.'],
+    }),
   ],
 };

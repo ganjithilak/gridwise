@@ -7,7 +7,7 @@ import { LIMITS } from '@/lessons/types';
 import { applyFinish, REVIEW_ID, XP_PER_PRACTICE } from '../finish';
 import { practiceIdFor, practiceRound, skillsToPractise } from '../mastery';
 import { buildPath, nextUp, teaserAfter, unitBadge, type UnitNode } from '../path';
-import { resolvePlayable, reviewSession, usesShortcuts } from '../playable';
+import { resolvePlayable, REVIEW_SIZE, reviewSession, usesShortcuts } from '../playable';
 import { emptyProgress, type Level, type ProgressData } from '../saved';
 import { dueSkills, INTERVALS, review } from '../srs';
 import { learnedToday, NO_STREAK, streakAtRisk, streakToday } from '../streak';
@@ -320,14 +320,18 @@ describe('the Practice tab', () => {
     const later = addDays(MON, INTERVALS[1]);
     const session = reviewSession(course, data, later)!;
     expect(session.id).toBe(REVIEW_ID);
-    expect(session.exercises.map((e) => e.skill).sort()).toEqual([first, second].sort());
+    expect([...new Set(session.exercises.map((e) => e.skill))].sort()).toEqual([first, second].sort());
     expect(session.exercises.every((e) => e.type !== 'demo')).toBe(true);
+    // A full session: it goes round the due skills again rather than stopping at two.
+    expect(session.exercises.length).toBe(REVIEW_SIZE);
+    expect(new Set(session.exercises).size).toBe(session.exercises.length);
   });
 
   it('offers a missed skill straight away, and clears it once practised cleanly', () => {
     let { data } = finish(started(), lesson.id, summary({ [first]: slipped, [second]: good }), MON);
     const session = reviewSession(course, data, MON)!;
-    expect(session.exercises.map((e) => e.skill)).toEqual([first]);
+    expect(session.exercises.every((e) => e.skill === first)).toBe(true);
+    expect(session.exercises.length).toBeGreaterThan(2);
     data = finish(data, REVIEW_ID, summary({ [first]: { firstTry: 1, missed: 0, shown: false } }), MON).data;
     expect(data.skills[first].weak).toBe(false);
     expect(reviewSession(course, data, MON)).toBeNull();

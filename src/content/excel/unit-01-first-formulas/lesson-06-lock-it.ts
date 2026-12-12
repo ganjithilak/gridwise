@@ -40,6 +40,41 @@ const fees: SheetSpec = {
   formats: { 'A1:D1': bold },
 };
 
+/** Four shops buy apples at the one wholesale price per kg in E2. */
+const wholesale = shared(['Shop', 'Kg', 'Cost'], 'Per kg', 4, [['River Cafe', 25], ['Hill Market', 40], ['Town Grocer', 15], ['Bay Deli', 30]]);
+wholesale.formats = { ...wholesale.formats, 'C2:C5': { numFmt: 'currency' }, E2: { numFmt: 'currency' } };
+/** Each day's picking against the one daily target in E2. */
+const target = shared(['Day', 'Kg', 'Over target'], 'Target', 50, [['Mon', 62], ['Tue', 45], ['Wed', 58], ['Thu', 50]]);
+/** Practice: pickers are paid the same amount for every bin. */
+const perBin = shared(['Picker', 'Bins', 'Pay'], 'Per bin', 12, [['Ana', 8], ['Ben', 10], ['Cy', 6]]);
+perBin.formats = { ...perBin.formats, 'C2:C4': { numFmt: 'currency' }, E2: { numFmt: 'currency' } };
+
+/** A casual worker's week: hours across the days, one hourly rate in B3. */
+const wages: SheetSpec = {
+  cols: 4,
+  rows: 4,
+  grid: [
+    ['', 'Mon', 'Tue', 'Wed'],
+    ['Hours', 6, 8, 5],
+    ['Per hour', 25],
+    ['Pay'],
+  ],
+  formats: { 'A1:D1': bold, 'B3:D4': { numFmt: 'currency' } },
+};
+
+/** Practice: the weekend market's apple sales, one price per kg in B3. */
+const market: SheetSpec = {
+  cols: 4,
+  rows: 4,
+  grid: [
+    ['', 'Fri', 'Sat', 'Sun'],
+    ['Kg', 40, 65, 50],
+    ['Price', 4],
+    ['Takings'],
+  ],
+  formats: { 'A1:D1': bold, 'B3:D4': { numFmt: 'currency' } },
+};
+
 const brokenTax = withCells(tax, { C2: '=B2*E2', C3: '=B3*E3', C4: '=B4*E4', C5: '=B5*E5' });
 const brokenEuros = withCells(euros, { C2: '=B2*E2', C3: '=B3*E3', C4: '=B4*E4' });
 
@@ -141,6 +176,48 @@ export const lockIt: Lesson = {
       tips: ['$ works the same whether you fill down or across.', FORMULAS.updates],
       solution: [...typing('B4', '=B2*$B$3'), { fill: 'B4:D4', say: 'Now drag the corner of B4 across to D4.' }],
     },
+    {
+      id: 'xl.u1.l6.e7',
+      type: 'grid-task',
+      skill: ABSOLUTE,
+      apply: true,
+      sheet: wholesale,
+      tools: ['fill'],
+      prompt: 'Every shop pays the price per kg in E2. Work out each shop’s cost in C.',
+      checks: [{ type: 'filledResults', range: 'C2:C5', reference: '=B2*$E$2' }],
+      hints: ['Kg times the one price, locked. Then fill down.', 'In C2: = , B2 , * , E2 , $ . Then drag the corner down to C5.', '=B2*$E$2'],
+      explain: 'One locked price, four costs: $100, $160, $60 and $120.',
+      tips: ['A shared price, rate or total is the cell to lock.', 'Change E2 and every cost follows.'],
+      solution: [...typing('C2', '=B2*$E$2'), { fill: 'C2:C5', say: 'Now drag the corner of C2 down to C5.' }],
+    },
+    {
+      id: 'xl.u1.l6.e8',
+      type: 'grid-task',
+      skill: ABSOLUTE,
+      apply: true,
+      sheet: target,
+      tools: ['fill'],
+      prompt: 'How far over the target in E2 was each day? Work it out down column C.',
+      checks: [{ type: 'filledResults', range: 'C2:C5', reference: '=B2-$E$2' }],
+      hints: ['Over target is the day’s kg minus the target. Lock the target.', 'In C2: = , B2 , - , E2 , $ . Then drag the corner down to C5.', '=B2-$E$2'],
+      explain: 'Monday beat the target by 12 kg. Tuesday’s -5 means it fell 5 kg short.',
+      tips: ['$ works with any sign: minus as well as times.', 'A result below 0 means short of the mark.'],
+      solution: [...typing('C2', '=B2-$E$2'), { fill: 'C2:C5', say: 'Now drag the corner of C2 down to C5.' }],
+    },
+    {
+      id: 'xl.u1.l6.e9',
+      type: 'grid-task',
+      skill: ABSOLUTE,
+      apply: true,
+      sheet: wages,
+      tools: ['fill'],
+      prompt: 'A casual worker’s week. Work out each day’s pay along row 4.',
+      checks: [{ type: 'filledResults', range: 'B4:D4', reference: '=B2*$B$3' }],
+      hints: ['Pay is hours times the hourly rate in B3, which every day shares.', 'In B4: = , B2 , * , B3 , $ . Then drag the corner across to D4.', '=B2*$B$3'],
+      explain: 'The hours moved along the row and the rate stayed put: $150, $200 and $125.',
+      tips: ['Work out which reference is shared before you start.', 'A fill across moves the letters. $ holds them still.'],
+      solution: [...typing('B4', '=B2*$B$3'), { fill: 'B4:D4', say: 'Now drag the corner of B4 across to D4.' }],
+    },
   ],
   practice: [
     {
@@ -171,6 +248,32 @@ export const lockIt: Lesson = {
         ...typing('C2', '=B2*$E$2', { replacing: '=B2*E2' }),
         { fill: 'C2:C4', say: 'Now drag the corner of C2 down to C4.' },
       ],
+    },
+    {
+      id: 'xl.u1.l6.p3',
+      type: 'grid-task',
+      skill: ABSOLUTE,
+      sheet: perBin,
+      tools: ['fill'],
+      prompt: 'Pay is bins times the amount per bin in E2. Write C2, then fill down.',
+      checks: [{ type: 'filledResults', range: 'C2:C4', reference: '=B2*$E$2' }],
+      hints: ['Every picker is paid the same per bin, so lock that reference.', 'In C2: = , B2 , * , E2 , $ . Then drag the corner down to C4.', '=B2*$E$2'],
+      explain: 'All three multiply by the one rate in E2: $96, $120 and $72.',
+      tips: tipsFor(ABSOLUTE),
+      solution: [...typing('C2', '=B2*$E$2'), { fill: 'C2:C4', say: 'Now drag the corner of C2 down to C4.' }],
+    },
+    {
+      id: 'xl.u1.l6.p4',
+      type: 'grid-task',
+      skill: ABSOLUTE,
+      sheet: market,
+      tools: ['fill'],
+      prompt: 'Takings are kg times the price in B3. Write B4, then fill across.',
+      checks: [{ type: 'filledResults', range: 'B4:D4', reference: '=B2*$B$3' }],
+      hints: ['Every day shares the price in B3, so lock it.', 'In B4: = , B2 , * , B3 , $ . Then drag the corner across to D4.', '=B2*$B$3'],
+      explain: 'Each day’s kg times the one price: $160, $260 and $200.',
+      tips: tipsFor(ABSOLUTE),
+      solution: [...typing('B4', '=B2*$B$3'), { fill: 'B4:D4', say: 'Now drag the corner of B4 across to D4.' }],
     },
   ],
 };

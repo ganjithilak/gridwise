@@ -39,6 +39,9 @@ const jam: SheetSpec = {
   formats: { 'A1:D1': { bold: true }, 'B2:B3': money, 'D2:D3': money },
 };
 
+/** Bins weighed at the packing shed, to the gram. */
+const bins = table(['Bin', 'Kg'], [['Bin 1', 18.4], ['Bin 2', 19.25], ['Bin 3', 17.9], ['Bin 4', 18.6]], { footer: 'Average' });
+
 export const roundItOff: Lesson = {
   id: 'xl.u5.l1',
   title: 'Round It Off',
@@ -49,7 +52,7 @@ export const roundItOff: Lesson = {
     'A format only changes how a number looks. ROUND changes the value itself.',
   ],
   newSkills: [ROUND],
-  hideKeys: ['$', ':', 'SUM'],
+  hideKeys: ['$', 'SUM'],
   exercises: [
     demo({
       id: 'xl.u5.l1.e1',
@@ -145,6 +148,32 @@ export const roundItOff: Lesson = {
       explain: '$250 ÷ 3 is $83.333…, so each stall pays $83.33.',
       tips: ['Money is usually rounded to the cent: 2 places.', 'Round once, at the end of the sum, not each part.'],
     }),
+    task({
+      id: 'xl.u5.l1.e8',
+      skill: ROUND,
+      apply: true,
+      sheet: withCells(harvest, { C2: '=ROUND(B2,-1)' }),
+      prompt: 'Now the pears in C3, to the nearest 100 this time.',
+      cell: 'C3',
+      formula: '=ROUND(B3,-2)',
+      uses: 'ROUND',
+      hints: ['-1 is the nearest 10. One more step left is the nearest 100.', 'ROUND , B3 , comma , - 2'],
+      explain: '867 to the nearest 100 is 900: the 6 in the tens rounds it up.',
+      tips: ['-2 rounds to hundreds, -3 to thousands.', 'Look at the digit just after the place you keep.'],
+    }),
+    task({
+      id: 'xl.u5.l1.e9',
+      skill: ROUND,
+      apply: true,
+      sheet: bins,
+      prompt: 'Average the four bins in B6, rounded to 1 decimal place.',
+      cell: 'B6',
+      formula: '=ROUND(AVERAGE(B2:B5),1)',
+      uses: 'ROUND',
+      hints: ['AVERAGE goes inside ROUND, then a comma and 1.', 'ROUND , AVERAGE , B2 : B5 , ) , comma , 1'],
+      explain: 'The average is 18.5375 kg. Rounded to 1 place, the report says 18.5.',
+      tips: ['Any formula can go inside ROUND, functions included.', 'Close the inner bracket before the comma.'],
+    }),
   ],
   practice: [
     task({
@@ -169,6 +198,30 @@ export const roundItOff: Lesson = {
       uses: 'ROUND',
       hints: ['Cost divided by jars, inside ROUND, to 2 places.', 'ROUND , B2 / C2 , comma , 2'],
       explain: '$40 ÷ 12 is $3.333…, so each jar cost $3.33.',
+      tips: tipsFor(ROUND),
+    }),
+    task({
+      id: 'xl.u5.l1.p3',
+      skill: ROUND,
+      sheet: milk,
+      prompt: 'Work out Clover’s litres per day in D3, rounded to 1 place.',
+      cell: 'D3',
+      formula: '=ROUND(B3/C3,1)',
+      uses: 'ROUND',
+      hints: ['Litres divided by days, inside ROUND.', 'ROUND , B3 / C3 , comma , 1'],
+      explain: '110 ÷ 7 is 15.714…, and 1 place rounds it to 15.7.',
+      tips: tipsFor(ROUND),
+    }),
+    task({
+      id: 'xl.u5.l1.p4',
+      skill: ROUND,
+      sheet: jam,
+      prompt: 'What did each jar in batch 2 cost? Round to the cent in D3.',
+      cell: 'D3',
+      formula: '=ROUND(B3/C3,2)',
+      uses: 'ROUND',
+      hints: ['Cost divided by jars, inside ROUND, to 2 places.', 'ROUND , B3 / C3 , comma , 2'],
+      explain: '$55 ÷ 18 is $3.055…, so each jar cost $3.06.',
       tips: tipsFor(ROUND),
     }),
   ],
