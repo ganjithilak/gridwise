@@ -178,6 +178,17 @@ The unit test mixes all six skills on one messy farm export. TEXT reads the firs
 format only. Engine cases are in the parity seed (sheet `clean`); FIND("", text) and IFNA follow
 Excel where LibreOffice differs.
 
+## Branches — Check Your Work (new, 13 Dec 2026, Pro)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Spot the Gaps | ISBLANK (a 0 is not blank); COUNTBLANK | IF, COUNT | Pickers' hours still to come in, pay only when hours are in, days nobody counted the stall |
+| Is It a Number? | ISNUMBER and ISTEXT (dates are numbers); NOT | IF, SEARCH | Weights typed in as text or words, what has sold out, orders that mention gala (ISNUMBER(SEARCH(...))) |
+| Catch the Misses | IFNA; ISERROR and ISNA | VLOOKUP, MATCH, IF | Orders for crops not on the price list, boxes not packed yet (#DIV/0!) |
+
+The unit test mixes all six skills on one end-of-day sheet. IFERROR stays in Make It Think;
+IFNA is taught as the safer choice for lookups because other errors still show.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2
