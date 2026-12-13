@@ -58,6 +58,10 @@ import { unit12Test } from './unit-12-clean-up-your-data/checkpoint';
 import { swapAndStrip } from './unit-12-clean-up-your-data/lesson-01-swap-and-strip';
 import { findTheSpot } from './unit-12-clean-up-your-data/lesson-02-find-the-spot';
 import { splitItUp } from './unit-12-clean-up-your-data/lesson-03-split-it-up';
+import { unit13Test } from './unit-13-check-your-work/checkpoint';
+import { spotTheGaps } from './unit-13-check-your-work/lesson-01-spot-the-gaps';
+import { isItANumber } from './unit-13-check-your-work/lesson-02-is-it-a-number';
+import { catchTheMisses } from './unit-13-check-your-work/lesson-03-catch-the-misses';
 import { whereIsIt } from './unit-09-find-anything/lesson-01-where-is-it';
 import { indexAndMatch } from './unit-09-find-anything/lesson-02-index-and-match';
 import { inWhichBand } from './unit-09-find-anything/lesson-03-in-which-band';
@@ -165,6 +169,12 @@ export const excelCourse: Course = {
     { id: 'xl.mid', name: 'MID' },
     { id: 'xl.textsplit', name: 'TEXTBEFORE and TEXTAFTER' },
     { id: 'xl.textformat', name: 'TEXT' },
+    { id: 'xl.isblank', name: 'ISBLANK' },
+    { id: 'xl.countblank', name: 'COUNTBLANK' },
+    { id: 'xl.isnumber', name: 'ISNUMBER and ISTEXT' },
+    { id: 'xl.not', name: 'NOT' },
+    { id: 'xl.iserror', name: 'ISERROR and ISNA' },
+    { id: 'xl.ifna', name: 'IFNA' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -265,6 +275,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(swapAndStrip, findTheSpot, splitItUp),
       checkpoint: unit12Test,
+    },
+    {
+      id: 'xl.u13',
+      title: 'Check Your Work',
+      summary: 'Spot gaps, text posing as numbers and failed lookups before they spoil a total.',
+      stage: 'branches',
+      lessons: lessons(spotTheGaps, isItANumber, catchTheMisses),
+      checkpoint: unit13Test,
     },
     {
       id: 'xl.u4',

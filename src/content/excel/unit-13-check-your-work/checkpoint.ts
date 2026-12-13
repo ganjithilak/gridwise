@@ -1,0 +1,115 @@
+import { LIMITS, type Checkpoint } from '@/lessons/types';
+
+import { fix, predict, table, task } from '../build';
+import { tipsFor } from '../tips';
+
+/** The end-of-day sheet: hours, kg and boxes, typed in by three people. */
+const day = table(['Picker', 'Hours', 'Kg', 'Boxes', 'Check'], [['Mia', 6, 40, 8], ['Sam', null, "'30", 0], ['Tom', 5, 'none', 4]], { footer: 'Gaps' });
+/** The price list and two orders. */
+const orders = table(['Crop', 'Price', 'Want', 'Cost'], [['Apples', 4.5, 'Figs'], ['Pears', 6, 'Pears'], ['Plums', 5]]);
+
+/** The test at the end of Check Your Work. Pass it without the lessons and the unit is skipped. */
+export const unit13Test: Checkpoint = {
+  id: 'xl.u13.test',
+  title: 'Check Your Work: Test',
+  passMark: LIMITS.checkpointPassMark,
+  exercises: [
+    task({
+      id: 'xl.u13.test.e1',
+      skill: 'xl.isblank',
+      sheet: day,
+      prompt: 'Show "Missing" in E3 when B3 is empty, or "OK".',
+      cell: 'E3',
+      formula: '=IF(ISBLANK(B3),"Missing","OK")',
+      uses: 'ISBLANK',
+      hints: ['ISBLANK inside IF.', 'IF , ISBLANK , B3 , ) , "Missing" , "OK"'],
+      explain: 'Sam’s hours are not in: Missing.',
+      tips: tipsFor('xl.isblank'),
+    }),
+    task({
+      id: 'xl.u13.test.e2',
+      skill: 'xl.countblank',
+      sheet: day,
+      prompt: 'How many hours are missing? Count the gaps in B5.',
+      cell: 'B5',
+      formula: '=COUNTBLANK(B2:B4)',
+      uses: 'COUNTBLANK',
+      hints: ['COUNTBLANK of the hours.', 'COUNTBLANK , B2 : B4'],
+      explain: 'One picker has no hours yet.',
+      tips: tipsFor('xl.countblank'),
+    }),
+    task({
+      id: 'xl.u13.test.e3',
+      skill: 'xl.isnumber',
+      sheet: day,
+      prompt: 'Is the kg in C3 a real number? Use E3.',
+      cell: 'E3',
+      formula: '=ISNUMBER(C3)',
+      uses: 'ISNUMBER',
+      hints: ['ISNUMBER of C3.', 'ISNUMBER , C3'],
+      explain: 'The 30 was typed in as text: FALSE.',
+      tips: tipsFor('xl.isnumber'),
+    }),
+    fix({
+      id: 'xl.u13.test.e4',
+      skill: 'xl.not',
+      sheet: day,
+      prompt: 'E4 should be TRUE when C4 is not a number. Correct it.',
+      cell: 'E4',
+      broken: '=ISNUMBER(C4)',
+      formula: '=NOT(ISNUMBER(C4))',
+      uses: 'NOT',
+      hints: ['It needs the opposite answer.', 'NOT , ISNUMBER , C4'],
+      explain: 'The word none is not a number, so the flag is TRUE.',
+      tips: tipsFor('xl.not'),
+    }),
+    task({
+      id: 'xl.u13.test.e5',
+      skill: 'xl.iserror',
+      sheet: day,
+      prompt: 'Does C2/D2 give an error? Use ISERROR in E2.',
+      cell: 'E2',
+      formula: '=ISERROR(C2/D2)',
+      uses: 'ISERROR',
+      hints: ['ISERROR of C2/D2.', 'ISERROR , C2 / D2'],
+      explain: '40 / 8 is 5: FALSE, no error.',
+      tips: tipsFor('xl.iserror'),
+    }),
+    task({
+      id: 'xl.u13.test.e6',
+      skill: 'xl.ifna',
+      sheet: orders,
+      prompt: 'Look up the price for C2, or "None", in D2.',
+      cell: 'D2',
+      formula: '=IFNA(VLOOKUP(C2,A2:B4,2,FALSE),"None")',
+      uses: 'IFNA',
+      hints: ['VLOOKUP inside IFNA.', 'IFNA , VLOOKUP , C2 , A2 : B4 , 2 , FALSE , ) , "None"'],
+      explain: 'No figs on the list: None.',
+      tips: tipsFor('xl.ifna'),
+    }),
+    predict({
+      id: 'xl.u13.test.e7',
+      skill: 'xl.iserror',
+      sheet: table(['Crop', 'Price', 'Figs?'], [['Apples', 4.5], ['Pears', 6]]),
+      prompt: 'What will this formula in C2 show?',
+      cell: 'C2',
+      formula: '=ISNA(MATCH("Figs",A2:A3,0))',
+      options: ['TRUE', 'FALSE', '#N/A', '0'],
+      hints: ['Are figs on the list?', 'MATCH gives #N/A when it finds nothing.', 'ISNA is TRUE for #N/A.'],
+      explain: 'No figs, so MATCH gives #N/A and ISNA says TRUE.',
+      tips: tipsFor('xl.iserror'),
+    }),
+    task({
+      id: 'xl.u13.test.e8',
+      skill: 'xl.not',
+      sheet: day,
+      prompt: 'Are Tom’s hours in? TRUE if they are. Use E4.',
+      cell: 'E4',
+      formula: '=NOT(ISBLANK(B4))',
+      uses: 'NOT',
+      hints: ['Ask if B4 is empty, then flip it.', 'NOT , ISBLANK , B4'],
+      explain: 'Tom worked 5 hours, so it is not blank: TRUE.',
+      tips: tipsFor('xl.not'),
+    }),
+  ],
+};
