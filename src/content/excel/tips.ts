@@ -105,6 +105,12 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.sheetlookup': ['Keep a list on its own sheet and look things up in it.', 'Tap this sheet’s tab to point back at a cell here.'],
   'xl.acrosssheets': ['Sheets laid out alike keep each thing in the same cell.', 'Tap a tab after each sign to point at the next sheet.'],
   'xl.sheetfill': ['A fill moves the references on every sheet together.', 'Get the first row right, then drag the corner.'],
+  'xl.substitute': ['SUBSTITUTE swaps the old piece for the new one, every time.', 'Swap something for "" to take it out.'],
+  'xl.value': ['VALUE turns text that looks like a number into a number.', 'Text sits on the left of a cell, numbers on the right.'],
+  'xl.find': ['FIND gives where some text starts, counting from 1.', 'SEARCH is the same, but ignores capitals.'],
+  'xl.mid': ['MID takes the text, a start, then how many characters.', 'Count every character, dashes and spaces too.'],
+  'xl.textsplit': ['TEXTBEFORE keeps the left of a marker, TEXTAFTER the right.', 'Use -1 to split at the last marker.'],
+  'xl.textformat': ['TEXT writes a number in a format, like "$0.00".', '"dddd" gives a day’s name, "mmm" a month’s.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 

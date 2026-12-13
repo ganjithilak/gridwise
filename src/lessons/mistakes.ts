@@ -161,6 +161,13 @@ const DOES: Record<string, string> = {
   ROUNDDOWN: 'always rounds down',
   UPPER: 'makes every letter a capital',
   PROPER: 'capitalises the first letter of each word',
+  FIND: 'gives a position, and cares about capitals',
+  SEARCH: 'gives a position, and ignores capitals',
+  TEXTBEFORE: 'keeps what comes before the marker',
+  TEXTAFTER: 'keeps what comes after the marker',
+  LEFT: 'takes characters from the start',
+  RIGHT: 'takes characters from the end',
+  MID: 'takes characters from the middle',
 };
 
 /** The -IFS functions that put the cells to work on first, before the ranges and rules. */
