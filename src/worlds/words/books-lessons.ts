@@ -131,6 +131,11 @@ export const BOOKS_LESSONS: NonNullable<Vocabulary['lessons']> = {
         'Tax',
     },
   },
+  'xl.u12.l1': {
+    words: {
+      'weight': 'amount',
+    },
+  },
   'xl.u2.l1': {
     words: {
       'house': 'till',
