@@ -10,21 +10,27 @@ import type { Exercise } from '@/lessons/types';
 import { courseFor, toldIn, VOCABULARY } from '../course';
 import { WORLD_IDS, type WorldId } from '../ids';
 import { WORLDS } from '../catalogue';
-import { reword, rewordText, type Vocabulary } from '../reword';
+import { reword, rewordText, vocabularyFor, type Vocabulary } from '../reword';
 
 /**
  * Words that belong to the farm alone. A world that leaves one of them in a lesson has a hole
  * in its vocabulary: the learner would meet an apple in the builders' yard.
  */
 const FARM_ONLY =
-  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|eggs|honey|hives?|pumpkins?|goats|sheep|horses|graze|vet|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
+  /\b(farms?|stalls?|orchards?|paddocks?|apples?|pears?|plums?|carrots?|tomato(es)?|potato(es)?|crops?|takings|pick(ed|ers?|ings?)?|crates?|harvests?|cows?|hens|calves|milk(ing)?|hay|bales|eggs|honey|hives?|pumpkins?|goats|sheep|horses|graze|vet|pies|baked|jam|chutney|preserves|cheese|leeks|garlic|sown|planted|weeding|mowing|pruning|spray(ing)?|watered|bruises|figs|barley|wheat|oats|ducks)\b/i;
 
 /**
  * Words a world uses that the farm's sheets also use and keep, checked by hand: they never
  * meet in one sheet where a formula tells them apart.
  */
 const ALLOWED_SHARED: Partial<Record<WorldId, string[]>> = {
-  build: ['item', 'packing', 'product', 'red'],
+  build: ['item', 'pack', 'packing', 'product', 'red'],
+  books: ['item', 'product', 'red', 'stock'],
+};
+
+/** Words a world drops although another world keeps them: an office has no rain gauge or water tank. */
+const ALSO_GONE: Partial<Record<WorldId, RegExp>> = {
+  books: /\b(hen|lay (?:more|a)|cattle|trough|tanks?|litres?|lucerne|grass|spoils?(?! a total)|sell-by|sowing|graz\w*|re-weighed)\b/i,
 };
 
 const told = WORLD_IDS.filter((id): id is Exclude<WorldId, 'farm'> => id !== 'farm');
@@ -79,6 +85,27 @@ describe('rewording', () => {
   });
 });
 
+describe('a world with words of its own for one lesson', () => {
+  const words: Vocabulary = {
+    words: { kg: 'units', Kg: 'Qty', cows: 'reps' },
+    bracketed: { kg: 'qty' },
+    lessons: { 'xl.u1.l2': { words: { litres: 'leads' }, lines: { 'The cows gave 96 litres.': 'The reps brought in 96 leads.' } } },
+  };
+
+  it('uses the short form inside a heading’s brackets, and the capital’s own word for a heading', () => {
+    expect(rewordText('Stock (kg)', words)).toBe('Stock (qty)');
+    expect(rewordText('Kg', words)).toBe('Qty');
+    expect(rewordText('40 kg of apples', words)).toBe('40 units of apples');
+  });
+
+  it('keeps a lesson’s words to that lesson', () => {
+    const own = vocabularyFor(words, 'xl.u1.l2');
+    expect(rewordText('24 litres from the cows', own)).toBe('24 leads from the reps');
+    expect(rewordText('The cows gave 96 litres.', own)).toBe('The reps brought in 96 leads.');
+    expect(rewordText('24 litres from the cows', vocabularyFor(words, 'xl.u1.l3'))).toBe('24 litres from the reps');
+  });
+});
+
 describe.each(told)('the %s world', (world) => {
   const vocabulary = VOCABULARY[world] as Vocabulary;
 
@@ -93,7 +120,7 @@ describe.each(told)('the %s world', (world) => {
   });
 
   it('leaves nothing of the farm behind', () => {
-    const left = strings(courseFor(world).units).filter((text) => FARM_ONLY.test(text));
+    const left = strings(courseFor(world).units).filter((text) => FARM_ONLY.test(text) || ALSO_GONE[world]?.test(text));
     expect(left).toEqual([]);
   });
 

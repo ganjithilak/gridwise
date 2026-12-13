@@ -27,4 +27,11 @@ export const WORLDS: Record<WorldId, WorldInfo> = {
     suits: 'Building and trades',
     about: 'Run a builders’ yard beside a rising site: fixings by the kilo, orders, crews and costs.',
   },
+  books: {
+    id: 'books',
+    name: 'Ledger Lane',
+    place: 'Office',
+    suits: 'Accounting and finance',
+    about: 'Keep the books of a high-street firm: stock in units, unit prices, income, invoices and pay.',
+  },
 };

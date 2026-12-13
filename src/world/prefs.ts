@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -23,6 +24,9 @@ interface Prefs {
   /** Where the course is set: the farm, the builders' yard and so on (see `@/worlds`). */
   world: WorldId;
   motion: Motion;
+  /** Whether the learner has been shown the worlds and asked to choose one. */
+  worldAsked: boolean;
+  markWorldAsked: () => void;
   setTheme: (theme: WorldThemeId) => void;
   setMotion: (motion: Motion) => void;
   setWorld: (world: WorldId) => void;
@@ -38,6 +42,8 @@ export const usePrefs = create<Prefs>()(
       theme: 'refined',
       world: 'farm',
       motion: 'full',
+      worldAsked: false,
+      markWorldAsked: () => set({ worldAsked: true }),
       setTheme: (theme) => set({ theme }),
       setWorld: (world) =>
         set((s) => {
@@ -53,7 +59,7 @@ export const usePrefs = create<Prefs>()(
       name: 'gridwise.prefs',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (s) => ({ theme: s.theme, motion: s.motion, world: s.world }),
+      partialize: (s) => ({ theme: s.theme, motion: s.motion, world: s.world, worldAsked: s.worldAsked }),
       merge: (saved, current) => {
         const s = (saved ?? {}) as Partial<Prefs>;
         const world = isWorldId(s.world) ? s.world : current.world;
@@ -61,6 +67,8 @@ export const usePrefs = create<Prefs>()(
         return {
           ...current,
           world,
+          // Someone already in another world chose it, whenever that was.
+          worldAsked: s.worldAsked === true || world !== 'farm',
           theme: world !== 'farm' && theme === 'classic' ? 'refined' : theme,
           motion: (MOTIONS as readonly unknown[]).includes(s.motion) ? (s.motion as Motion) : current.motion,
         };
@@ -68,3 +76,12 @@ export const usePrefs = create<Prefs>()(
     },
   ),
 );
+
+/** True once the saved choices have been read from the device. */
+export function usePrefsHydrated(): boolean {
+  return useSyncExternalStore(
+    (onChange) => usePrefs.persist.onFinishHydration(onChange),
+    () => usePrefs.persist.hasHydrated(),
+    () => false,
+  );
+}

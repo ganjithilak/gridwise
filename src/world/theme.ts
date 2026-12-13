@@ -8,6 +8,7 @@ import { RefinedFarmForeground } from './refined/Foreground';
 import { applyScene } from './refined/paint';
 import { RefinedCloudShape, RefinedSkyBackdrop } from './refined/Sky';
 import { CloudShape, SkyBackdrop } from './Scenery';
+import { BooksBackdrop, BooksFigureBody, BooksFigureHat, BooksForeground } from './scenes/books';
 import { BuildBackdrop, BuildFigureBody, BuildFigureHat, BuildForeground } from './scenes/build';
 import type { WorldId } from '@/worlds/ids';
 
@@ -44,6 +45,7 @@ export interface Scene {
 
 export const SCENES: Record<Exclude<WorldId, 'farm'>, Scene> = {
   build: { Backdrop: BuildBackdrop, Foreground: BuildForeground, Figure: { Body: BuildFigureBody, Hat: BuildFigureHat } },
+  books: { Backdrop: BooksBackdrop, Foreground: BooksForeground, Figure: { Body: BooksFigureBody, Hat: BooksFigureHat } },
 };
 
 /** Every painted theme draws with the Refined art and its own paint box. */

@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,9 +9,10 @@ import { defaultCourse } from '@/content';
 import type { Level } from '@/progress/saved';
 import { useProgress } from '@/progress/store';
 import { space, type as typography, useTheme } from '@/theme';
+import { usePrefs } from '@/world/prefs';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 import { WORLD_IDS } from '@/worlds';
-import { WorldPicker } from '@/worlds/ui/WorldPicker';
+import { ChooseWorld } from '@/worlds/ui/ChooseWorld';
 
 const intro = defaultCourse.units.find((unit) => unit.intro);
 const firstReal = defaultCourse.units.find((unit) => !unit.intro && !unit.optional);
@@ -44,7 +44,9 @@ export default function WelcomeScreen() {
   const tourSeen = useProgress((s) => s.profile.tourSeen);
   const setTourSeen = useProgress((s) => s.setTourSeen);
   // The world is chosen once here; it can be changed at any time on Profile.
-  const [worldChosen, setWorldChosen] = useState(WORLD_IDS.length < 2);
+  const worldAsked = usePrefs((s) => s.worldAsked);
+  const markWorldAsked = usePrefs((s) => s.markWorldAsked);
+  const worldChosen = worldAsked || WORLD_IDS.length < 2;
 
   const choose = (answer: (typeof ANSWERS)[number]) => {
     setLevel(answer.level);
@@ -96,28 +98,7 @@ export default function WelcomeScreen() {
     );
   }
 
-  if (!worldChosen) {
-    return (
-      <View style={[styles.screen, { backgroundColor: c.bg }]}>
-        <ScreenSky />
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={[styles.column, styles.fromTop, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg }]}
-          showsVerticalScrollIndicator={false}
-          testID="choose-world"
-        >
-          <View style={styles.hero}>
-            <Text style={[typography.title, styles.centre, { color: c.ink }]}>Choose your world</Text>
-            <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>
-              Every lesson teaches the same skills. The world decides what the sheets are about. You can change it later.
-            </Text>
-          </View>
-          <WorldPicker />
-          <Button testID="world-continue" label="Continue" onPress={() => setWorldChosen(true)} />
-        </ScrollView>
-      </View>
-    );
-  }
+  if (!worldChosen) return <ChooseWorld onDone={markWorldAsked} />;
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg }]}>
@@ -152,7 +133,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: 'center' },
   scroll: { flex: 1, width: '100%' },
   column: { flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: space.lg, gap: space.lg },
-  fromTop: { justifyContent: 'flex-start' },
   hero: { alignItems: 'center', gap: space.sm },
   centre: { textAlign: 'center' },
   steps: { padding: space.md, gap: space.sm },
