@@ -30,7 +30,7 @@ const ALLOWED_SHARED: Partial<Record<WorldId, string[]>> = {
 
 /** Words a world drops although another world keeps them: an office has no rain gauge or water tank. */
 const ALSO_GONE: Partial<Record<WorldId, RegExp>> = {
-  books: /\b(hen|lay (?:more|a)|cattle|trough|tanks?|litres?|lucerne|grass|spoils?|sell-by|sowing|graz\w*|re-weighed)\b/i,
+  books: /\b(hen|lay (?:more|a)|cattle|trough|tanks?|litres?|lucerne|grass|spoils?(?! a total)|sell-by|sowing|graz\w*|re-weighed)\b/i,
 };
 
 const told = WORLD_IDS.filter((id): id is Exclude<WorldId, 'farm'> => id !== 'farm');

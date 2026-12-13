@@ -136,6 +136,27 @@ export const BOOKS_LESSONS: NonNullable<Vocabulary['lessons']> = {
       'weight': 'amount',
     },
   },
+  'xl.u13.l2': {
+    words: {
+      'weight': 'quantity',
+    },
+    lines: {
+      'Gala apples, 5 kg':
+        'Buff stamps x 5',
+      'Pears, 3 kg':
+        'Files x 3',
+      'Pears, 3 kg has no gala in it, so NOT gives TRUE.':
+        'Files x 3 has no buff in it, so NOT gives TRUE.',
+      'Plums and gala, 4 kg':
+        'Clips and buff x 4',
+    },
+  },
+  'xl.u13.test': {
+    lines: {
+      'Is the kg in C3 a real number? Use E3.':
+        'Is the quantity in C3 a real number? Use E3.',
+    },
+  },
   'xl.u2.l1': {
     words: {
       'house': 'till',
