@@ -111,6 +111,12 @@ export const BY_SKILL: Record<string, readonly [string, string]> = {
   'xl.mid': ['MID takes the text, a start, then how many characters.', 'Count every character, dashes and spaces too.'],
   'xl.textsplit': ['TEXTBEFORE keeps the left of a marker, TEXTAFTER the right.', 'Use -1 to split at the last marker.'],
   'xl.textformat': ['TEXT writes a number in a format, like "$0.00".', '"dddd" gives a day’s name, "mmm" a month’s.'],
+  'xl.isblank': ['ISBLANK is TRUE only for a truly empty cell.', 'A 0 or a space is not blank.'],
+  'xl.countblank': ['COUNTBLANK counts the empty cells in a range.', 'COUNT counts numbers. COUNTBLANK counts gaps.'],
+  'xl.isnumber': ['ISNUMBER is TRUE for real numbers, dates too.', 'Text that looks like a number is still text.'],
+  'xl.not': ['NOT flips TRUE to FALSE, and FALSE to TRUE.', 'Wrap a check in NOT to ask the opposite.'],
+  'xl.iserror': ['ISERROR is TRUE for any error value.', 'ISNA is TRUE only for #N/A.'],
+  'xl.ifna': ['IFNA shows its last part when a lookup gives #N/A.', 'Other errors still show, so real mistakes stay visible.'],
   'xl.chart': ['Select the labels and the numbers together, then Chart.', 'A chart redraws when its numbers change.'],
 };
 

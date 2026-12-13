@@ -168,6 +168,12 @@ const DOES: Record<string, string> = {
   LEFT: 'takes characters from the start',
   RIGHT: 'takes characters from the end',
   MID: 'takes characters from the middle',
+  ISBLANK: 'checks whether a cell is empty',
+  COUNTBLANK: 'counts the empty cells',
+  ISNUMBER: 'checks for a number',
+  ISTEXT: 'checks for text',
+  ISERROR: 'checks for any error',
+  ISNA: 'checks for #N/A only',
 };
 
 /** The -IFS functions that put the cells to work on first, before the ranges and rules. */
