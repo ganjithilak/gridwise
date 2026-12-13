@@ -2272,6 +2272,285 @@
           "note": "mixed case"
         }
       ]
+    },
+    {
+      "name": "clean",
+      "data": [
+        [
+          "Text",
+          "Num"
+        ],
+        [
+          "Ana Lee",
+          1234.567
+        ],
+        [
+          "lee, ana",
+          0.256
+        ],
+        [
+          "ANA@farm.com.au",
+          46097
+        ],
+        [
+          "'1,200",
+          -5.5
+        ],
+        [
+          "Apples - Gala - 2kg",
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "cases": [
+        {
+          "f": "=SUBSTITUTE(A2,\" \",\"-\")",
+          "note": ""
+        },
+        {
+          "f": "=SUBSTITUTE(A6,\" - \",\"/\")",
+          "note": ""
+        },
+        {
+          "f": "=SUBSTITUTE(A6,\"-\",\"+\",2)",
+          "note": ""
+        },
+        {
+          "f": "=SUBSTITUTE(A6,\"x\",\"y\")",
+          "note": ""
+        },
+        {
+          "f": "=SUBSTITUTE(A2,\"\",\"y\")",
+          "note": ""
+        },
+        {
+          "f": "=SUBSTITUTE(A2,\"a\",\"o\")",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\" \",A2)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"a\",A2)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"A\",A2,2)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"@\",A4)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"z\",A2)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"\",A2)",
+          "note": ""
+        },
+        {
+          "f": "=FIND(\"e\",A2,0)",
+          "note": ""
+        },
+        {
+          "f": "=SEARCH(\"a\",A2,2)",
+          "note": ""
+        },
+        {
+          "f": "=SEARCH(\"LEE\",A2)",
+          "note": ""
+        },
+        {
+          "f": "=SEARCH(\"g?la\",A6)",
+          "note": ""
+        },
+        {
+          "f": "=SEARCH(\"*kg\",A6)",
+          "note": ""
+        },
+        {
+          "f": "=MID(A2,5,3)",
+          "note": ""
+        },
+        {
+          "f": "=MID(A2,5,10)",
+          "note": ""
+        },
+        {
+          "f": "=MID(A2,20,2)",
+          "note": ""
+        },
+        {
+          "f": "=MID(A2,0,2)",
+          "note": ""
+        },
+        {
+          "f": "=MID(A4,FIND(\"@\",A4)+1,4)",
+          "note": ""
+        },
+        {
+          "f": "=TEXTBEFORE(A4,\"@\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXTAFTER(A4,\"@\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXTAFTER(A4,\".\",-1)",
+          "note": ""
+        },
+        {
+          "f": "=TEXTBEFORE(A6,\" - \",2)",
+          "note": ""
+        },
+        {
+          "f": "=TEXTAFTER(A2,\",\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXTAFTER(A3,\", \")",
+          "note": ""
+        },
+        {
+          "f": "=TEXTBEFORE(A2,\"x\",1,0,0,\"none\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXTAFTER(A4,\"FARM\",1,1)",
+          "note": ""
+        },
+        {
+          "f": "=VALUE(A5)",
+          "note": ""
+        },
+        {
+          "f": "=VALUE(\"15%\")",
+          "note": ""
+        },
+        {
+          "f": "=VALUE(\"$4.50\")",
+          "note": ""
+        },
+        {
+          "f": "=VALUE(A2)",
+          "note": ""
+        },
+        {
+          "f": "=VALUE(B3)",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B2,\"0.00\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B2,\"#,##0\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B2,\"$#,##0.00\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B3,\"0%\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B3,\"0.0%\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B4,\"d mmm yyyy\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B4,\"dddd\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B4,\"dd/mm/yy\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B4,\"mmmm\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B5,\"0.0\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(B3,\"#.##\")",
+          "note": ""
+        },
+        {
+          "f": "=TEXT(7,\"000\")",
+          "note": ""
+        },
+        {
+          "f": "=ISBLANK(A7)",
+          "note": ""
+        },
+        {
+          "f": "=ISBLANK(A2)",
+          "note": ""
+        },
+        {
+          "f": "=ISNUMBER(B2)",
+          "note": ""
+        },
+        {
+          "f": "=ISNUMBER(A5)",
+          "note": ""
+        },
+        {
+          "f": "=ISTEXT(A5)",
+          "note": ""
+        },
+        {
+          "f": "=ISTEXT(B2)",
+          "note": ""
+        },
+        {
+          "f": "=ISERROR(1/0)",
+          "note": ""
+        },
+        {
+          "f": "=ISERROR(B2)",
+          "note": ""
+        },
+        {
+          "f": "=ISNA(MATCH(\"x\",A2:A3,0))",
+          "note": ""
+        },
+        {
+          "f": "=ISNA(1/0)",
+          "note": ""
+        },
+        {
+          "f": "=IFNA(MATCH(\"x\",A2:A3,0),\"none\")",
+          "note": ""
+        },
+        {
+          "f": "=IFNA(1/0,\"none\")",
+          "note": ""
+        },
+        {
+          "f": "=COUNTBLANK(A2:A7)",
+          "note": ""
+        },
+        {
+          "f": "=COUNTBLANK(B2:C7)",
+          "note": ""
+        }
+      ]
     }
   ]
 }

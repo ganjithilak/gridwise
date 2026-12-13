@@ -166,6 +166,18 @@ a tap on a tab brings that sheet up to point at, and Enter goes back. Demos tap 
 `{ sheet: 'Week 1' }` step, which `typing()` writes for itself. Tab names are never retold in
 other worlds. Freeze panes are still not taught: every sheet in the course fits on one screen.
 
+## Branches — Clean Up Your Data (new, 13 Dec 2026, Pro)
+
+| Lesson | I | Q | Story |
+|---|---|---|---|
+| Swap and Strip | SUBSTITUTE (one piece of text for another, or for nothing); VALUE (numbers typed as text back into numbers) | TRIM, SUM, & | Codes with dots instead of dashes, " kg" left on weights, phone numbers with spaces, "3 boxes" turned into 3 |
+| Find the Spot | FIND and SEARCH (where a character sits); MID (a piece from the middle) | LEFT, RIGHT, LEN | Codes like AP-0042: the number in the middle; where the @ sits; "gala" found whatever its capitals |
+| Split It Up | TEXTBEFORE and TEXTAFTER (split at a marker); TEXT (numbers and dates written as text, e.g. "$0.00", "dddd", "mmm") | &, dates | Surname-first bookings, email sites, shop signs, day names for market dates |
+
+The unit test mixes all six skills on one messy farm export. TEXT reads the first section of a
+format only. Engine cases are in the parity seed (sheet `clean`); FIND("", text) and IFNA follow
+Excel where LibreOffice differs.
+
 ## Fruit — Put It to Work (reviewed, Stage 8)
 
 Two projects with no new skills: a cafe's week (unit 1 skills) and marking a class (unit 2
