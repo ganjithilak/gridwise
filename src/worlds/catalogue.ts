@@ -34,4 +34,11 @@ export const WORLDS: Record<WorldId, WorldInfo> = {
     suits: 'Accounting and finance',
     about: 'Keep the books of a high-street firm: stock in units, unit prices, income, invoices and pay.',
   },
+  brand: {
+    id: 'brand',
+    name: 'Brightside Studio',
+    place: 'Studio',
+    suits: 'Marketing and brands',
+    about: 'Book ad space and sell it on: slots by channel, prices, client orders, campaigns and billings.',
+  },
 };

@@ -46,6 +46,7 @@ export interface Scene {
 export const SCENES: Record<Exclude<WorldId, 'farm'>, Scene> = {
   build: { Backdrop: BuildBackdrop, Foreground: BuildForeground, Figure: { Body: BuildFigureBody, Hat: BuildFigureHat } },
   books: { Backdrop: BooksBackdrop, Foreground: BooksForeground, Figure: { Body: BooksFigureBody, Hat: BooksFigureHat } },
+  brand: { Backdrop: BooksBackdrop, Foreground: BooksForeground, Figure: { Body: BooksFigureBody, Hat: BooksFigureHat } },
 };
 
 /** Every painted theme draws with the Refined art and its own paint box. */

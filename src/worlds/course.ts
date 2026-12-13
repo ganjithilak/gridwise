@@ -4,6 +4,7 @@ import type { Course, Unit } from '@/lessons/types';
 import type { WorldId } from './ids';
 import { reword, vocabularyFor, type Vocabulary } from './reword';
 import { BOOKS_WORDS } from './words/books';
+import { BRAND_WORDS } from './words/brand';
 import { BUILD_WORDS } from './words/build';
 
 /** Each world's vocabulary. The farm has none: its lessons are the master copy. */
@@ -11,6 +12,7 @@ export const VOCABULARY: Record<WorldId, Vocabulary | null> = {
   farm: null,
   build: BUILD_WORDS,
   books: BOOKS_WORDS,
+  brand: BRAND_WORDS,
 };
 
 const made = new Map<WorldId, Course>();
