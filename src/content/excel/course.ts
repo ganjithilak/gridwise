@@ -54,6 +54,10 @@ import { unit11Test } from './unit-11-bigger-workbooks/checkpoint';
 import { anotherSheet } from './unit-11-bigger-workbooks/lesson-01-another-sheet';
 import { totalsAcrossSheets } from './unit-11-bigger-workbooks/lesson-02-totals-across-sheets';
 import { oneSummary } from './unit-11-bigger-workbooks/lesson-03-one-summary';
+import { unit12Test } from './unit-12-clean-up-your-data/checkpoint';
+import { swapAndStrip } from './unit-12-clean-up-your-data/lesson-01-swap-and-strip';
+import { findTheSpot } from './unit-12-clean-up-your-data/lesson-02-find-the-spot';
+import { splitItUp } from './unit-12-clean-up-your-data/lesson-03-split-it-up';
 import { whereIsIt } from './unit-09-find-anything/lesson-01-where-is-it';
 import { indexAndMatch } from './unit-09-find-anything/lesson-02-index-and-match';
 import { inWhichBand } from './unit-09-find-anything/lesson-03-in-which-band';
@@ -155,6 +159,12 @@ export const excelCourse: Course = {
     { id: 'xl.sheetlookup', name: 'Look up on another sheet' },
     { id: 'xl.acrosssheets', name: 'The same cell on every sheet' },
     { id: 'xl.sheetfill', name: 'Fill across sheets' },
+    { id: 'xl.substitute', name: 'SUBSTITUTE' },
+    { id: 'xl.value', name: 'VALUE' },
+    { id: 'xl.find', name: 'FIND and SEARCH' },
+    { id: 'xl.mid', name: 'MID' },
+    { id: 'xl.textsplit', name: 'TEXTBEFORE and TEXTAFTER' },
+    { id: 'xl.textformat', name: 'TEXT' },
   ],
   // Roots to fruits: strong foundations first, then core skill, then more advanced
   // functions, and at the end real jobs that use all of it.
@@ -247,6 +257,14 @@ export const excelCourse: Course = {
       stage: 'branches',
       lessons: lessons(anotherSheet, totalsAcrossSheets, oneSummary),
       checkpoint: unit11Test,
+    },
+    {
+      id: 'xl.u12',
+      title: 'Clean Up Your Data',
+      summary: 'Swap, find, cut out and split text, and turn it into numbers you can use.',
+      stage: 'branches',
+      lessons: lessons(swapAndStrip, findTheSpot, splitItUp),
+      checkpoint: unit12Test,
     },
     {
       id: 'xl.u4',

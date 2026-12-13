@@ -277,6 +277,188 @@ function dateArg(arg: Value): number | CellError {
   return Math.floor(n);
 }
 
+// ---- finding and splitting text ---------------------------------------------------------
+
+/** FIND and SEARCH: where `find` starts in `within`, from 1. */
+function position(findArg: Value, withinArg: Value, startArg: Value | undefined, loose: boolean): Scalar {
+  const find = textArg(findArg);
+  if (isError(find)) return find;
+  const within = textArg(withinArg);
+  if (isError(within)) return within;
+  const start = startArg === undefined ? 1 : numberArg(startArg);
+  if (isError(start)) return start;
+  const from = Math.trunc(start);
+  if (from < 1 || from > within.length + 1) return err('#VALUE!', 'The start has to be a position inside the text, counting from 1.');
+  const name = loose ? 'SEARCH' : 'FIND';
+  const missing = err('#VALUE!', `${name} couldn't find "${find}" in "${within}".`);
+  if (find === '') return from;
+  if (!loose) {
+    const at = within.indexOf(find, from - 1);
+    return at === -1 ? missing : at + 1;
+  }
+  // SEARCH: * is any run of characters, ? any one, ~ makes the next one plain.
+  let pattern = '';
+  for (let i = 0; i < find.length; i++) {
+    const ch = find[i];
+    if (ch === '~' && i + 1 < find.length) pattern += escapeRegex(find[++i]);
+    else if (ch === '*') pattern += '[\\s\\S]*?';
+    else if (ch === '?') pattern += '[\\s\\S]';
+    else pattern += escapeRegex(ch);
+  }
+  const re = new RegExp(pattern, 'i');
+  const m = re.exec(within.slice(from - 1));
+  return m ? m.index + from : missing;
+}
+
+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** TEXTBEFORE and TEXTAFTER. */
+function splitAt(args: Value[], side: 'before' | 'after'): Scalar {
+  const [value, delimArg, whichArg, caseArg, endArg, notFoundArg] = args;
+  const text = textArg(value);
+  if (isError(text)) return text;
+  const delim = textArg(delimArg);
+  if (isError(delim)) return delim;
+  const which = whichArg === undefined ? 1 : numberArg(whichArg);
+  if (isError(which)) return which;
+  const n = Math.trunc(which);
+  if (n === 0 || Math.abs(n) > text.length) return err('#VALUE!', 'Which one counts from 1 (or from -1 at the end), and not past the end of the text.');
+  const ignoreCase = caseArg === undefined ? false : toBool(single(caseArg));
+  if (isError(ignoreCase)) return ignoreCase;
+  const matchEnd = endArg === undefined ? false : toBool(single(endArg));
+  if (isError(matchEnd)) return matchEnd;
+  const notFound = (): Scalar =>
+    notFoundArg === undefined ? err('#N/A', `"${delim}" isn't in "${text}" that many times.`) : single(notFoundArg);
+  if (delim === '') return side === 'before' ? (n > 0 ? '' : text) : n > 0 ? text : '';
+  const hay = ignoreCase ? text.toUpperCase() : text;
+  const needle = ignoreCase ? delim.toUpperCase() : delim;
+  // Every place the marker starts, plus the end (or start) of the text when match_end is on.
+  const spots: number[] = [];
+  for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + needle.length)) spots.push(at);
+  let at: number;
+  let size = delim.length;
+  if (n > 0) {
+    if (n <= spots.length) at = spots[n - 1];
+    else if (matchEnd && n === spots.length + 1) {
+      at = text.length;
+      size = 0;
+    } else return notFound();
+  } else {
+    const k = spots.length + n;
+    if (k >= 0) at = spots[k];
+    else if (matchEnd && k === -1) {
+      at = 0;
+      size = 0;
+    } else return notFound();
+  }
+  return side === 'before' ? text.slice(0, at) : text.slice(at + size);
+}
+
+/** Text that reads as a number, the way VALUE and TEXT see it: "1,200", "$4.50", "15%", " 7 ". */
+function textToNumber(text: string): number | null {
+  const t = text.trim();
+  if (t === '') return 0;
+  if (!/^[+-]?\$?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?%?$/.test(t)) return null;
+  const n = Number(t.replace(/[$,%]/g, ''));
+  if (!Number.isFinite(n)) return null;
+  return t.endsWith('%') ? n / 100 : n;
+}
+
+// ---- TEXT's format codes ------------------------------------------------------------------
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** Splits a format code into placeholders and literal text ("quoted", \x and plain characters). */
+function formatParts(format: string): { code: string; literal: boolean }[] {
+  const parts: { code: string; literal: boolean }[] = [];
+  for (let i = 0; i < format.length; i++) {
+    const ch = format[i];
+    if (ch === '"') {
+      const end = format.indexOf('"', i + 1);
+      const stop = end === -1 ? format.length : end;
+      parts.push({ code: format.slice(i + 1, stop), literal: true });
+      i = stop;
+    } else if (ch === '\\' && i + 1 < format.length) {
+      parts.push({ code: format[++i], literal: true });
+    } else parts.push({ code: ch, literal: false });
+  }
+  return parts;
+}
+
+/** Writes `n` with an Excel format code. Numbers (0 # , . %) and dates (d m y) are understood. */
+function formatWith(n: number, format: string): Scalar {
+  // Only the first section: what Excel shows for positive numbers. A minus sign is added for negatives.
+  const section = format.split(';')[0];
+  const parts = formatParts(section);
+  const codes = parts.filter((p) => !p.literal).map((p) => p.code.toLowerCase()).join('');
+  const isDate = /[dy]/.test(codes) || (/m/.test(codes) && !/[0#]/.test(codes));
+  return isDate ? formatDate(n, parts) : formatNumberCode(n, parts);
+}
+
+function formatDate(n: number, parts: { code: string; literal: boolean }[]): Scalar {
+  if (n < 0) return err('#VALUE!', 'A date before 1 Jan 1900 can’t be written as a date.');
+  const date = serialToDate(Math.floor(n));
+  let out = '';
+  let i = 0;
+  while (i < parts.length) {
+    const p = parts[i];
+    const ch = p.code.toLowerCase();
+    if (p.literal || !'dmy'.includes(ch)) {
+      out += p.code;
+      i++;
+      continue;
+    }
+    let run = 1;
+    while (i + run < parts.length && !parts[i + run].literal && parts[i + run].code.toLowerCase() === ch) run++;
+    i += run;
+    const d = date.getUTCDate();
+    const m = date.getUTCMonth();
+    const y = date.getUTCFullYear();
+    if (ch === 'd') out += run === 1 ? String(d) : run === 2 ? String(d).padStart(2, '0') : run === 3 ? DAY_NAMES[date.getUTCDay()].slice(0, 3) : DAY_NAMES[date.getUTCDay()];
+    else if (ch === 'm') out += run === 1 ? String(m + 1) : run === 2 ? String(m + 1).padStart(2, '0') : run === 3 ? MONTH_NAMES[m].slice(0, 3) : run === 4 ? MONTH_NAMES[m] : MONTH_NAMES[m][0];
+    else out += run <= 2 ? String(y % 100).padStart(2, '0') : String(y);
+  }
+  return out;
+}
+
+function formatNumberCode(n: number, parts: { code: string; literal: boolean }[]): Scalar {
+  const isPlace = (p: { code: string; literal: boolean }) => !p.literal && (p.code === '0' || p.code === '#');
+  const first = parts.findIndex(isPlace);
+  if (first === -1) {
+    // No digits at all: the format is all words, and the number doesn't show.
+    return parts.map((p) => p.code).join('');
+  }
+  let last = parts.length - 1;
+  while (!isPlace(parts[last])) last--;
+  const body = parts.slice(first, last + 1);
+  const percent = parts.some((p) => !p.literal && p.code === '%');
+  const dot = body.findIndex((p) => !p.literal && p.code === '.');
+  const intCodes = (dot === -1 ? body : body.slice(0, dot)).filter(isPlace).map((p) => p.code);
+  const decCodes = dot === -1 ? [] : body.slice(dot + 1).filter(isPlace).map((p) => p.code);
+  const commas = body.some((p) => !p.literal && p.code === ',');
+  const value = Math.abs(percent ? n * 100 : n);
+  const rounded = roundHalfAway(value, decCodes.length);
+  const [whole, frac = ''] = rounded.toFixed(decCodes.length).split('.');
+  // Leading zeros only as many as the format's 0s ask for.
+  const minWhole = intCodes.filter((c) => c === '0').length;
+  let intText = whole === '0' && minWhole === 0 ? '' : whole.padStart(minWhole, '0');
+  if (commas) intText = intText.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  // Trailing decimal places shown only where the format has a 0.
+  let fracText = frac;
+  const minFrac = decCodes.lastIndexOf('0') + 1;
+  while (fracText.length > minFrac && fracText.endsWith('0')) fracText = fracText.slice(0, -1);
+  const number = intText + (dot === -1 ? '' : `.${fracText}`);
+  const before = parts.slice(0, first).map((p) => p.code).join('');
+  const after = parts
+    .slice(last + 1)
+    .filter((p) => p.literal || p.code !== ',')
+    .map((p) => p.code)
+    .join('');
+  // Literal text inside the digits (as in 000-000) is kept where it sits only in simple cases; here it is dropped.
+  return (n < 0 && rounded !== 0 ? '-' : '') + before + number + after;
+}
+
 /** Rounds away from zero (up) or towards it (down), to `digits` places, without binary slips. */
 function roundAway(n: number, digits: number, up: boolean): number {
   if (!Number.isFinite(n) || n === 0) return n;
@@ -1070,6 +1252,217 @@ export const FUNCTIONS: Record<string, FunctionDef> = {
         if (weekday !== 0 && weekday !== 6 && !off.has(day)) n++;
       }
       return start <= end ? n : -n;
+    },
+  }),
+
+  SUBSTITUTE: define({
+    name: 'SUBSTITUTE',
+    min: 3,
+    max: 4,
+    signature: 'SUBSTITUTE(text, old_text, new_text, [which_one])',
+    summary: 'Swaps one piece of text for another, everywhere or just once.',
+    run([value, oldArg, newArg, whichArg]) {
+      const text = textArg(value);
+      if (isError(text)) return text;
+      const old = textArg(oldArg);
+      if (isError(old)) return old;
+      const fresh = textArg(newArg);
+      if (isError(fresh)) return fresh;
+      if (old === '') return text;
+      if (whichArg === undefined) return text.split(old).join(fresh);
+      const which = numberArg(whichArg);
+      if (isError(which)) return which;
+      if (Math.trunc(which) < 1) return err('#VALUE!', 'Which one counts from 1, for the first time the text appears.');
+      let at = -1;
+      for (let n = 0; n < Math.trunc(which); n++) {
+        at = text.indexOf(old, at + 1);
+        if (at === -1) return text;
+      }
+      return text.slice(0, at) + fresh + text.slice(at + old.length);
+    },
+  }),
+
+  FIND: define({
+    name: 'FIND',
+    min: 2,
+    max: 3,
+    signature: 'FIND(find_text, within_text, [start])',
+    summary: 'Where a piece of text starts, counting letters from 1. Capitals matter.',
+    run([findArg, withinArg, startArg]) {
+      return position(findArg, withinArg, startArg, false);
+    },
+  }),
+
+  SEARCH: define({
+    name: 'SEARCH',
+    min: 2,
+    max: 3,
+    signature: 'SEARCH(find_text, within_text, [start])',
+    summary: 'Like FIND, but capitals don’t matter and * and ? stand for any letters.',
+    run([findArg, withinArg, startArg]) {
+      return position(findArg, withinArg, startArg, true);
+    },
+  }),
+
+  MID: define({
+    name: 'MID',
+    min: 3,
+    max: 3,
+    signature: 'MID(text, start, how_many)',
+    summary: 'Some characters from the middle of the text.',
+    run([value, startArg, countArg]) {
+      const text = textArg(value);
+      if (isError(text)) return text;
+      const start = numberArg(startArg);
+      if (isError(start)) return start;
+      const count = numberArg(countArg);
+      if (isError(count)) return count;
+      if (Math.trunc(start) < 1) return err('#VALUE!', 'MID counts from 1, the first character.');
+      if (count < 0) return err('#VALUE!', "You can't take a negative number of characters.");
+      const from = Math.trunc(start) - 1;
+      return text.slice(from, from + Math.trunc(count));
+    },
+  }),
+
+  TEXTBEFORE: define({
+    name: 'TEXTBEFORE',
+    min: 2,
+    max: 6,
+    signature: 'TEXTBEFORE(text, delimiter, [which_one], [ignore_case], [match_end], [if_not_found])',
+    summary: 'The text before a marker, such as everything before the comma.',
+    run(args) {
+      return splitAt(args, 'before');
+    },
+  }),
+
+  TEXTAFTER: define({
+    name: 'TEXTAFTER',
+    min: 2,
+    max: 6,
+    signature: 'TEXTAFTER(text, delimiter, [which_one], [ignore_case], [match_end], [if_not_found])',
+    summary: 'The text after a marker, such as everything after the @.',
+    run(args) {
+      return splitAt(args, 'after');
+    },
+  }),
+
+  VALUE: define({
+    name: 'VALUE',
+    min: 1,
+    max: 1,
+    signature: 'VALUE(text)',
+    summary: 'Turns text that looks like a number into a real number.',
+    run([value]) {
+      const v = single(value);
+      if (isError(v)) return v;
+      if (typeof v === 'number') return v;
+      if (v === null) return 0;
+      if (typeof v === 'boolean') return err('#VALUE!', 'TRUE and FALSE are not numbers written as text.');
+      const n = textToNumber(v);
+      return n === null ? err('#VALUE!', `"${v}" doesn't look like a number.`) : n;
+    },
+  }),
+
+  TEXT: define({
+    name: 'TEXT',
+    min: 2,
+    max: 2,
+    signature: 'TEXT(value, format)',
+    summary: 'Writes a number or date as text, in a format such as "0.00" or "d mmm".',
+    run([value, formatArg]) {
+      const v = single(value);
+      if (isError(v)) return v;
+      const format = textArg(formatArg);
+      if (isError(format)) return format;
+      if (typeof v === 'string') {
+        const n = textToNumber(v);
+        if (n === null) return v;
+        return formatWith(n, format);
+      }
+      if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+      return formatWith(v ?? 0, format);
+    },
+  }),
+
+  ISBLANK: define({
+    name: 'ISBLANK',
+    min: 1,
+    max: 1,
+    signature: 'ISBLANK(value)',
+    summary: 'TRUE when the cell is empty.',
+    run([value]) {
+      return single(value) === null;
+    },
+  }),
+
+  ISNUMBER: define({
+    name: 'ISNUMBER',
+    min: 1,
+    max: 1,
+    signature: 'ISNUMBER(value)',
+    summary: 'TRUE when the value is a real number, not text that looks like one.',
+    run([value]) {
+      return typeof single(value) === 'number';
+    },
+  }),
+
+  ISTEXT: define({
+    name: 'ISTEXT',
+    min: 1,
+    max: 1,
+    signature: 'ISTEXT(value)',
+    summary: 'TRUE when the value is text.',
+    run([value]) {
+      return typeof single(value) === 'string';
+    },
+  }),
+
+  ISERROR: define({
+    name: 'ISERROR',
+    min: 1,
+    max: 1,
+    signature: 'ISERROR(value)',
+    summary: 'TRUE when the value is an error of any kind, such as #N/A or #DIV/0!.',
+    run([value]) {
+      return isError(single(value));
+    },
+  }),
+
+  ISNA: define({
+    name: 'ISNA',
+    min: 1,
+    max: 1,
+    signature: 'ISNA(value)',
+    summary: 'TRUE only for #N/A, the error a lookup gives when it finds nothing.',
+    run([value]) {
+      const v = single(value);
+      return isError(v) && v.code === '#N/A';
+    },
+  }),
+
+  IFNA: define({
+    name: 'IFNA',
+    min: 2,
+    max: 2,
+    signature: 'IFNA(value, value_if_na)',
+    summary: 'Shows something else when a lookup finds nothing, and lets other errors through.',
+    run([value, fallback]) {
+      const v = single(value);
+      return isError(v) && v.code === '#N/A' ? single(fallback) : v;
+    },
+  }),
+
+  COUNTBLANK: define({
+    name: 'COUNTBLANK',
+    min: 1,
+    max: 1,
+    signature: 'COUNTBLANK(range)',
+    summary: 'Counts the empty cells in a range.',
+    run([range]) {
+      if (!isRange(range)) return err('#VALUE!', NEEDS_RANGE);
+      let n = 0;
+      for (const row of range.rows) for (const v of row) if (v === null || v === '') n++;
+      return n;
     },
   }),
 

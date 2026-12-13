@@ -37,6 +37,8 @@ describe('the function library', () => {
         'MIN', 'NOT', 'OR', 'RIGHT', 'ROUND', 'SUBTOTAL', 'SUM', 'SUMIF', 'TODAY', 'TRIM', 'UPPER', 'VLOOKUP', 'XLOOKUP',
         'AVERAGEIF', 'AVERAGEIFS', 'COUNTIFS', 'MAXIFS', 'MINIFS', 'SUMIFS', 'IFS', 'INDEX', 'MATCH',
         'DATE', 'DAY', 'EDATE', 'EOMONTH', 'MONTH', 'NETWORKDAYS', 'PROPER', 'ROUNDDOWN', 'ROUNDUP', 'WEEKDAY', 'YEAR',
+        'COUNTBLANK', 'FIND', 'IFNA', 'ISBLANK', 'ISERROR', 'ISNA', 'ISNUMBER', 'ISTEXT', 'MID', 'SEARCH', 'SUBSTITUTE',
+        'TEXT', 'TEXTAFTER', 'TEXTBEFORE', 'VALUE',
       ].sort(),
     );
   });
@@ -384,5 +386,104 @@ describe('DATE, YEAR, MONTH, DAY, EDATE, EOMONTH, WEEKDAY, NETWORKDAYS, ROUNDUP,
     const sheet = Sheet.fromSpec({ cols: 1, rows: 1 });
     sheet.setRaw(a1('A1'), '=DATE(2026,3,16)');
     expect(sheet.getDisplay(a1('A1'))).toBe('16 Mar 2026');
+  });
+});
+
+/**
+ * Cleaning text up, and checking what a cell holds. These cases wait in the "clean" sheet of
+ * parity-seed.json for a run through desktop Excel, and were checked in LibreOffice Calc
+ * meanwhile, except TEXTBEFORE and TEXTAFTER, which Calc 24.2 lacks (these follow Microsoft's
+ * documentation). Two differ from Calc on purpose: Excel's FIND("",text) gives the start
+ * position, 1, and Calc reads IFNA saved without its _xlfn prefix as unknown.
+ */
+describe('SUBSTITUTE, FIND, SEARCH, MID, TEXTBEFORE, TEXTAFTER, VALUE, TEXT, the IS functions, IFNA and COUNTBLANK', () => {
+  const words: SheetSpec = {
+    cols: 7,
+    rows: 7,
+    grid: [
+      ['Text', 'Num'],
+      ['Ana Lee', 1234.567],
+      ['lee, ana', 0.256],
+      ['ANA@farm.com.au', 46097],
+      ["'1,200", -5.5],
+      ['Apples - Gala - 2kg'],
+    ],
+  };
+  const cases: [string, number | string | boolean][] = [
+    ['=SUBSTITUTE(A2," ","-")', 'Ana-Lee'],
+    ['=SUBSTITUTE(A6," - ","/")', 'Apples/Gala/2kg'],
+    ['=SUBSTITUTE(A6,"-","+",2)', 'Apples - Gala + 2kg'],
+    ['=SUBSTITUTE(A6,"x","y")', 'Apples - Gala - 2kg'],
+    ['=SUBSTITUTE(A2,"","y")', 'Ana Lee'],
+    ['=SUBSTITUTE(A2,"a","o")', 'Ano Lee'],
+    ['=FIND(" ",A2)', 4],
+    ['=FIND("a",A2)', 3],
+    ['=FIND("A",A2,2)', '#VALUE!'],
+    ['=FIND("@",A4)', 4],
+    ['=FIND("z",A2)', '#VALUE!'],
+    ['=FIND("",A2)', 1],
+    ['=FIND("e",A2,0)', '#VALUE!'],
+    ['=SEARCH("a",A2,2)', 3],
+    ['=SEARCH("LEE",A2)', 5],
+    ['=SEARCH("g?la",A6)', 10],
+    ['=SEARCH("*kg",A6)', 1],
+    ['=MID(A2,5,3)', 'Lee'],
+    ['=MID(A2,5,10)', 'Lee'],
+    ['=MID(A2,20,2)', ''],
+    ['=MID(A2,0,2)', '#VALUE!'],
+    ['=MID(A4,FIND("@",A4)+1,4)', 'farm'],
+    ['=TEXTBEFORE(A4,"@")', 'ANA'],
+    ['=TEXTAFTER(A4,"@")', 'farm.com.au'],
+    ['=TEXTAFTER(A4,".",-1)', 'au'],
+    ['=TEXTBEFORE(A6," - ",2)', 'Apples - Gala'],
+    ['=TEXTAFTER(A2,",")', '#N/A'],
+    ['=TEXTAFTER(A3,", ")', 'ana'],
+    ['=TEXTBEFORE(A2,"x",1,0,0,"none")', 'none'],
+    ['=TEXTAFTER(A4,"FARM",1,1)', '.com.au'],
+    ['=VALUE(A5)', 1200],
+    ['=VALUE("15%")', 0.15],
+    ['=VALUE("$4.50")', 4.5],
+    ['=VALUE(A2)', '#VALUE!'],
+    ['=VALUE(B3)', 0.256],
+    ['=TEXT(B2,"0.00")', '1234.57'],
+    ['=TEXT(B2,"#,##0")', '1,235'],
+    ['=TEXT(B2,"$#,##0.00")', '$1,234.57'],
+    ['=TEXT(B3,"0%")', '26%'],
+    ['=TEXT(B3,"0.0%")', '25.6%'],
+    ['=TEXT(B4,"d mmm yyyy")', '16 Mar 2026'],
+    ['=TEXT(B4,"dddd")', 'Monday'],
+    ['=TEXT(B4,"dd/mm/yy")', '16/03/26'],
+    ['=TEXT(B4,"mmmm")', 'March'],
+    ['=TEXT(B5,"0.0")', '-5.5'],
+    ['=TEXT(B3,"#.##")', '.26'],
+    ['=TEXT(7,"000")', '007'],
+    ['=ISBLANK(A7)', true],
+    ['=ISBLANK(A2)', false],
+    ['=ISNUMBER(B2)', true],
+    ['=ISNUMBER(A5)', false],
+    ['=ISTEXT(A5)', true],
+    ['=ISTEXT(B2)', false],
+    ['=ISERROR(1/0)', true],
+    ['=ISERROR(B2)', false],
+    ['=ISNA(MATCH("x",A2:A3,0))', true],
+    ['=ISNA(1/0)', false],
+    ['=IFNA(MATCH("x",A2:A3,0),"none")', 'none'],
+    ['=IFNA(1/0,"none")', '#DIV/0!'],
+    ['=COUNTBLANK(A2:A7)', 1],
+    ['=COUNTBLANK(B2:C7)', 8],
+  ];
+
+  it.each(cases)('%s gives %p', (formula, expected) => {
+    const sheet = Sheet.fromSpec(words);
+    sheet.setRaw(a1('G1'), formula);
+    const value = sheet.getValue(a1('G1'));
+    const actual = isError(value) ? value.code : value;
+    if (typeof expected === 'number') expect(actual as number).toBeCloseTo(expected, 9);
+    else expect(actual).toBe(expected);
+  });
+
+  it('matches the cases waiting in the parity seed', () => {
+    const seed = require('../../../test/fixtures/parity-seed.json') as { sheets: { name: string; cases: { f: string }[] }[] };
+    expect(seed.sheets.find((s) => s.name === 'clean')?.cases.map((c) => c.f)).toEqual(cases.map(([f]) => f));
   });
 });
