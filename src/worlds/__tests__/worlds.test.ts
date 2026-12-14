@@ -27,6 +27,7 @@ const ALLOWED_SHARED: Partial<Record<WorldId, string[]>> = {
   build: ['item', 'pack', 'packing', 'product', 'red'],
   books: ['item', 'product', 'red', 'stock'],
   brand: ['email', 'red'],
+  data: ['product', 'red'],
 };
 
 /** Words a world drops although another world keeps them: an office has no rain gauge or water tank. */

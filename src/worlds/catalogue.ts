@@ -41,4 +41,11 @@ export const WORLDS: Record<WorldId, WorldInfo> = {
     suits: 'Marketing and brands',
     about: 'Book ad space and sell it on: slots by channel, prices, client orders, campaigns and billings.',
   },
+  data: {
+    id: 'data',
+    name: 'Northlight Data',
+    place: 'Lab',
+    suits: 'Data and analysis',
+    about: 'Collect data sets and sell them by the gigabyte: stock, prices, client orders, logs and revenue.',
+  },
 };
