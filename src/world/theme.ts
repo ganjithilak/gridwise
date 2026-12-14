@@ -10,6 +10,7 @@ import { RefinedCloudShape, RefinedSkyBackdrop } from './refined/Sky';
 import { CloudShape, SkyBackdrop } from './Scenery';
 import { BooksBackdrop, BooksFigureBody, BooksFigureHat, BooksForeground } from './scenes/books';
 import { BrandBackdrop, BrandFigureBody, BrandFigureHat, BrandForeground } from './scenes/brand';
+import { DataBackdrop, DataFigureBody, DataFigureHat, DataForeground } from './scenes/data';
 import { BuildBackdrop, BuildFigureBody, BuildFigureHat, BuildForeground } from './scenes/build';
 import type { WorldId } from '@/worlds/ids';
 
@@ -48,6 +49,7 @@ export const SCENES: Record<Exclude<WorldId, 'farm'>, Scene> = {
   build: { Backdrop: BuildBackdrop, Foreground: BuildForeground, Figure: { Body: BuildFigureBody, Hat: BuildFigureHat } },
   books: { Backdrop: BooksBackdrop, Foreground: BooksForeground, Figure: { Body: BooksFigureBody, Hat: BooksFigureHat } },
   brand: { Backdrop: BrandBackdrop, Foreground: BrandForeground, Figure: { Body: BrandFigureBody, Hat: BrandFigureHat } },
+  data: { Backdrop: DataBackdrop, Foreground: DataForeground, Figure: { Body: DataFigureBody, Hat: DataFigureHat } },
 };
 
 /** Every painted theme draws with the Refined art and its own paint box. */
