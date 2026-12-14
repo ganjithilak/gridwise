@@ -3,8 +3,17 @@ import type { Vocabulary } from '../reword';
 /** Brightside Studio, lesson by lesson: the words and lines that only one lesson needs. Keys are the farm's own text. */
 export const BRAND_LESSONS: NonNullable<Vocabulary['lessons']> = {
   'xl.u0.l1': {
-    words: {
-      'rows': 'days',
+    lines: {
+      'Rows picked':
+        'Days booked',
+      'Rows picked is column B.':
+        'Days booked is column B.',
+      'Sam is in row 3 and Rows picked is column B, so the cell is B3.':
+        'Sam is in row 3 and Days booked is column B, so the cell is B3.',
+      'Sam is in row 3. Rows picked is column B.':
+        'Sam is in row 3. Days booked is column B.',
+      'Select the cell showing how many rows Sam picked.':
+        'Select the cell showing how many days Sam booked.',
     },
   },
   'xl.u1.l2': {

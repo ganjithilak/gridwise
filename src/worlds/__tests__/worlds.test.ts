@@ -116,8 +116,10 @@ describe.each(told)('the %s world', (world) => {
   });
 
   it('never renames a function, or a word the keyboard uses', () => {
-    const reserved = new Set([...Object.keys(FUNCTIONS), 'ENTER', 'TRUE', 'FALSE', 'SHIFT', 'CTRL', 'CUT', 'COPY', 'PASTE', 'SORT', 'FILTER', 'CHART', 'PIVOT', 'PIE', 'BAR', 'LINE', 'COLUMN', 'ROW', 'CELL']);
-    expect(Object.keys(vocabulary.words).filter((word) => reserved.has(word.toUpperCase()))).toEqual([]);
+    const reserved = new Set([...Object.keys(FUNCTIONS), 'ENTER', 'TRUE', 'FALSE', 'SHIFT', 'CTRL', 'CUT', 'COPY', 'PASTE', 'SORT', 'FILTER', 'CHART', 'PIVOT', 'PIE', 'BAR', 'LINE', 'COLUMN', 'COLUMNS', 'ROW', 'ROWS', 'CELL', 'CELLS', 'SHEET', 'SHEETS', 'RANGE', 'FORMULA']);
+    // A lesson's own words count too: "rows" as an orchard's rows would also rename the sheet's.
+    const words = [vocabulary.words, ...Object.values(vocabulary.lessons ?? {}).map((lesson) => lesson.words ?? {})].flatMap((w) => Object.keys(w));
+    expect(words.filter((word) => reserved.has(word.toUpperCase()))).toEqual([]);
   });
 
   it('leaves nothing of the farm behind', () => {
