@@ -43,6 +43,9 @@ type Pt = { x: number; y: number };
  * Each event is an async script over plain Animated values on the native driver, so adding
  * one is a matter of writing another script. TEMPORARY ARTWORK.
  */
+/** Where the hat's box starts above the figure's own, for the worlds' figures, whose hats are worn low on the head. */
+const WORN_HAT_TOP = 0;
+
 export function ScarecrowScene({ width, ground, at, active, children, refined = false, figure }: Props) {
   const S = Math.min(ground * 0.22, 140); // the scarecrow's height
   const k = S / VB_H;
@@ -92,7 +95,8 @@ export function ScarecrowScene({ width, ground, at, active, children, refined = 
             styles.abs,
             {
               left: (50 - 23) * k,
-              top: -6 * k,
+              // A straw hat rests on top of the head; a hard hat, a bowler, a cap or a beanie is pulled down over it.
+              top: (figure ? WORN_HAT_TOP : -6) * k,
               width: hatW,
               height: hatH,
               transform: [
