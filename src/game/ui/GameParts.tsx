@@ -18,6 +18,7 @@ import { usePrefs } from '@/world/prefs';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 
 import { nextGameAfter } from '../catalogue';
+import { GameIcon, HOW_IT_GOES } from './GameIcon';
 import { clockTime, type NewBest } from '../records';
 
 /**
@@ -129,7 +130,10 @@ export function GameIntro({
   onLeave,
   children,
   playLabel = 'Play',
+  gameId,
 }: {
+  /** The game, for its drawing and its three steps. */
+  gameId?: string;
   title: string;
   about: string;
   covers: string[];
@@ -146,7 +150,14 @@ export function GameIntro({
     <GameFrame testID="game-intro">
       <GameTop onClose={onLeave} closeLabel="Back to Games" />
       <ScrollView style={styles.grow} contentContainerStyle={styles.introBody} showsVerticalScrollIndicator={false}>
-        <Text style={[typography.title, { color: c.ink }]}>{title}</Text>
+        <View style={styles.introHead}>
+          {gameId ? (
+            <View style={[styles.introIcon, { borderColor: c.accent, backgroundColor: c.accentSoft }]}>
+              <GameIcon id={gameId} size={40} colour={c.accent} />
+            </View>
+          ) : null}
+          <Text style={[typography.title, styles.introTitle, { color: c.ink }]}>{title}</Text>
+        </View>
         <Text style={[typography.body, { color: c.inkSoft }]}>{about}</Text>
         {record ? (
           <Text style={[typography.small, { color: c.inkSoft }]} testID="game-record">
@@ -154,6 +165,19 @@ export function GameIntro({
           </Text>
         ) : null}
         {children}
+        {gameId && HOW_IT_GOES[gameId] ? (
+          <Panel style={styles.covers} testID="game-how">
+            <SectionLabel>How a go works</SectionLabel>
+            {HOW_IT_GOES[gameId].map((step, i) => (
+              <View key={step} style={styles.step}>
+                <View style={[styles.stepNumber, { backgroundColor: c.accentSoft, borderColor: c.accent }]}>
+                  <Text style={[styles.stepNumberText, { color: c.accent }]}>{i + 1}</Text>
+                </View>
+                <Text style={[typography.small, styles.stepWords, { color: c.ink }]}>{step}</Text>
+              </View>
+            ))}
+          </Panel>
+        ) : null}
         {covers.length > 0 ? (
           <Panel style={styles.covers} testID="game-covers">
             <SectionLabel>Covers what you have learned so far</SectionLabel>
@@ -353,6 +377,13 @@ const styles = StyleSheet.create({
   code: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   introBody: { gap: space.md, paddingVertical: space.md },
   covers: { padding: space.md, gap: 4 },
+  introHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  introIcon: { width: 60, height: 60, borderRadius: 16, borderWidth: 1.2, alignItems: 'center', justifyContent: 'center' },
+  introTitle: { flex: 1 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 3 },
+  stepNumber: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  stepNumberText: { fontSize: 12, fontWeight: '900' },
+  stepWords: { flex: 1 },
   locked: { padding: space.md, gap: 2 },
   centred: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   resultsBody: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: space.sm },

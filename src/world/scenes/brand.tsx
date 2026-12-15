@@ -1,7 +1,7 @@
 /**
  * Brightside Studio: a small marketing studio in the creative quarter. Behind a hoarding of
- * pasted posters the street runs past office blocks with billboards on their roofs, a big
- * board on posts and a bus shelter with an ad in it; the studio has a wide glass front, a
+ * pasted posters the street runs past office blocks with billboards on their roofs, and a
+ * bus shelter with an ad in it (the big board is the one the learner builds, in front); the studio has a wide glass front, a
  * screen of rising columns in the window, and a mannequin in a cap and headphones holding the
  * megaphone.
  */
@@ -77,8 +77,8 @@ function Block({ x, base, w, h, tone, far, board }: { x: number; base: number; w
 }
 
 /**
- * Backdrop: the city's roofs on the horizon, a row of office blocks with billboards, a big
- * board on posts, and the street and its pavement coming towards the viewer between trees.
+ * Backdrop: the city's roofs on the horizon, a row of office blocks with billboards, and
+ * the street and its pavement coming towards the viewer between trees.
  */
 export const BrandBackdrop = memo(function BrandBackdrop({ width, ground }: { width: number; ground: number }) {
   const { field, horizon } = sceneGeometry(width, ground);
@@ -106,10 +106,6 @@ export const BrandBackdrop = memo(function BrandBackdrop({ width, ground }: { wi
   }, [width, ground, field, horizon, k]);
 
   const street = art.courses[0];
-  const boardW = Math.min(width * 0.3, 150);
-  const boardH = boardW * 0.46;
-  const boardX = width * 0.24;
-  const boardBase = art.level(2.2);
   const shelterY = art.level(3.7);
   const shelterX = width * 0.74;
 
@@ -130,20 +126,6 @@ export const BrandBackdrop = memo(function BrandBackdrop({ width, ground }: { wi
       })}
       <Path d={`M0,${art.level(2.5)} H${width}`} stroke={distant('#F4F1E6', 0.3)} strokeWidth={1.4 * k} strokeDasharray={`${12 * k} ${9 * k}`} opacity={0.8} />
       <Ellipse cx={width * 0.5} cy={art.level(5)} rx={width * 0.42} ry={(field - street) * 0.2} fill={R.warmth} opacity={Number(R.warmthStrength) * 1.2} />
-      {/* The big board, on two posts across the road. */}
-      <G>
-        <Path d={`M${boardX + boardW * 0.2},${boardBase} v${-boardH * 1.5} M${boardX + boardW * 0.8},${boardBase} v${-boardH * 1.5}`} stroke={distant(C.steel, 0.2)} strokeWidth={2.4 * k} />
-        <Rect x={boardX - 2} y={boardBase - boardH * 1.9 - 2} width={boardW + 4} height={boardH + 4} fill={distant(C.steel, 0.2)} />
-        <Rect x={boardX} y={boardBase - boardH * 1.9} width={boardW} height={boardH} fill={distant(C.navy, 0.2)} />
-        {[0.3, 0.52, 0.42, 0.7, 0.86].map((f, i) => (
-          <Rect key={i} x={boardX + boardW * (0.08 + i * 0.1)} y={boardBase - boardH * 0.98 - boardH * 0.74 * f} width={boardW * 0.07} height={boardH * 0.74 * f} fill={distant(i === 4 ? C.sun : C.teal, 0.15)} />
-        ))}
-        <Circle cx={boardX + boardW * 0.78} cy={boardBase - boardH * 1.5} r={boardH * 0.2} fill={distant(C.coral, 0.15)} />
-        <Rect x={boardX + boardW * 0.64} y={boardBase - boardH * 1.2} width={boardW * 0.28} height={boardH * 0.07} fill={distant(C.cream, 0.2)} />
-        <Rect x={boardX + boardW * 0.64} y={boardBase - boardH * 1.08} width={boardW * 0.18} height={boardH * 0.05} fill={distant(C.cream, 0.2)} opacity={0.7} />
-        {lampsLit() ? <Rect x={boardX} y={boardBase - boardH * 1.9} width={boardW} height={boardH} fill="#FFE7A6" opacity={0.16} /> : null}
-        {R.snow ? <Rect x={boardX - 3} y={boardBase - boardH * 1.9 - 5} width={boardW + 6} height={4} rx={2} fill={R.snow} /> : null}
-      </G>
       {/* Trees down both sides. */}
       {[1, 2, 3, 4, 5].map((i) => {
         const y = art.level(i + 0.4);

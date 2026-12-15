@@ -4,6 +4,11 @@ import { Defs, G, LinearGradient, Path, Stop, Text as SvgText } from 'react-nati
 import { domeProjector } from './domeGeometry';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/**
+ * The sky's column letters and row numbers are a quiet hint that the sky is a sheet, not
+ * something to read: at full strength they looked like stray marks over the sun and the cloud.
+ */
+const LABEL_OPACITY = 0.38;
 
 interface Props {
   width: number;
@@ -108,17 +113,17 @@ export const SkyDome = memo(function SkyDome({ width, horizon, zenith, labelsAt,
           <Path key={`c${i}`} d={d} />
         ))}
       </G>
-      <G fill={tint} fontWeight="700" textAnchor="middle" opacity={labels ? 0.75 * Math.min(1, strength + 0.2) : 0} fontFamily="Helvetica Neue, Helvetica, Arial, sans-serif">
+      <G fill={tint} fontWeight="700" textAnchor="middle" opacity={labels ? LABEL_OPACITY * Math.min(1, strength + 0.2) : 0} fontFamily="Helvetica Neue, Helvetica, Arial, sans-serif">
         {letters.map(({ p, t }) =>
           p ? (
-            <SvgText key={t} x={p.x} y={p.y + 4} fontSize={11}>
+            <SvgText key={t} x={p.x} y={p.y + 4} fontSize={10}>
               {t}
             </SvgText>
           ) : null,
         )}
         {numbers.map(({ p, t }) =>
           p && p.x > 8 ? (
-            <SvgText key={t} x={p.x} y={p.y + 4} fontSize={10}>
+            <SvgText key={t} x={p.x} y={p.y + 4} fontSize={9}>
               {t}
             </SvgText>
           ) : null,

@@ -96,6 +96,7 @@ function PredictTheResultScreen() {
     const open = PREDICT_SKILLS.some((s) => g.taught.has(s));
     return (
       <GameIntro
+        gameId="predict"
         title="Predict the Result"
         about="A formula sits in a cell. Work out what it will show before the sheet does. The wrong answers are the slips people really make."
         covers={coverNames(PREDICT_SKILLS, g.taught)}

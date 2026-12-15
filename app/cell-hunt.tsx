@@ -156,6 +156,7 @@ function CellHuntScreen() {
     const open = g.taught.has('xl.cell.address');
     return (
       <GameIntro
+        gameId="hunt"
         title="Cell Hunt"
         about={`Find cells, rows, columns and ranges on a sheet that changes shape every time. ${HUNT_LENGTH} tasks a go, at your own pace.`}
         covers={coverNames(SKILLS, g.taught)}

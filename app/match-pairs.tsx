@@ -153,6 +153,7 @@ function MatchPairsScreen() {
   if (!play.go) {
     return (
       <GameIntro
+        gameId="match"
         title="Match Pairs"
         about="Join each item on the left to its partner on the right. A wrong pair gives a clue; there is no clock."
         covers={CATEGORIES.filter((x) => playable(x.id)).map((x) => x.title)}
