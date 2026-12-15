@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toldIn, useWorldId } from '@/worlds';
+import { toldIn, useWorldId, WORLDS } from '@/worlds';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BUILDER_SKILLS, buildRound, diagnose, diagnoseChoice, type BuildChallenge } from '@/game/formulaBuilder';
@@ -131,7 +131,7 @@ function FormulaBuilderScreen() {
     return (
       <GameIntro
         title="Formula Builder"
-        about="A question about the farm’s records, and the pieces of a formula to answer it. Some pieces do not belong. As you improve there are more of them."
+        about={`A question about the ${WORLDS[world].place.toLowerCase()}’s records, and the pieces of a formula to answer it. Some pieces do not belong. As you improve there are more of them.`}
         covers={coverNames(BUILDER_SKILLS, g.taught)}
         locked={open ? null : 'Opens after Add It Up, the first formulas lesson.'}
         record={g.record}

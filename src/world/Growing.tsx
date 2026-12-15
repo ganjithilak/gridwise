@@ -28,6 +28,11 @@ const VB_W = 200;
 const VB_H = 280;
 const G0 = 258;
 const CX = 100;
+/**
+ * Nothing that stands taller than the fence reaches right of this: the world's figure stands
+ * behind the fence there (see `farmGeometry`), and must never be hidden or run through.
+ */
+export const CLEAR_RIGHT = 142;
 
 function Box({ height, children }: { height: number; children: ReactNode }) {
   const width = (height * VB_W) / VB_H;
@@ -58,11 +63,11 @@ function Box({ height, children }: { height: number; children: ReactNode }) {
 const Glint = ({ x, y }: { x: number; y: number }) => <Path d={`M${x},${y} l2,-6 l2,6 l6,2 l-6,2 l-2,6 l-2,-6 l-6,-2 z`} fill="#FFFFFF" opacity={0.92} />;
 
 /** A concrete pad on the ground with a soft shadow under it. */
-const Pad = ({ w = 96 }: { w?: number }) => (
+const Pad = ({ w = 96, x = CX }: { w?: number; x?: number }) => (
   <G>
-    <Ellipse cx={CX} cy={G0 + 6} rx={w * 0.62} ry={9} fill="#000000" opacity={0.2} />
-    <Rect x={CX - w / 2} y={G0 - 3} width={w} height={9} rx={2} fill="url(#gw-pad)" />
-    <Rect x={CX - w / 2} y={G0 - 3} width={w} height={2} rx={1} fill="#FFFFFF" opacity={0.5} />
+    <Ellipse cx={x} cy={G0 + 6} rx={w * 0.62} ry={9} fill="#000000" opacity={0.2} />
+    <Rect x={x - w / 2} y={G0 - 3} width={w} height={9} rx={2} fill="url(#gw-pad)" />
+    <Rect x={x - w / 2} y={G0 - 3} width={w} height={2} rx={1} fill="#FFFFFF" opacity={0.5} />
   </G>
 );
 
@@ -113,19 +118,24 @@ function BuildCladding({ from, to, lit }: { from: number; to: number; lit: boole
   );
 }
 
+/**
+ * The tower crane climbs up the middle of the building, as cranes do on real towers, so
+ * nothing of it reaches the figure standing behind the fence on the right. Its long jib
+ * reaches left over the yard; the short counter-jib and its weights stay over the roof.
+ */
 function BuildCrane({ top }: { top: number }) {
-  const x = 160;
+  const x = CX;
   const jib = top - 26;
   return (
     <G>
       <Rect x={x - 3} y={jib} width={6} height={G0 - jib} fill={B.yellow} />
       <Path d={Array.from({ length: Math.floor((G0 - jib) / 12) }, (_, i) => `M${x - 3},${jib + i * 12} l6,12 M${x + 3},${jib + i * 12} l-6,12`).join(' ')} stroke={B.yellowDark} strokeWidth={1} />
-      <Rect x={58} y={jib - 4} width={132} height={5} fill={B.yellow} />
-      <Path d={`M${x},${jib - 22} L70,${jib - 4} M${x},${jib - 22} L186,${jib - 4} M${x},${jib - 22} V${jib}`} stroke={B.yellowDark} strokeWidth={1.4} />
-      <Rect x={176} y={jib + 1} width={12} height={9} fill="#6B7684" />
+      <Rect x={22} y={jib - 4} width={B.right - 22} height={5} fill={B.yellow} />
+      <Path d={`M${x},${jib - 22} L30,${jib - 4} M${x},${jib - 22} L${B.right - 4},${jib - 4} M${x},${jib - 22} V${jib}`} stroke={B.yellowDark} strokeWidth={1.4} />
+      <Rect x={B.right - 16} y={jib + 1} width={14} height={9} fill="#6B7684" />
       <Rect x={x - 6} y={jib - 2} width={12} height={10} rx={1.4} fill={B.yellowDark} />
-      <Path d={`M92,${jib + 1} V${jib + 30}`} stroke="#3B4350" strokeWidth={1.1} />
-      <Path d={`M92,${jib + 30} q-4,5 0,8 q4,-1 3,-4`} stroke="#3B4350" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+      <Path d={`M44,${jib + 1} V${jib + 30}`} stroke="#3B4350" strokeWidth={1.1} />
+      <Path d={`M44,${jib + 30} q-4,5 0,8 q4,-1 3,-4`} stroke="#3B4350" strokeWidth={1.6} fill="none" strokeLinecap="round" />
     </G>
   );
 }
@@ -172,6 +182,7 @@ function BuildGrowing({ stage, ripe = false, height }: GrowingProps) {
           <Path d={`M146,${G0 - 7.5} h18`} stroke="#8A6238" strokeWidth={1} />
         </G>
       ) : null}
+      {stage === 5 || stage === 6 ? <BuildCrane top={top} /> : null}
       {frame > 0 ? <BuildFrame storeys={frame} /> : null}
       {stage === 4 ? (
         <G stroke="#8A97A6" strokeWidth={1.6}>
@@ -183,7 +194,6 @@ function BuildGrowing({ stage, ripe = false, height }: GrowingProps) {
         </G>
       ) : null}
       {clad > 0 ? <BuildCladding from={0} to={clad} lit={lit} /> : null}
-      {stage === 5 || stage === 6 ? <BuildCrane top={top} /> : null}
       {stage >= 7 ? (
         <G>
           {/* Finished: a roof with its plant room, a door, and the flag at the top. */}
@@ -222,8 +232,9 @@ const STACKS: number[][] = [[], [3], [2, 5], [3, 6, 9], [4, 7, 11, 14], [5, 9, 1
 
 function BooksGrowing({ stage, ripe = false, height }: GrowingProps) {
   const stacks = STACKS[stage] ?? STACKS[7];
-  const gap = 27;
-  const first = CX - ((stacks.length - 1) * gap) / 2;
+  // Set a little left of the middle, so the tallest stack stays clear of the figure.
+  const gap = 22;
+  const first = CX - 12 - ((stacks.length - 1) * gap) / 2;
   const topOf = (i: number) => G0 - 6 - stacks[i] * COIN;
   const last = stacks.length - 1;
   return (
@@ -255,7 +266,7 @@ function BooksGrowing({ stage, ripe = false, height }: GrowingProps) {
         </G>
       ) : null}
       {stacks.map((n, i) => (
-        <CoinStack key={i} x={first + i * gap} n={n} />
+        <CoinStack key={i} x={first + i * gap} n={n} w={21} />
       ))}
       {stage >= 6 ? (
         <G>
@@ -293,9 +304,12 @@ function BooksGrowing({ stage, ripe = false, height }: GrowingProps) {
 
 // ───────────────────────────── Brightside Studio: a billboard going up ─────────────────────────────
 
-const BB = { left: 30, right: 170, top: 62, bottom: 146, coral: '#F26B5B', teal: '#1FA7A0', sun: '#F7C948', navy: '#243B53', cream: '#F6F1E4' };
+// The board hangs left of its post's pad, clear of the figure on the right.
+const BB = { left: 28, right: 138, top: 68, bottom: 146, post: 83, coral: '#F26B5B', teal: '#1FA7A0', sun: '#F7C948', navy: '#243B53', cream: '#F6F1E4' };
 
 function BrandGrowing({ stage, ripe = false, height }: GrowingProps) {
+  // Everything here stands on the board's post, a little left of the middle.
+  const CX = BB.post;
   const lit = ripe || lampsLit();
   const post = [0, 0, 44, 104, 112, 112, 112, 112][stage] ?? 112;
   const w = BB.right - BB.left;
@@ -303,7 +317,7 @@ function BrandGrowing({ stage, ripe = false, height }: GrowingProps) {
   const panels = stage === 5 ? 2 : stage >= 6 ? 4 : 0;
   return (
     <Box height={height}>
-      <Pad w={70} />
+      <Pad w={70} x={CX} />
       <Rect x={CX - 16} y={G0 - 13} width={32} height={11} rx={1.6} fill="#B2B9C0" />
       {stage === 0 ? (
         <G>
