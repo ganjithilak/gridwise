@@ -41,6 +41,8 @@ import { registerWorldStage } from './transition/stage';
 
 /** Above ground takes this share of the farm view; the rest is the soil cross-section. */
 const ABOVE = 0.78;
+/** The edge chips' height, near enough, for centring them in the soil. */
+const CHIP_H = 32;
 /** In the roots view the soil line sits this far down, so the grass stays in sight. */
 const ROOTS_SURFACE = 0.07;
 /** Going into a lesson, the camera comes to rest this far down the screen from the top of the farm's sky, with the sky grid's letters in the upper third. */
@@ -103,6 +105,10 @@ export function World() {
   const ground = h + farmH; // the soil line, in the painting's own coordinates
   const geo = farmGeometry(w, farmH);
   const plantW = (Math.min(farmH * 0.66, w * 1.15) * 200) / 280;
+  // The Up next card, centred in the soil under the ground; the Games and Profile chips sit
+  // in the soil above it, clear of the scene.
+  const nextTop = farmH + (h * (1 - ABOVE) - 66) / 2 + 8;
+  const chipTop = farmH + Math.max(4, (nextTop - farmH - CHIP_H) / 2);
   const cloudSize = Math.min(w * 0.27, 120);
   // Ambient life (birds, worm, Cell wandering) only runs while the farm is what you see.
   const onFarm = col === 0 && row === 0 && focused;
@@ -354,13 +360,14 @@ export function World() {
                   </View>
                 ) : null}
 
-                <GoldChip label="‹ Games" onPress={() => go(-1)} style={[styles.edgeLeft, { top: h * 0.5 }]} accessibilityLabel="Games" />
-                <GoldChip label="Profile ›" onPress={() => go(1)} style={[styles.edgeRight, { top: h * 0.5 }]} accessibilityLabel="Profile" />
+                {/* In the band of soil between the ground and the Up next card, so they never sit on the scene's art. */}
+                <GoldChip label="‹ Games" onPress={() => go(-1)} style={[styles.edgeLeft, { top: chipTop }]} accessibilityLabel="Games" />
+                <GoldChip label="Profile ›" onPress={() => go(1)} style={[styles.edgeRight, { top: chipTop }]} accessibilityLabel="Profile" />
 
                 <GlassPanel
                   glow
                   pointerEvents={row === 1 ? 'none' : 'auto'}
-                  style={[styles.next, { opacity: row === 1 ? 0 : 1, top: farmH + (h * (1 - ABOVE) - 66) / 2 + 8 }]}
+                  style={[styles.next, { opacity: row === 1 ? 0 : 1, top: nextTop }]}
                 >
                   {next ? (
                     <>
@@ -444,17 +451,24 @@ function WorldHud({ top, name, xp, streak, atRisk, todayXp, goal, quests, onQues
               <View style={[styles.fill, { width: `${Math.round((into / needed) * 100)}%` }]} />
             </View>
           </View>
+          {/* Each number says what it is, small, underneath: a first-time learner can't guess "✦ 0". */}
           <View style={[styles.stat, atRisk && streak > 0 ? styles.statWarn : null]} testID="stats">
-            <Text style={styles.statIcon}>✦</Text>
-            <Text style={styles.statText}>{streak}</Text>
+            <View style={styles.statLine}>
+              <Text style={styles.statIcon}>✦</Text>
+              <Text style={styles.statText}>{streak}</Text>
+            </View>
+            <Text style={styles.statLabel}>{streak === 1 ? 'DAY' : 'DAYS'}</Text>
           </View>
           <View style={styles.stat}>
-            <View style={styles.goalTrack}>
-              <View style={[styles.goalFill, { width: `${Math.round(share * 100)}%` }]} />
+            <View style={styles.statLine}>
+              <View style={styles.goalTrack}>
+                <View style={[styles.goalFill, { width: `${Math.round(share * 100)}%` }]} />
+              </View>
+              <Text style={styles.statText}>
+                {todayXp}/{goal}
+              </Text>
             </View>
-            <Text style={styles.statText}>
-              {todayXp}/{goal}
-            </Text>
+            <Text style={styles.statLabel}>XP TODAY</Text>
           </View>
         </View>
         <Pressable
@@ -464,8 +478,11 @@ function WorldHud({ top, name, xp, streak, atRisk, todayXp, goal, quests, onQues
           accessibilityRole="button"
           accessibilityLabel={`Today's quests: ${quests} of 3 complete. Show them.`}
         >
-          <Text style={[styles.statIcon, quests === 3 ? styles.statIconDone : null]}>☑</Text>
-          <Text style={styles.statText}>{quests}/3</Text>
+          <View style={styles.statLine}>
+            <Text style={[styles.statIcon, quests === 3 ? styles.statIconDone : null]}>☑</Text>
+            <Text style={styles.statText}>{quests}/3</Text>
+          </View>
+          <Text style={styles.statLabel}>QUESTS</Text>
         </Pressable>
       </View>
     </GlassPanel>
@@ -506,9 +523,11 @@ const styles = StyleSheet.create({
   hudName: { color: W.cardInk, fontSize: 14, fontWeight: '800' },
   track: { height: 7, borderRadius: 4, backgroundColor: W.cardLine, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 4, backgroundColor: W.gold },
-  stat: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderColor: 'rgba(242,193,78,0.6)' },
+  stat: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: 'rgba(242,193,78,0.6)' },
   statWarn: { borderWidth: 1.5, borderColor: W.fruitShade },
   statDone: { borderColor: '#3FAE5A' },
+  statLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statLabel: { color: W.cardInk, opacity: 0.62, fontSize: 8, fontWeight: '800', letterSpacing: 0.6, marginTop: -1 },
   statIconDone: { color: '#3FAE5A' },
   statIcon: { color: W.fruitShade, fontSize: 13, fontWeight: '900' },
   statText: { color: W.cardInk, fontSize: 13, fontWeight: '800' },

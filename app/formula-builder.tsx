@@ -130,6 +130,7 @@ function FormulaBuilderScreen() {
     const open = BUILDER_SKILLS.some((s) => g.taught.has(s));
     return (
       <GameIntro
+        gameId="builder"
         title="Formula Builder"
         about={`A question about the ${WORLDS[world].place.toLowerCase()}’s records, and the pieces of a formula to answer it. Some pieces do not belong. As you improve there are more of them.`}
         covers={coverNames(BUILDER_SKILLS, g.taught)}

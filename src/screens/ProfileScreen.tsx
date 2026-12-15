@@ -27,6 +27,7 @@ import { dataOf, useHydrated, useProgress } from '@/progress/store';
 import { streakToday } from '@/progress/streak';
 import { radius, space, type as typography, useTheme } from '@/theme';
 import { usePrefs } from '@/world/prefs';
+import { useWorld } from '@/world/store';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 import { ThemePicker } from '@/world/ui/ThemePicker';
 
@@ -36,6 +37,20 @@ import { ThemePicker } from '@/world/ui/ThemePicker';
  */
 const BADGES = allBadges(defaultCourse);
 const ARCADE_BADGES = new Set(['grid:stars']);
+/** How many finished lessons the list shows before "Show all". */
+const SHORT_LIST = 5;
+/** How many badges still to earn are shown before "Show all". */
+const NEXT_BADGES = 3;
+
+/** "Show all 23 badges" / "Show fewer", under a list that starts short. */
+function ShowMore({ open, count, what, onPress, testID }: { open: boolean; count: number; what: string; onPress: () => void; testID: string }) {
+  const c = useTheme();
+  return (
+    <Pressable testID={testID} accessibilityRole="button" onPress={onPress} hitSlop={6} style={styles.more}>
+      <Text style={[typography.bodyStrong, { color: c.accent }]}>{open ? 'Show fewer' : `Show all ${count} ${what}`}</Text>
+    </Pressable>
+  );
+}
 
 /** Profile: how it is going, the two settings there are, and a way to start over. */
 export default function ProfileScreen() {
@@ -48,6 +63,11 @@ export default function ProfileScreen() {
   const data = dataOf(store);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  // Long lists start short: the latest lessons, and the badges earned plus the next few to earn.
+  const [allLessons, setAllLessons] = useState(false);
+  const [allBadges, setAllBadges] = useState(false);
+  const moveTo = useWorld((s) => s.go);
+  const openGames = () => moveTo(-1);
   const account = useAccount();
   const syncState = useSyncStatus((s) => s.state);
   /** The name as it is being typed. It is kept when the box is left, so spaces can be typed on the way. */
@@ -76,6 +96,10 @@ export default function ProfileScreen() {
     { label: 'Lessons done', value: String(lessonsDone) },
   ];
   const computer = data.profile.computer;
+  const shownBadges = BADGES.filter((badge) => data.badges.includes(badge.id) || !ARCADE_BADGES.has(badge.id));
+  const earnedCount = shownBadges.filter((badge) => data.badges.includes(badge.id)).length;
+  const toEarn = shownBadges.filter((badge) => !data.badges.includes(badge.id)).slice(0, NEXT_BADGES);
+  const badgesShort = shownBadges.filter((badge) => data.badges.includes(badge.id) || toEarn.includes(badge));
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg, paddingTop: insets.top + space.md }]}>
@@ -159,7 +183,7 @@ export default function ProfileScreen() {
           {finished.length === 0 ? (
             <Text style={[typography.small, { color: c.inkSoft }]}>None yet. Each lesson you finish is listed here with your best score.</Text>
           ) : (
-            finished.map(({ lesson, record }) => (
+            (allLessons ? finished : finished.slice(-SHORT_LIST)).map(({ lesson, record }) => (
               <View key={lesson.id} style={styles.line} testID={`done-${lesson.id}`}>
                 <Text style={[typography.body, styles.words, { color: c.ink }]} numberOfLines={2}>
                   {lesson.title}
@@ -170,6 +194,9 @@ export default function ProfileScreen() {
               </View>
             ))
           )}
+          {finished.length > SHORT_LIST ? (
+            <ShowMore testID="lessons-more" open={allLessons} count={finished.length} what="lessons" onPress={() => setAllLessons(!allLessons)} />
+          ) : null}
         </Panel>
 
         <SectionLabel>Game results</SectionLabel>
@@ -181,7 +208,10 @@ export default function ProfileScreen() {
             ...GRID_LEVELS.map((gridLevel, i) => ({ id: gridLevel.id, name: `Grid Master ${i + 1}: ${gridLevel.title}` })).filter(
               (gridLevel) => data.game.levels[gridLevel.id] !== undefined,
             ),
-          ].map((gameLevel) => {
+          ]
+            // Only what has been played: a list of "Not played" lines told the learner nothing.
+            .filter((gameLevel) => data.game.levels[gameLevel.id] !== undefined)
+            .map((gameLevel) => {
             const record = data.game.levels[gameLevel.id];
             return (
               <View key={gameLevel.id} style={styles.line}>
@@ -194,17 +224,19 @@ export default function ProfileScreen() {
               </View>
             );
           })}
+          {Object.keys(data.game.levels).length === 0 ? (
+            <Text style={[typography.small, { color: c.inkSoft }]}>No games played yet. Your best result in each one is kept here.</Text>
+          ) : null}
           <View style={styles.gameButtons}>
-            <Button testID="profile-play" kind="quiet" label="Play Speed Trial" onPress={() => router.push('/speed-trial')} style={styles.half} />
+            <Button testID="profile-play" kind="quiet" label="Open Games" onPress={openGames} style={styles.half} />
             {/* Grid Master is in the locked Advanced Arcade; levels already played stay listed above. */}
           </View>
         </Panel>
 
-        <SectionLabel>Badges</SectionLabel>
+        <SectionLabel>{`Badges · ${earnedCount} of ${shownBadges.length}`}</SectionLabel>
         <View style={styles.badges}>
-          {BADGES.map((badge) => {
+          {(allBadges ? shownBadges : badgesShort).map((badge) => {
             const earned = data.badges.includes(badge.id);
-            if (!earned && ARCADE_BADGES.has(badge.id)) return null;
             return (
               <Panel
                 key={badge.id}
@@ -222,6 +254,7 @@ export default function ProfileScreen() {
               </Panel>
             );
           })}
+          <ShowMore testID="badges-more" open={allBadges} count={shownBadges.length} what="badges" onPress={() => setAllBadges(!allBadges)} />
         </View>
 
         {proEnabled() ? (
@@ -408,6 +441,7 @@ function ProCard({ onOpen }: { onOpen: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  more: { alignSelf: 'center', minHeight: 40, justifyContent: 'center', paddingHorizontal: space.md },
   about: { padding: space.md, gap: space.sm },
   screen: { flex: 1, alignItems: 'center' },
   scroll: { flex: 1, width: '100%' },

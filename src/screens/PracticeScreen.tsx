@@ -9,6 +9,7 @@ import { skillName } from '@/content';
 import { useCourse } from '@/worlds';
 import { gameStatuses } from '@/game/catalogue';
 import { GRID_LEVELS } from '@/game/gridMaster';
+import { GameIcon } from '@/game/ui/GameIcon';
 import { dayKey } from '@/lib/clock';
 import { REVIEW_ID } from '@/progress/finish';
 import { gameNeedsPro, reviewNeedsPro } from '@/pro/plan';
@@ -16,7 +17,7 @@ import { useIsPro } from '@/pro/store';
 import { reviewSession } from '@/progress/playable';
 import { dueSkills } from '@/progress/srs';
 import { dataOf, useHydrated, useProgress } from '@/progress/store';
-import { mono, space, type as typography, useTheme } from '@/theme';
+import { space, type as typography, useTheme } from '@/theme';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 import { useLessonNav } from '@/world/transition/nav';
 
@@ -72,7 +73,7 @@ export default function PracticeScreen() {
               >
                 <View style={styles.gameHead}>
                   <View style={[styles.emblem, { borderColor: open ? c.accent : c.line, backgroundColor: open ? c.accentSoft : c.sunken }]}>
-                    <Text style={[styles.emblemText, { color: open ? c.accent : c.inkFaint, fontFamily: mono }]}>{EMBLEMS[entry.id] ?? '·'}</Text>
+                    <GameIcon id={entry.id} size={26} colour={open ? c.accent : c.inkFaint} spot={open ? undefined : c.inkFaint} />
                   </View>
                   <Text style={[typography.bodyStrong, styles.gameTitle, { color: c.ink }]} numberOfLines={2}>
                     {entry.title}
@@ -148,9 +149,6 @@ export default function PracticeScreen() {
   );
 }
 
-/** A small mark for each game, set in the code face: a sign of what it practises. */
-const EMBLEMS: Record<string, string> = { match: '⇄', hunt: 'C4', trial: '⌘', errors: '!', builder: 'fx', predict: '=?' };
-
 const styles = StyleSheet.create({
   arcade: { padding: space.md, gap: 2, opacity: 0.85 },
   screen: { flex: 1, alignItems: 'center' },
@@ -163,8 +161,7 @@ const styles = StyleSheet.create({
   closed: { opacity: 0.72 },
   gameHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   gameTitle: { flex: 1, lineHeight: 19 },
-  emblem: { width: 32, height: 32, borderRadius: 9, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  emblemText: { fontSize: 13, fontWeight: '800' },
+  emblem: { width: 40, height: 40, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   about: { fontSize: 13, lineHeight: 17 },
   progress: { marginTop: 'auto', paddingTop: 4, fontSize: 12.5, fontWeight: '700' },
   pip: { width: 10, height: 10, borderRadius: 5 },

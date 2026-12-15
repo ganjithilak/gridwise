@@ -108,6 +108,7 @@ function FindTheErrorScreen() {
     const open = ERROR_SKILLS.some((s) => g.taught.has(s));
     return (
       <GameIntro
+        gameId="errors"
         title="Find the Error"
         about="Each record has one mistake: a figure typed wrongly, or a formula that does not do what it should. Find it, then choose the correction."
         covers={coverNames(ERROR_SKILLS, g.taught)}
