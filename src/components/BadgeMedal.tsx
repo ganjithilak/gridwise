@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import { useWorldId } from '@/worlds';
+
 import Svg, { Circle, Defs, G, LinearGradient, Path, Polygon, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 /**
@@ -8,7 +10,9 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, Polygon, Rect, Stop, Text a
  */
 export function BadgeMedal({ id, earned, size = 44 }: { id: string; earned: boolean; size?: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const kind = emblemFor(id);
+  // A finished unit is a sprout on the farm; away from it nothing is a plant, so it is a star.
+  const farm = useWorldId() === 'farm';
+  const kind = emblemFor(id, farm);
   const metal = earned ? (kind.tone === 'silver' ? SILVER : GOLD) : DIM;
   const ribbon = earned ? kind.ribbon : ['#4A5568', '#2D3748'];
   const ink = earned ? metal.ink : '#8A94A6';
@@ -94,12 +98,12 @@ const controller = (ink: string) => (
 );
 
 /** Which emblem a badge carries, from its ID (see progress/badges.ts and progress/engage.ts). */
-export function emblemFor(id: string): Emblem {
+export function emblemFor(id: string, farm = true): Emblem {
   const green: [string, string] = ['#2F9E6B', '#1F7A51'];
   const blue: [string, string] = ['#3B68F0', '#1E3FB8'];
   const red: [string, string] = ['#E0563B', '#B23B24'];
   const purple: [string, string] = ['#8B5CF6', '#6D28D9'];
-  if (id.startsWith('unit:')) return { tone: 'gold', ribbon: green, draw: sprout };
+  if (id.startsWith('unit:')) return { tone: 'gold', ribbon: green, draw: farm ? sprout : star };
   if (id.startsWith('streak:')) return { tone: 'gold', ribbon: red, draw: (ink) => flame(ink, id.slice('streak:'.length)) };
   switch (id) {
     case 'first:lesson':

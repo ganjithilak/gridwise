@@ -8,6 +8,7 @@ export { WORLD_IDS, type WorldId } from './ids';
 export { courseFor, toldIn } from './course';
 
 export { WORLDS, type WorldInfo } from './catalogue';
+export { GROWING_WORDS, type GrowingWords } from './growing';
 
 /** The world the learner has chosen. */
 export const useWorldId = (): WorldId => usePrefs((s) => s.world);
