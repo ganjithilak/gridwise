@@ -156,7 +156,7 @@ function MatchPairsScreen() {
         title="Match Pairs"
         about="Join each item on the left to its partner on the right. A wrong pair gives a clue; there is no clock."
         covers={CATEGORIES.filter((x) => playable(x.id)).map((x) => x.title)}
-        locked={total < MIN_PAIRS ? 'Opens after Welcome to Golden Apples Farm.' : null}
+        locked={total < MIN_PAIRS ? `Opens after ${course.units[0].lessons[0].title}.` : null}
         record={g.record}
         onPlay={begin}
         onLeave={leave}

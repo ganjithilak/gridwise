@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BadgeMedal } from '@/components/BadgeMedal';
-import { defaultCourse } from '@/content';
 import { badgeName } from '@/progress/badges';
 import { QUEST_BONUS } from '@/progress/engage';
 import type { Engagement } from '@/progress/store';
 import { radius, space, type as typography, useTheme } from '@/theme';
+import { useCourse } from '@/worlds';
 
 /**
  * What finishing something earned besides its own XP: a new level, the day's quests done,
@@ -14,6 +14,7 @@ import { radius, space, type as typography, useTheme } from '@/theme';
  */
 export function Rewards({ levelUp, questsDone, newBadges }: Engagement) {
   const c = useTheme();
+  const course = useCourse();
   if (!levelUp && !questsDone && newBadges.length === 0) return null;
   return (
     <View style={styles.list} testID="rewards">
@@ -40,7 +41,7 @@ export function Rewards({ levelUp, questsDone, newBadges }: Engagement) {
           {newBadges.map((id) => (
             <View key={id} style={styles.row}>
               <BadgeMedal id={id} earned size={36} />
-              <Text style={[typography.bodyStrong, styles.words, { color: c.ink }]}>{badgeName(defaultCourse, id)}</Text>
+              <Text style={[typography.bodyStrong, styles.words, { color: c.ink }]}>{badgeName(course, id)}</Text>
             </View>
           ))}
         </View>

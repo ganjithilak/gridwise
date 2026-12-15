@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from '@/analytics';
 import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
-import { defaultCourse } from '@/content';
 import { GAMES } from '@/game/catalogue';
 import { lessonIdOf, isPracticeId } from '@/progress/mastery';
 import { REVIEW_ID } from '@/progress/finish';
@@ -14,6 +13,7 @@ import type { Plan, PlanId } from '@/pro/offer';
 import { LEGAL, proEnabled } from '@/pro/plan';
 import { useIsPro, useProStore } from '@/pro/store';
 import { space, type as typography, useTheme } from '@/theme';
+import { currentCourse, useWorldId, WORLDS } from '@/worlds';
 import { display, GOLD, GoldButton, GoldLink, tagStyle } from '@/world/ui/Gold';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 
@@ -25,7 +25,8 @@ function whatWasTapped(from: string | undefined): string | null {
   if (game) return game.title;
   if (from === 'grid') return 'Grid Master';
   const id = isPracticeId(from) ? lessonIdOf(from) : from;
-  for (const unit of defaultCourse.units) {
+  // In the learner's world's words: "Welcome to Ironbark Yard", not the farm's.
+  for (const unit of currentCourse().units) {
     if (unit.checkpoint?.id === id) return `The “${unit.title}” test`;
     const lesson = unit.lessons.find((l) => l.id === id);
     if (lesson) return `“${lesson.title}”`;
@@ -65,6 +66,9 @@ function Paywall() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const pro = useIsPro();
+  const world = useWorldId();
+  const onFarm = world === 'farm';
+  const place = WORLDS[world].place.toLowerCase();
   const { offer, canBuy, status, error, devPro, start, buy, restore, setDevPro, pro: state } = useProStore();
   const [chosen, setChosen] = useState<PlanId>('yearly');
 
@@ -122,7 +126,7 @@ function Paywall() {
         <View style={styles.hero}>
           <Mascot expression="cheering" size={76} />
           <Text style={[tagStyle, { color: GOLD.tag }]}>GRIDWISE PRO</Text>
-          <Text style={[display, styles.title, { color: c.ink }]}>{pro ? 'You have the whole farm' : 'Grow the whole farm'}</Text>
+          <Text style={[display, styles.title, { color: c.ink }]}>{onFarm ? (pro ? 'You have the whole farm' : 'Grow the whole farm') : pro ? `You have all of ${WORLDS[world].name}` : `Open all of ${WORLDS[world].name}`}</Text>
           <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>
             {pro
               ? 'Every unit, game and practice round is open. Thank you for backing Gridwise.'
@@ -148,7 +152,7 @@ function Paywall() {
 
         {pro ? (
           <View style={styles.actions}>
-            <GoldButton testID="paywall-done" label={tapped ? `Open ${tapped}` : 'Back to the farm'} onPress={carryOn} />
+            <GoldButton testID="paywall-done" label={tapped ? `Open ${tapped}` : `Back to the ${place}`} onPress={carryOn} />
             {state.manageUrl ? <GoldLink tone="dark" label="Manage subscription" onPress={() => Linking.openURL(state.manageUrl!)} /> : null}
           </View>
         ) : (

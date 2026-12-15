@@ -82,7 +82,7 @@ function SignIn() {
     <>
       <View style={styles.hero}>
         <Mascot expression="happy" size={64} />
-        <Text style={[typography.heading, styles.centre, { color: c.ink }]}>Keep your farm safe</Text>
+        <Text style={[typography.heading, styles.centre, { color: c.ink }]}>Keep your progress safe</Text>
         <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>
           Sign in to save your progress. It stays safe if you change or reset your phone, and it follows you to any phone you sign in on.
         </Text>

@@ -9,8 +9,6 @@ import { W } from '../palette';
 import { usePrefs, type WorldThemeId } from '../prefs';
 import { R_BASE, type SceneColours } from '../refined/paint';
 
-import { WORLDS } from '@/worlds/catalogue';
-
 import { GOLD } from './Gold';
 
 /** What a card needs to paint its little view of the farm. */
@@ -23,6 +21,19 @@ interface Card {
   /** The interface colour, shown as the card's own background. */
   ui: string;
 }
+
+/**
+ * The themes in words for the worlds away from the farm. The farm's own words talk of fields,
+ * stubble and the farm asleep; swapping in "studio" read as "evening on the studio".
+ */
+const AWAY: Partial<Record<WorldThemeId, string>> = {
+  refined: 'The app’s own: a clear, bright day, painted without outlines.',
+  sunset: 'Evening: a peach and violet sky and long, warm light.',
+  night: 'Night: everything asleep under a full moon and a sky full of stars.',
+  frost: 'Winter: fresh snow, evergreen trees and a pale winter sun.',
+  blossom: 'Spring: blossom on the trees, soft pink light and fresh green.',
+  harvest: 'Autumn: copper and red leaves, golden light and a low sun.',
+};
 
 const CARDS: Card[] = [
   ...PAINTED_LOOKS.map((id) => ({
@@ -70,7 +81,6 @@ export function ThemePicker() {
   // Classic Farm is a drawing of the farm alone, so it is only offered there.
   const world = usePrefs((s) => s.world);
   const onFarm = world === 'farm';
-  const place = WORLDS[world].place.toLowerCase();
   return (
     <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="World theme" testID="setting-theme">
       {CARDS.filter((card) => onFarm || card.id !== 'classic').map((card) => {
@@ -103,7 +113,7 @@ export function ThemePicker() {
                 ) : null}
               </View>
               <Text style={styles.about} numberOfLines={3}>
-                {onFarm ? card.about : card.about.replace(/\bfarm\b/g, place).replace(/\bfields\b/g, 'ground')}
+                {onFarm ? card.about : (AWAY[card.id] ?? card.about)}
               </Text>
             </View>
           </Pressable>

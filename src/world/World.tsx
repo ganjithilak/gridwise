@@ -319,7 +319,8 @@ export function World() {
                 {art.refined && Number(R.shadeStrength) > 0 ? <NightVeil key={`nv-${art.key}`} width={w} height={farmH + 20} /> : null}
               </View>
               <PlantOnGround world={world} stage={growth.stage} ripe={growth.ripe} ground={ground} w={w} h={h} refined={art.refined} />
-              <Earthworm x={w / 2 + plantW * 0.33} ground={ground} active={onFarm} scale={Math.min(1.2, h / 700)} refined={art.refined} />
+              {/* The worm lives in the farm's soil, by the plant; the other worlds have no plant. */}
+              {world === 'farm' ? <Earthworm x={w / 2 + plantW * 0.33} ground={ground} active={onFarm} scale={Math.min(1.2, h / 700)} refined={art.refined} /> : null}
 
               {/* Main 1's own controls, painted into the farm's sky and soil. */}
               <View pointerEvents="box-none" style={[styles.abs, { top: h, width: w, height: h }]} testID="world-farm">

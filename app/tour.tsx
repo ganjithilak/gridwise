@@ -10,7 +10,7 @@ import { useProgress } from '@/progress/store';
 import { radius, space, type as typography, useTheme, type Palette } from '@/theme';
 import { Goldspire } from '@/world/Goldspire';
 import { GROWING } from '@/world/Growing';
-import { GROWING_WORDS, useWorldId, type WorldId } from '@/worlds';
+import { GROWING_WORDS, toldIn, useWorldId, type WorldId } from '@/worlds';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 
 interface Stop {
@@ -20,13 +20,18 @@ interface Stop {
   picture: (c: Palette, refined: boolean, world: WorldId) => ReactNode;
 }
 
-/** A small drawing of the sheet with one cell selected, made from plain boxes. */
-function MiniSheet({ c }: { c: Palette }) {
-  const rows = [
-    ['Fruit', 'Price per kg'],
-    ['Apples', '$4.00'],
-    ['Pears', '$5.00'],
-  ];
+const FARM_ROWS = [
+  ['Fruit', 'Price per kg'],
+  ['Apples', '$4.00'],
+  ['Pears', '$5.00'],
+];
+
+/** A heading the world's own words would leave odd ("Steel" over screws and nails). */
+const HEADING: Partial<Record<WorldId, string>> = { build: 'Fixings' };
+
+/** A small drawing of the sheet with one cell selected, made from plain boxes, in the world's own words. */
+function MiniSheet({ c, world }: { c: Palette; world: WorldId }) {
+  const rows = toldIn(world, FARM_ROWS).map((row, r) => (r === 0 && HEADING[world] ? [HEADING[world] as string, row[1]] : row));
   return (
     <View style={[styles.mini, { borderColor: c.outline, backgroundColor: c.surface }]}>
       {rows.map((row, r) => (
@@ -98,9 +103,9 @@ const STOPS: Stop[] = [
     title: 'A real sheet, not a quiz',
     words:
       'Tap a cell to select it, then type: what you type replaces what was there. Then press Check. A wrong answer costs nothing: it stays on screen so you can fix it and check again.',
-    picture: (c) => (
+    picture: (c, _refined, world) => (
       <View style={styles.sheetDemo}>
-        <MiniSheet c={c} />
+        <MiniSheet c={c} world={world} />
         <View style={[styles.checkPill, { backgroundColor: c.accent }]}>
           <Text style={[styles.checkText, { color: c.onAccent }]}>Check</Text>
         </View>

@@ -21,7 +21,7 @@ export default function SupportScreen() {
         { q: 'I signed in on a new phone and my progress is missing.', a: 'Tap “Sync now” on the Account screen (Profile → your email address), and check it is the same account you used before. Progress from two phones is joined together, never overwritten.' },
         { q: 'Can I start again?', a: 'Yes. “Start over from the beginning” at the bottom of the Profile screen clears every lesson, your XP, your streak and your badges.' },
         { q: 'Shortcuts show Ctrl, but I use a Mac.', a: 'Choose Mac under My computer on the Profile screen, and every shortcut is shown with Cmd.' },
-        { q: 'Where are sound, look and theme?', a: 'Sound and vibration, the light or dark look, the farm’s theme and the lesson transitions are all on the Profile screen.' },
+        { q: 'Where are sound, look and theme?', a: 'Sound and vibration, the light or dark look, your world and its theme, and the lesson transitions are all on the Profile screen.' },
       ],
     },
     {

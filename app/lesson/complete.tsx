@@ -8,7 +8,7 @@ import { Mascot } from '@/components/Mascot';
 import { Panel, SectionLabel } from '@/components/Panel';
 import { Rewards } from '@/components/Rewards';
 import { skillName } from '@/content';
-import { useCourse } from '@/worlds';
+import { useCourse, useWorldId, WORLDS } from '@/worlds';
 import { LIMITS } from '@/lessons/types';
 import { useLastResult } from '@/progress/lastResult';
 import { lessonIdOf, practiceIdFor } from '@/progress/mastery';
@@ -31,6 +31,7 @@ const MASTERY = ['Just started', 'Learning', 'Getting there', 'Nearly there', 'M
  */
 export default function LessonCompleteScreen() {
   const course = useCourse();
+  const place = WORLDS[useWorldId()].place.toLowerCase();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -202,7 +203,7 @@ export default function LessonCompleteScreen() {
         </ScrollView>
 
         <Button testID={main.testID} label={main.label} onPress={main.onPress} />
-        <Button testID="done" kind="quiet" label="Back to the farm" onPress={() => backToWorld()} />
+        <Button testID="done" kind="quiet" label={`Back to the ${place}`} onPress={() => backToWorld()} />
       </View>
       {celebrate ? <Confetti /> : null}
     </View>
