@@ -3,11 +3,28 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import Svg, { G, Path } from 'react-native-svg';
 
 import type { Checkpoint } from '@/lessons/types';
-import { STAGE_INFO, type LessonNode, type UnitNode } from '@/progress/path';
+import type { LessonNode, UnitNode } from '@/progress/path';
+import { GROWING_WORDS, type WorldId } from '@/worlds';
 
 import { polyline, resample, sampleCubic, seeded, type Pt } from './geometry';
 import { W } from './palette';
 import { display, GOLD, tagStyle } from './ui/Gold';
+
+/** The colours of the lines under the ground: roots on the farm; pipes, seams of gold, wiring and cables elsewhere. */
+interface LineTone {
+  line: string;
+  shade: string;
+  glow: string;
+  /** The fan of fine roots under the plant. Only a plant has them. */
+  fine: boolean;
+}
+const LINES: Record<WorldId, LineTone> = {
+  farm: { line: W.root, shade: W.rootShade, glow: W.rootGlow, fine: true },
+  build: { line: '#D5DEE6', shade: '#7C8894', glow: '#DCEBFA', fine: false },
+  books: { line: '#F4D573', shade: '#A9770F', glow: '#FFE9A8', fine: false },
+  brand: { line: '#FFA596', shade: '#C94A3D', glow: '#FFD2C8', fine: false },
+  data: { line: '#86F2C2', shade: '#1FA873', glow: '#B8FFE0', fine: false },
+};
 
 /** What a tap on the roots picked: a lesson, or a unit's test at its junction. */
 export type RootPick = { kind: 'lesson'; node: LessonNode; unit: UnitNode } | { kind: 'test'; checkpoint: Checkpoint; unit: UnitNode };
@@ -136,7 +153,7 @@ function split(points: Pt[], grown: number): [Pt[], Pt[]] {
 }
 
 /** A tapering root: drawn in short runs, each a little thinner, with a cel shadow and a glow. */
-function Root({ points, from, to, lit }: { points: Pt[]; from: number; to: number; lit: boolean }) {
+function Root({ points, from, to, lit, tone }: { points: Pt[]; from: number; to: number; lit: boolean; tone: LineTone }) {
   if (points.length < 2) return null;
   const runs: { d: string; w: number }[] = [];
   const step = 6;
@@ -157,15 +174,15 @@ function Root({ points, from, to, lit }: { points: Pt[]; from: number; to: numbe
   return (
     <G fill="none" strokeLinecap="round" strokeLinejoin="round">
       {runs.map((r, i) => (
-        <Path key={`g${i}`} d={r.d} stroke={W.rootGlow} strokeOpacity={0.14} strokeWidth={r.w + 10} />
+        <Path key={`g${i}`} d={r.d} stroke={tone.glow} strokeOpacity={0.14} strokeWidth={r.w + 10} />
       ))}
       <G transform="translate(1.2,2)">
         {runs.map((r, i) => (
-          <Path key={`s${i}`} d={r.d} stroke={W.rootShade} strokeWidth={r.w} />
+          <Path key={`s${i}`} d={r.d} stroke={tone.shade} strokeWidth={r.w} />
         ))}
       </G>
       {runs.map((r, i) => (
-        <Path key={`m${i}`} d={r.d} stroke={W.root} strokeWidth={r.w} />
+        <Path key={`m${i}`} d={r.d} stroke={tone.line} strokeWidth={r.w} />
       ))}
     </G>
   );
@@ -209,13 +226,16 @@ interface Props {
   width: number;
   /** The plant's growth stage, for the fine roots under it. */
   stage: number;
+  /** Whose lines these are: the farm's roots, or another world's pipes and cables. */
+  world: WorldId;
   nextId: string | null;
   picked: string | null;
   onPick: (pick: RootPick) => void;
 }
 
 /** The drawing of the roots. Kept apart from the nodes so a tap never redraws the soil. */
-const RootDrawing = memo(function RootDrawing({ layout, width, stage }: { layout: RootLayout; width: number; stage: number }) {
+const RootDrawing = memo(function RootDrawing({ layout, width, stage, world }: { layout: RootLayout; width: number; stage: number; world: WorldId }) {
+  const tone = LINES[world];
   const [tapLit, tapFaint] = split(layout.taproot, layout.taprootGrown);
   const totalTap = lengths(layout.taproot).at(-1) ?? 1;
   // The taproot thickens as the plant grows: a thread under a seed, a strong root under a tree.
@@ -223,24 +243,22 @@ const RootDrawing = memo(function RootDrawing({ layout, width, stage }: { layout
   const tapW = (y: number) => thick - (y / totalTap) * (thick - 4);
   return (
     <Svg width={width} height={layout.height} style={StyleSheet.absoluteFill} pointerEvents="none">
-      {plantRootlets(width / 2, stage).map((r, i) => (
-        <Root key={`pr${i}`} points={r} from={4} to={1.4} lit />
-      ))}
+      {tone.fine ? plantRootlets(width / 2, stage).map((r, i) => <Root key={`pr${i}`} points={r} from={4} to={1.4} lit tone={tone} />) : null}
       {layout.units.map((u) => {
         const [lit, faint] = split(u.root, u.grown);
         return (
           <G key={u.unit.unit.id}>
-            <Root points={faint} from={6} to={2.5} lit={false} />
-            <Root points={lit} from={9} to={Math.max(3, 9 - (u.grown / 400) * 6)} lit />
+            <Root points={faint} from={6} to={2.5} lit={false} tone={tone} />
+            <Root points={lit} from={9} to={Math.max(3, 9 - (u.grown / 400) * 6)} lit tone={tone} />
             {u.lessons.map((l) => {
               const on = l.node.state !== 'locked';
-              return <Root key={l.node.lesson.id} points={rootlet(l.at, l.dir, u.side, 24)} from={3.2} to={1.2} lit={on} />;
+              return <Root key={l.node.lesson.id} points={rootlet(l.at, l.dir, u.side, 24)} from={3.2} to={1.2} lit={on} tone={tone} />;
             })}
           </G>
         );
       })}
-      <Root points={tapFaint} from={tapW(layout.taprootGrown)} to={4} lit={false} />
-      <Root points={tapLit} from={thick} to={tapW(layout.taprootGrown)} lit />
+      <Root points={tapFaint} from={tapW(layout.taprootGrown)} to={4} lit={false} tone={tone} />
+      <Root points={tapLit} from={thick} to={tapW(layout.taprootGrown)} lit tone={tone} />
     </Svg>
   );
 });
@@ -298,13 +316,14 @@ function LessonPod({ item, number, next, picked, onPress }: { item: PlacedLesson
  * Main 2's interactive layer: the roots and, on them, every lesson and unit test. Coordinates
  * are the soil's own, with 0 at the soil line.
  */
-export function RootMap({ layout, width, stage, nextId, picked, onPick }: Props) {
+export function RootMap({ layout, width, stage, world, nextId, picked, onPick }: Props) {
+  const growing = GROWING_WORDS[world];
   return (
     <View pointerEvents="box-none" style={{ width, height: layout.height }}>
-      <RootDrawing layout={layout} width={width} stage={stage} />
+      <RootDrawing layout={layout} width={width} stage={stage} world={world} />
       {layout.units.map((u) => {
-        const stageName = STAGE_INFO[u.unit.unit.stage].name.toUpperCase();
-        const place = u.unit.unit.optional ? 'SIDE ROOT' : stageName;
+        const stageName = growing.stages[u.unit.unit.stage].toUpperCase();
+        const place = u.unit.unit.optional ? growing.side : stageName;
         return (
           <View key={u.unit.unit.id} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
             <View

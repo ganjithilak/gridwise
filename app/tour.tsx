@@ -9,13 +9,15 @@ import { SectionLabel, useRefinedUI } from '@/components/Panel';
 import { useProgress } from '@/progress/store';
 import { radius, space, type as typography, useTheme, type Palette } from '@/theme';
 import { Goldspire } from '@/world/Goldspire';
+import { GROWING } from '@/world/Growing';
+import { GROWING_WORDS, useWorldId, type WorldId } from '@/worlds';
 import { ScreenSky } from '@/world/ui/ScreenSky';
 
 interface Stop {
   id: string;
   title: string;
   words: string;
-  picture: (c: Palette, refined: boolean) => ReactNode;
+  picture: (c: Palette, refined: boolean, world: WorldId) => ReactNode;
 }
 
 /** A small drawing of the sheet with one cell selected, made from plain boxes. */
@@ -71,10 +73,13 @@ function Key({ c, label }: { c: Palette; label: string }) {
 const STOPS: Stop[] = [
   {
     id: 'path',
-    title: 'From roots to fruits',
-    words:
-      'You grow your skills like a plant. First the roots: the spreadsheet itself. Then the trunk: your first formulas. Then the branches: smarter formulas. Last the fruit: real jobs, start to finish.',
-    picture: (_c, refined) => <Goldspire stage={7} ripe height={150} refined={refined} />,
+    // Its title and words are the world's own (see `GROWING_WORDS`): a plant on the farm, a building in the yard.
+    title: '',
+    words: '',
+    picture: (_c, refined, world) => {
+      const Growing = world === 'farm' ? null : GROWING[world];
+      return Growing ? <Growing stage={7} ripe height={150} /> : <Goldspire stage={7} ripe height={150} refined={refined} />;
+    },
   },
   {
     id: 'steps',
@@ -131,7 +136,8 @@ export default function TourScreen() {
   const router = useRouter();
   const setTourSeen = useProgress((s) => s.setTourSeen);
   const [at, setAt] = useState(0);
-  const stop = STOPS[at];
+  const world = useWorldId();
+  const stop = at === 0 ? { ...STOPS[0], ...GROWING_WORDS[world].tour } : STOPS[at];
   const last = at === STOPS.length - 1;
   const refined = useRefinedUI();
 
@@ -153,7 +159,7 @@ export default function TourScreen() {
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.stop} showsVerticalScrollIndicator={false}>
           <View style={styles.picture} testID={`tour-${stop.id}`}>
-            {stop.picture(c, refined)}
+            {stop.picture(c, refined, world)}
           </View>
           <Text style={[typography.title, styles.centre, { color: c.ink }]}>{stop.title}</Text>
           <Text style={[typography.body, styles.centre, { color: c.inkSoft }]}>{stop.words}</Text>

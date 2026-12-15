@@ -10,7 +10,7 @@ import { radius, space, useTheme } from '@/theme';
 import { LOOKS } from '@/world/looks';
 import { usePrefs } from '@/world/prefs';
 import { useWorld } from '@/world/store';
-import { useWorldId, WORLDS } from '@/worlds';
+import { GROWING_WORDS, useWorldId, WORLDS } from '@/worlds';
 import { GOLD } from '@/world/ui/Gold';
 import { TabIcon } from '@/world/ui/TabIcons';
 
@@ -49,7 +49,7 @@ export default function TabsLayout() {
   const theme = usePrefs((s) => s.theme);
   // The home place is named for the world: the Farm, the Yard.
   const world = useWorldId();
-  const labelOf = (tab: Tab): string => (tab.id === 'farm' ? WORLDS[world].place : tab.label);
+  const labelOf = (tab: Tab): string => (tab.id === 'farm' ? WORLDS[world].place : tab.id === 'roots' ? GROWING_WORDS[world].below : tab.label);
   // The sky above the farm counts as the farm.
   const isActive = (tab: Tab) => pathname === '/' && tab.col === col && (tab.row === null || (tab.row === 1) === (row === 1));
   const go = (tab: Tab) => {
@@ -70,7 +70,7 @@ export default function TabsLayout() {
           ]}
         >
           <View style={styles.brand}>
-            {roomy ? <Plant only="roots" size={64} /> : null}
+            {roomy && world === 'farm' ? <Plant only="roots" size={64} /> : null}
             <Text style={[styles.name, { color: c.ink }]}>Gridwise</Text>
             <Text style={[styles.motto, { color: c.inkSoft }]}>LEARN · PRACTICE · MASTER</Text>
           </View>
@@ -87,7 +87,7 @@ export default function TabsLayout() {
                 onPress={() => go(tab)}
                 style={[styles.link, { backgroundColor: active ? 'rgba(242,193,78,0.14)' : 'transparent', borderColor: active ? GOLD.edge : 'transparent' }]}
               >
-                <TabIcon name={tab.id} colour={active ? GOLD.edge : c.inkSoft} size={20} />
+                <TabIcon name={tab.id === 'roots' && world !== 'farm' ? 'below' : tab.id} colour={active ? GOLD.edge : c.inkSoft} size={20} />
                 <Text style={[styles.linkText, { color: active ? c.ink : c.inkSoft, fontWeight: active ? '800' : '600' }]}>{labelOf(tab)}</Text>
                 {tab.id === 'games' && waiting ? <View testID="practice-dot" style={[styles.dot, { backgroundColor: c.spark }]} /> : null}
               </Pressable>
@@ -122,7 +122,7 @@ export default function TabsLayout() {
               style={styles.tab}
             >
               <View style={[styles.mark, active && styles.markOn]} />
-              <TabIcon name={tab.id} colour={active ? GOLD.edgeBright : BAR_IDLE} />
+              <TabIcon name={tab.id === 'roots' && world !== 'farm' ? 'below' : tab.id} colour={active ? GOLD.edgeBright : BAR_IDLE} />
               <View style={styles.labelRow}>
                 <Text style={[styles.label, { color: active ? GOLD.edgeBright : BAR_IDLE, fontWeight: active ? '800' : '600' }]}>{labelOf(tab)}</Text>
                 {tab.id === 'games' && waiting ? <View testID="practice-dot" style={[styles.dot, { backgroundColor: c.spark }]} /> : null}

@@ -277,7 +277,7 @@ export default function ProfileScreen() {
         <Panel style={styles.setting}>
           <View style={styles.words}>
             <Text style={[typography.bodyStrong, { color: c.ink }]}>World</Text>
-            <Text style={[typography.small, { color: c.inkSoft }]}>Where your lessons are set. The place and every sheet change; your progress and your tree stay.</Text>
+            <Text style={[typography.small, { color: c.inkSoft }]}>Where your lessons are set. The place and every sheet change; your progress comes with you.</Text>
           </View>
           <WorldPicker />
         </Panel>

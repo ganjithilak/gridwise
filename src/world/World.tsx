@@ -15,7 +15,7 @@ import { streakAtRisk, streakToday } from '@/progress/streak';
 import PracticeScreen from '@/screens/PracticeScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 import { radius, useTheme } from '@/theme';
-import { useCourse, useWorldId, WORLDS } from '@/worlds';
+import { GROWING_WORDS, useCourse, useWorldId, WORLDS, type WorldId } from '@/worlds';
 
 import { CLOUD_EFFECTS, CLOUD_MOODS, CloudMascot, WanderingCloud, type CloudEffect, type CloudMood } from './CloudMascot';
 import { ambientScenes, triggerAmbient } from './env/ambient';
@@ -23,6 +23,7 @@ import { Earthworm } from './env/Earthworm';
 import { farmGeometry } from './env/Farm';
 import { ScarecrowScene } from './env/ScarecrowScene';
 import { Goldspire } from './Goldspire';
+import { GROWING } from './Growing';
 import { GROWTH_STAGES, growthOf, LAST_STAGE } from './growth';
 import { LessonCard } from './LessonCard';
 import { W } from './palette';
@@ -64,7 +65,9 @@ export function World() {
   const { col, row, go, previewStage, setPreviewStage } = useWorld();
   const art = useWorldArt();
   const course = useCourse();
-  const place = WORLDS[useWorldId()].place.toLowerCase();
+  const world = useWorldId();
+  const place = WORLDS[world].place.toLowerCase();
+  const below = GROWING_WORDS[world].below.toLowerCase();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [pick, setPick] = useState<RootPick | null>(null);
   const [skyMood, setSkyMood] = useState<CloudMood>('happy');
@@ -265,7 +268,7 @@ export function World() {
                     <Text style={styles.bubbleText} testID="greeting">
                       {said}
                     </Text>
-                    {next ? <GoldButton testID="sky-next" label="Show me my roots" onPress={() => go(0, 1)} /> : null}
+                    {next ? <GoldButton testID="sky-next" label={`Show me my ${below}`} onPress={() => go(0, 1)} /> : null}
                   </GlassPanel>
                   <QuestsPanel data={data} today={today} compact={!roomy} />
                   {roomy ? (
@@ -293,6 +296,7 @@ export function World() {
                 <Soil width={w} height={soilH} />
                 <Pressable style={StyleSheet.absoluteFill} onPress={() => setPick(null)} accessible={false} />
                 <RootMap
+                  world={world}
                   layout={layout}
                   width={w}
                   stage={growth.stage}
@@ -314,7 +318,7 @@ export function World() {
                 {/* Night: moonlight over the whole farm, scarecrow and stall included. The plant stays bright above it. */}
                 {art.refined && Number(R.shadeStrength) > 0 ? <NightVeil key={`nv-${art.key}`} width={w} height={farmH + 20} /> : null}
               </View>
-              <PlantOnGround stage={growth.stage} ripe={growth.ripe} ground={ground} w={w} h={h} refined={art.refined} />
+              <PlantOnGround world={world} stage={growth.stage} ripe={growth.ripe} ground={ground} w={w} h={h} refined={art.refined} />
               <Earthworm x={w / 2 + plantW * 0.33} ground={ground} active={onFarm} scale={Math.min(1.2, h / 700)} refined={art.refined} />
 
               {/* Main 1's own controls, painted into the farm's sky and soil. */}
@@ -467,13 +471,14 @@ function WorldHud({ top, name, xp, streak, atRisk, todayXp, goal, quests, onQues
   );
 }
 
-/** The plant, its base on the soil line, sized to the farm. */
-function PlantOnGround({ stage, ripe, ground, w, h, refined }: { stage: number; ripe: boolean; ground: number; w: number; h: number; refined: boolean }) {
+/** The plant, or what the world builds in its place, its base on the soil line and sized to the farm. */
+function PlantOnGround({ world, stage, ripe, ground, w, h, refined }: { world: WorldId; stage: number; ripe: boolean; ground: number; w: number; h: number; refined: boolean }) {
+  const Growing = world === 'farm' ? null : GROWING[world];
   const ph = Math.min(h * ABOVE * 0.66, w * 1.15);
   const pw = (ph * 200) / 280;
   return (
     <View pointerEvents="none" style={[styles.abs, { left: w / 2 - pw / 2, top: ground - ph * (258 / 280) }]} testID="world-plant">
-      <Goldspire stage={stage} ripe={ripe} height={ph} refined={refined} />
+      {Growing ? <Growing stage={stage} ripe={ripe} height={ph} /> : <Goldspire stage={stage} ripe={ripe} height={ph} refined={refined} />}
     </View>
   );
 }

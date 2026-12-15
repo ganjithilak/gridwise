@@ -1,6 +1,6 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
-export type TabIconName = 'games' | 'farm' | 'roots' | 'profile';
+export type TabIconName = 'games' | 'farm' | 'roots' | 'below' | 'profile';
 
 /** Small line icons for the world's four places, drawn to sit with the gold interface. */
 export function TabIcon({ name, colour, size = 24 }: { name: TabIconName; colour: string; size?: number }) {
@@ -29,6 +29,16 @@ export function TabIcon({ name, colour, size = 24 }: { name: TabIconName; colour
             <Path d="M12,11 C12,7.5 14.5,5.5 18,6 C17.5,9 15.5,11 12,11 Z" />
             <Path d="M3,13 H21" />
             <Path d="M12,11 V21 M12,15 C10,16 8,16 7,18 M12,16 C14,17 16,17 17,19 M12,18.5 l-2,2" />
+          </>
+        ) : null}
+        {name === 'below' ? (
+          <>
+            {/* What is under the ground away from the farm: lines running down to the lessons. */}
+            <Rect x={8} y={4} width={8} height={7} rx={1} />
+            <Path d="M3,13 H21" />
+            <Path d="M12,13 V21 M12,16 H7 V19 M12,17.5 H17 V20.5" />
+            <Circle cx={7} cy={20} r={0.9} fill={colour} />
+            <Circle cx={17} cy={21.2} r={0.9} fill={colour} />
           </>
         ) : null}
         {name === 'profile' ? (

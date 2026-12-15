@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { unitNeedsPro } from '@/pro/plan';
 import { useIsPro } from '@/pro/store';
-import { STAGE_INFO } from '@/progress/path';
+import { GROWING_WORDS, useWorldId } from '@/worlds';
 
 import type { RootPick } from './RootMap';
 import { display, GlassPanel, GOLD, GoldButton, GoldLink, tagStyle } from './ui/Gold';
@@ -23,11 +23,12 @@ interface Props {
  */
 export function LessonCard({ pick, onOpen, onRestart, onClose, bottom }: Props) {
   const { unit } = pick;
-  const place = unit.unit.intro ? 'START HERE' : unit.unit.optional ? 'SIDE ROOT' : `UNIT ${unit.number}`;
+  const growing = GROWING_WORDS[useWorldId()];
+  const place = unit.unit.intro ? 'START HERE' : unit.unit.optional ? growing.side : `UNIT ${unit.number}`;
   // Pro units say so on the card, and its button opens the paywall (see useLessonNav).
   const pro = useIsPro();
   const forPro = unitNeedsPro(unit.unit.id) && !pro;
-  const tag = `${STAGE_INFO[unit.unit.stage].name.toUpperCase()} · ${place}${forPro ? ' · PRO' : ''}`;
+  const tag = `${growing.stages[unit.unit.stage].toUpperCase()} · ${place}${forPro ? ' · PRO' : ''}`;
 
   let title: string;
   let body: string;
@@ -36,7 +37,7 @@ export function LessonCard({ pick, onOpen, onRestart, onClose, bottom }: Props) 
 
   if (pick.kind === 'test') {
     title = `Know “${unit.unit.title}” already?`;
-    body = 'Pass the unit test and every lesson in this root counts as done.';
+    body = 'Pass the unit test and every lesson in this unit counts as done.';
     action = { label: forPro ? 'Unlock with Pro' : 'Take the test', testID: 'card-test' };
   } else {
     const item = pick.node;
@@ -45,7 +46,7 @@ export function LessonCard({ pick, onOpen, onRestart, onClose, bottom }: Props) 
     else if (item.inProgress) body = 'Carry on where you left off.';
     else if (item.state === 'done' && item.record) body = `Best: ${item.record.bestFirstTry} of ${item.record.scored} right first time.`;
     else if (item.state === 'done') body = 'Skipped, as you already know it. Open it any time.';
-    else if (item.state === 'locked') body = 'Grow the roots before this one to reach it.';
+    else if (item.state === 'locked') body = growing.locked;
     else body = item.lesson.summary;
 
     let label = 'Start';
