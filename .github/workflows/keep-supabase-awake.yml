@@ -1,12 +1,13 @@
 # Supabase pauses a free project after 7 days with no activity, which would stop sign-in
-# and cloud sync until someone restores it by hand. This asks the database for one row
-# every 3 days so that never happens while traffic is low (for example during the closed test).
+# and cloud sync until someone restores it by hand. Supabase's guide says "a few user requests
+# to the database each day" keeps a project awake; one request every 3 days was not enough
+# (warning email on 20 Dec 2026). So this runs twice a day and reads from both app tables.
 # It uses only the public URL and publishable key that already ship inside the app (.env).
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: '17 3 */3 * *'
+    - cron: '17 3,15 * * *'
   workflow_dispatch:
 
 jobs:
@@ -15,13 +16,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Ask the database for one row
+      - name: Ask the database for a few rows
         run: |
           set -a; . ./.env; set +a
-          code=$(curl -s -o /dev/null -w '%{http_code}' \
-            "$EXPO_PUBLIC_SUPABASE_URL/rest/v1/progress?select=updated_at&limit=1" \
-            -H "apikey: $EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
-          echo "Supabase answered HTTP $code"
-          # 200 is an empty list (row level security hides every row); 401/403 still means
-          # the database answered. Anything else means the project is down or paused.
-          case "$code" in 200|401|403) ;; *) echo "::error::Supabase did not answer (HTTP $code). It may be paused: restore it at supabase.com/dashboard."; exit 1;; esac
+          failed=0
+          for table in progress events progress; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 2 --retry-delay 5 \
+              "$EXPO_PUBLIC_SUPABASE_URL/rest/v1/$table?select=*&limit=1" \
+              -H "apikey: $EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
+            echo "$table: Supabase answered HTTP $code"
+            # 200 is an empty list (row level security hides every row); 401/403 still means
+            # the database answered. Anything else means the project is down or paused.
+            case "$code" in 200|401|403) ;; *) failed=1;; esac
+            sleep 20
+          done
+          if [ "$failed" = 1 ]; then
+            echo "::error::Supabase did not answer. It may be paused: restore it at supabase.com/dashboard."
+            exit 1
+          fi
